@@ -1,0 +1,638 @@
+{
+ "12631 Galveston Ct, Woodbridge, VA": [],
+ "12705 Galveston Ct, Woodbridge, VA": [],
+ "8038 Crescent Park Dr, Gainesville, VA": [
+  {
+   "lat": 38.784228757883,
+   "lng": -77.663392787139,
+   "ref": "8038 CRESCENT PARK DR, GAINESVILLE, VA, 20155",
+   "county": "Prince William County"
+  }
+ ],
+ "7953 Stonewall Shops Sq, Gainesville, VA": [
+  {
+   "lat": 38.785262122768,
+   "lng": -77.649819625253,
+   "ref": "7953 STONEWALL SHOPS SQ, GAINESVILLE, VA, 20155",
+   "county": "Prince William County"
+  }
+ ],
+ "2315 Woodland Crossing Dr, Herndon, VA": [
+  {
+   "lat": 38.950016975407,
+   "lng": -77.395281356415,
+   "ref": "2315 WOODLAND CROSSING DR, HERNDON, VA, 20171",
+   "county": "Fairfax County"
+  }
+ ],
+ "12950 Highland Crossing Dr, Herndon, VA": [],
+ "2435 Centreville Rd, Herndon, VA": [
+  {
+   "lat": 38.951853911851,
+   "lng": -77.409616807684,
+   "ref": "2435 CENTREVILLE RD, HERNDON, VA, 20171",
+   "county": "Fairfax County"
+  }
+ ],
+ "7702 Richmond Hwy, Alexandria, VA": [
+  {
+   "lat": 38.749365874833,
+   "lng": -77.083256498355,
+   "ref": "7702 RICHMOND HWY, ALEXANDRIA, VA, 22306",
+   "county": "Fairfax County"
+  }
+ ],
+ "7469 Richmond Hwy, Alexandria, VA": [
+  {
+   "lat": 38.755408217674,
+   "lng": -77.083398795429,
+   "ref": "7469 RICHMOND HWY, ALEXANDRIA, VA, 22306",
+   "county": "Fairfax County"
+  }
+ ],
+ "7451 Mount Vernon Square Cir, Alexandria, VA": [
+  {
+   "lat": 38.756627198754,
+   "lng": -77.07880902463,
+   "ref": "7451 VERNON SQUARE DR, ALEXANDRIA, VA, 22306",
+   "county": "Fairfax County"
+  }
+ ],
+ "6230-I Rolling Rd, Springfield, VA": [
+  {
+   "lat": 38.78217681672,
+   "lng": -77.23535925082,
+   "ref": "6230 ROLLING RD, SPRINGFIELD, VA, 22152",
+   "county": "Fairfax County"
+  }
+ ],
+ "6230 Rolling Rd #17, Springfield, VA": [
+  {
+   "lat": 38.78217681672,
+   "lng": -77.23535925082,
+   "ref": "6230 ROLLING RD, SPRINGFIELD, VA, 22152",
+   "county": "Fairfax County"
+  }
+ ],
+ "9528 Liberia Ave, Manassas, VA": [
+  {
+   "lat": 38.75108371043,
+   "lng": -77.449477853699,
+   "ref": "9528 LIBERIA AVE, MANASSAS, VA, 20110",
+   "county": "Manassas city"
+  }
+ ],
+ "9934 Liberia Ave, Manassas, VA": [
+  {
+   "lat": 38.741649670916,
+   "lng": -77.451222650134,
+   "ref": "9934 LIBERIA AVE, MANASSAS, VA, 20110",
+   "county": "Manassas city"
+  }
+ ],
+ "9890 Liberia Ave, Manassas, VA": [
+  {
+   "lat": 38.742568089645,
+   "lng": -77.451031353635,
+   "ref": "9890 LIBERIA AVE, MANASSAS, VA, 20110",
+   "county": "Manassas city"
+  }
+ ],
+ "22330 S Sterling Blvd, Sterling, VA": [
+  {
+   "lat": 38.996644073015,
+   "lng": -77.413523317782,
+   "ref": "22330 STERLING BLVD, STERLING, VA, 20164",
+   "county": "Loudoun County"
+  }
+ ],
+ "22360 S Sterling Blvd, Sterling, VA": [
+  {
+   "lat": 38.996571580532,
+   "lng": -77.413655664655,
+   "ref": "22360 STERLING BLVD, STERLING, VA, 20164",
+   "county": "Loudoun County"
+  }
+ ],
+ "1212 W Broad St, Falls Church, VA": [
+  {
+   "lat": 38.893617488169,
+   "lng": -77.188745003479,
+   "ref": "1212 W BROAD ST, FALLS CHURCH, VA, 22046",
+   "county": "Falls Church city"
+  }
+ ],
+ "7121 Leesburg Pike, Falls Church, VA": [
+  {
+   "lat": 38.894796109715,
+   "lng": -77.190873237315,
+   "ref": "7121 LEESBURG PIKE, FALLS CHURCH, VA, 22043",
+   "county": "Fairfax County"
+  }
+ ],
+ "13053 Lee Jackson Memorial Hwy, Fairfax, VA": [
+  {
+   "lat": 38.881094144974,
+   "lng": -77.398173089511,
+   "ref": "13053 LEE JACKSON MEMORIAL HWY, FAIRFAX, VA, 22033",
+   "county": "Fairfax County"
+  }
+ ],
+ "3903 Fair Ridge Dr, Fairfax, VA": [
+  {
+   "lat": 38.871895489169,
+   "lng": -77.372341821086,
+   "ref": "3903 FAIR RIDGE DR, FAIRFAX, VA, 22033",
+   "county": "Fairfax County"
+  }
+ ],
+ "2928 Chain Bridge Rd, Oakton, VA": [
+  {
+   "lat": 38.881634782106,
+   "lng": -77.299776755658,
+   "ref": "2928 CHAIN BRIDGE RD, OAKTON, VA, 22124",
+   "county": "Fairfax County"
+  }
+ ],
+ "2930 Chain Bridge Rd, Oakton, VA": [
+  {
+   "lat": 38.88155981138,
+   "lng": -77.299932525455,
+   "ref": "2930 CHAIN BRIDGE RD, OAKTON, VA, 22124",
+   "county": "Fairfax County"
+  }
+ ],
+ "601 Post Dr, Herndon, VA": [
+  {
+   "lat": 38.96771365301,
+   "lng": -77.375213812022,
+   "ref": "601 POST DR, HERNDON, VA, 20170",
+   "county": "Fairfax County"
+  }
+ ],
+ "378 Elden St, Herndon, VA": [
+  {
+   "lat": 38.967578556501,
+   "lng": -77.374094386663,
+   "ref": "378 ELDEN ST, HERNDON, VA, 20170",
+   "county": "Fairfax County"
+  }
+ ],
+ "1731 Wilson Blvd, Arlington, VA": [
+  {
+   "lat": 38.893944642801,
+   "lng": -77.078750414341,
+   "ref": "1731 WILSON BLVD, ARLINGTON, VA, 22209",
+   "county": "Arlington County"
+  }
+ ],
+ "1922 Wilson Blvd, Arlington, VA": [
+  {
+   "lat": 38.892819439344,
+   "lng": -77.081074192562,
+   "ref": "1922 WILSON BLVD, ARLINGTON, VA, 22201",
+   "county": "Arlington County"
+  }
+ ],
+ "18 Fairfax St SE, Leesburg, VA": [
+  {
+   "lat": 39.108660168216,
+   "lng": -77.567040296981,
+   "ref": "18 FAIRFAX ST SE, LEESBURG, VA, 20175",
+   "county": "Loudoun County"
+  }
+ ],
+ "32 Catoctin Cir SE, Leesburg, VA": [
+  {
+   "lat": 39.107250677991,
+   "lng": -77.566506582047,
+   "ref": "32 CATOCTIN CIR SE, LEESBURG, VA, 20175",
+   "county": "Loudoun County"
+  }
+ ],
+ "210 Fort Evans Rd NE, Leesburg, VA": [
+  {
+   "lat": 39.110311206485,
+   "lng": -77.537592932224,
+   "ref": "210 FORT EVANS RD NE, LEESBURG, VA, 20176",
+   "county": "Loudoun County"
+  }
+ ],
+ "506 Fort Evans Rd NE, Leesburg, VA": [
+  {
+   "lat": 39.106949658602,
+   "lng": -77.531390680931,
+   "ref": "506 FORT EVANS RD NE, LEESBURG, VA, 20176",
+   "county": "Loudoun County"
+  }
+ ],
+ "736 Warrenton Rd, Fredericksburg, VA": [
+  {
+   "lat": 38.351601449974,
+   "lng": -77.505889211519,
+   "ref": "736 WARRENTON RD, FREDERICKSBURG, VA, 22406",
+   "county": "Stafford County"
+  }
+ ],
+ "560 Celebrate Virginia Pkwy, Fredericksburg, VA": [],
+ "9 Village Center Dr, Stafford, VA": [],
+ "8520 Tyco Rd, Vienna, VA": [
+  {
+   "lat": 38.931031547201,
+   "lng": -77.241214485874,
+   "ref": "8520 TYCO RD, VIENNA, VA, 22182",
+   "county": "Fairfax County"
+  }
+ ],
+ "8338 Leesburg Pike, Vienna, VA": [
+  {
+   "lat": 38.921588664315,
+   "lng": -77.234140103019,
+   "ref": "8338 LEESBURG PIKE, VIENNA, VA, 22182",
+   "county": "Fairfax County"
+  }
+ ],
+ "8413 Old Courthouse Rd, Vienna, VA": [
+  {
+   "lat": 38.915548923181,
+   "lng": -77.2361990457,
+   "ref": "8413 OLD COURTHOUSE RD, VIENNA, VA, 22182",
+   "county": "Fairfax County"
+  }
+ ],
+ "436 E Maple Ave, Vienna, VA": [
+  {
+   "lat": 38.908583452225,
+   "lng": -77.256515126166,
+   "ref": "436 MAPLE AVE E, VIENNA, VA, 22180",
+   "county": "Fairfax County"
+  }
+ ],
+ "419 Maple Ave E, Vienna, VA": [
+  {
+   "lat": 38.907499569802,
+   "lng": -77.257675474176,
+   "ref": "419 MAPLE AVE E, VIENNA, VA, 22180",
+   "county": "Fairfax County"
+  }
+ ],
+ "11260 James Swart Cir, Fairfax, VA": [
+  {
+   "lat": 38.855128740552,
+   "lng": -77.333791031931,
+   "ref": "11260 JAMES SWART CIR, FAIRFAX, VA, 22030",
+   "county": "Fairfax city"
+  }
+ ],
+ "11725 Lee Hwy, Fairfax, VA": [
+  {
+   "lat": 38.849286742571,
+   "lng": -77.350886963344,
+   "ref": "11725 LEE HWY, FAIRFAX, VA, 22030",
+   "county": "Fairfax County"
+  }
+ ],
+ "6198 Arlington Blvd, Falls Church, VA": [
+  {
+   "lat": 38.869556360939,
+   "lng": -77.148248767107,
+   "ref": "6198 ARLINGTON BLVD, FALLS CHURCH, VA, 22044",
+   "county": "Fairfax County"
+  }
+ ],
+ "6284 Arlington Blvd, Falls Church, VA": [
+  {
+   "lat": 38.871580273957,
+   "lng": -77.153157036245,
+   "ref": "6284 ARLINGTON BLVD, FALLS CHURCH, VA, 22044",
+   "county": "Fairfax County"
+  }
+ ],
+ "1446 Chain Bridge Rd, McLean, VA": [
+  {
+   "lat": 38.932551860221,
+   "lng": -77.179236100333,
+   "ref": "1446 CHAIN BRIDGE RD, MCLEAN, VA, 22101",
+   "county": "Fairfax County"
+  }
+ ],
+ "1445 Chain Bridge Rd, McLean, VA": [
+  {
+   "lat": 38.932638074485,
+   "lng": -77.178904468973,
+   "ref": "1445 CHAIN BRIDGE RD, MCLEAN, VA, 22101",
+   "county": "Fairfax County"
+  }
+ ],
+ "13586 Jefferson Davis Hwy, Woodbridge, VA": [],
+ "13991 Jefferson Davis Hwy, Woodbridge, VA": [
+  {
+   "lat": 38.650671244372,
+   "lng": -77.258766457975,
+   "ref": "13991 JEFFERSON DAVIS HWY, WOODBRIDGE, VA, 22191",
+   "county": "Prince William County"
+  }
+ ],
+ "7778 Gunston Plaza, Lorton, VA": [
+  {
+   "lat": 38.703738523508,
+   "lng": -77.209433748911,
+   "ref": "7778 GUNSTON PLZ, LORTON, VA, 22079",
+   "county": "Fairfax County"
+  }
+ ],
+ "9421 Lorton Market St, Lorton, VA": [
+  {
+   "lat": 38.703586910761,
+   "lng": -77.220664482143,
+   "ref": "9421 LORTON MARKET ST, LORTON, VA, 22079",
+   "county": "Fairfax County"
+  }
+ ],
+ "3556 S Jefferson St, Falls Church, VA": [
+  {
+   "lat": 38.848046396981,
+   "lng": -77.118258857407,
+   "ref": "3556 S JEFFERSON ST, FALLS CHURCH, VA, 22041",
+   "county": "Fairfax County"
+  }
+ ],
+ "3501 S Jefferson St, Falls Church, VA": [
+  {
+   "lat": 38.848269736608,
+   "lng": -77.118065053812,
+   "ref": "3501 S JEFFERSON ST, FALLS CHURCH, VA, 22041",
+   "county": "Fairfax County"
+  }
+ ],
+ "8095 Sudley Rd, Manassas, VA": [
+  {
+   "lat": 38.780482546387,
+   "lng": -77.510514262762,
+   "ref": "8095 SUDLEY RD, MANASSAS, VA, 20109",
+   "county": "Prince William County"
+  }
+ ],
+ "11010 Sudley Manor Dr, Manassas, VA": [],
+ "4647 Duke St, Alexandria, VA": [
+  {
+   "lat": 38.812050934818,
+   "lng": -77.111041642615,
+   "ref": "4647 DUKE ST, ALEXANDRIA, VA, 22304",
+   "county": "Alexandria city"
+  }
+ ],
+ "4607 Duke St, Alexandria, VA": [
+  {
+   "lat": 38.812081340659,
+   "lng": -77.110674301767,
+   "ref": "4607 DUKE ST, ALEXANDRIA, VA, 22304",
+   "county": "Alexandria city"
+  }
+ ],
+ "4220 Merchants Plz, Woodbridge, VA": [
+  {
+   "lat": 38.674536024423,
+   "lng": -77.334386471619,
+   "ref": "4220 MERCHANT PLZ, WOODBRIDGE, VA, 22192",
+   "county": "Prince William County"
+  }
+ ],
+ "4292 Merchants Plz, Woodbridge, VA": [
+  {
+   "lat": 38.674540698756,
+   "lng": -77.334951829952,
+   "ref": "4292 MERCHANT PLZ, WOODBRIDGE, VA, 22192",
+   "county": "Prince William County"
+  }
+ ],
+ "5123 Waterway Dr, Montclair, VA": [
+  {
+   "lat": 38.609803967855,
+   "lng": -77.35953011011,
+   "ref": "5123 WATERWAY DR, MONTCLAIR, VA, 22025",
+   "county": "Prince William County"
+  }
+ ],
+ "4108 Fortuna Center Plz, Dumfries, VA": [
+  {
+   "lat": 38.596364445381,
+   "lng": -77.332343383991,
+   "ref": "4108 FORTUNA CENTER PLZ, DUMFRIES, VA, 22025",
+   "county": "Prince William County"
+  }
+ ],
+ "9512 Main St, Fairfax, VA": [
+  {
+   "lat": 38.841379383007,
+   "lng": -77.272381738102,
+   "ref": "9512 MAIN ST, FAIRFAX, VA, 22031",
+   "county": "Fairfax city"
+  }
+ ],
+ "9600 Main St, Fairfax, VA": [
+  {
+   "lat": 38.841648426955,
+   "lng": -77.27437555485,
+   "ref": "9600 MAIN ST, FAIRFAX, VA, 22031",
+   "county": "Fairfax city"
+  }
+ ],
+ "2435 N Harrison St, Arlington, VA": [
+  {
+   "lat": 38.896709988916,
+   "lng": -77.138248561962,
+   "ref": "2435 N HARRISON ST, ARLINGTON, VA, 22207",
+   "county": "Arlington County"
+  }
+ ],
+ "2507 N Harrison St, Arlington, VA": [
+  {
+   "lat": 38.897354514657,
+   "lng": -77.139263107434,
+   "ref": "2507 N HARRISON ST, ARLINGTON, VA, 22207",
+   "county": "Arlington County"
+  }
+ ],
+ "609 E Main St, Purcellville, VA": [
+  {
+   "lat": 39.136587447198,
+   "lng": -77.706462513464,
+   "ref": "609 E MAIN ST, PURCELLVILLE, VA, 20132",
+   "county": "Loudoun County"
+  }
+ ],
+ "201 N Maple Ave, Purcellville, VA": [
+  {
+   "lat": 39.137631254271,
+   "lng": -77.705307234264,
+   "ref": "201 N MAPLE AVE, PURCELLVILLE, VA, 20132",
+   "county": "Loudoun County"
+  }
+ ],
+ "1020 E Main St, Purcellville, VA": [
+  {
+   "lat": 39.135896139998,
+   "lng": -77.698560110866,
+   "ref": "1020 E MAIN ST, PURCELLVILLE, VA, 20132",
+   "county": "Loudoun County"
+  }
+ ],
+ "2201 N Pershing Dr, Arlington, VA": [
+  {
+   "lat": 38.880854034593,
+   "lng": -77.085343600244,
+   "ref": "2201 N PERSHING DR, ARLINGTON, VA, 22201",
+   "county": "Arlington County"
+  }
+ ],
+ "4312 Wheeler Ave, Alexandria, VA": [
+  {
+   "lat": 38.807809880277,
+   "lng": -77.106486171973,
+   "ref": "4312 WHEELER AVE, ALEXANDRIA, VA, 22304",
+   "county": "Alexandria city"
+  }
+ ],
+ "Barcroft Plaza Shopping Center, Falls Church, VA": [],
+ "6343 Columbia Pike, Falls Church, VA": [
+  {
+   "lat": 38.838305606886,
+   "lng": -77.153808650364,
+   "ref": "6343 COLUMBIA PIKE, FALLS CHURCH, VA, 22041",
+   "county": "Fairfax County"
+  }
+ ],
+ "5739 Burke Centre Pkwy, Burke, VA": [
+  {
+   "lat": 38.798744610525,
+   "lng": -77.320620337102,
+   "ref": "5739 BURKE CENTRE PKWY, BURKE, VA, 22015",
+   "county": "Fairfax County"
+  }
+ ],
+ "5709 Burke Centre Pkwy, Burke, VA": [
+  {
+   "lat": 38.798764289065,
+   "lng": -77.322468952271,
+   "ref": "5709 BURKE CENTRE PKWY, BURKE, VA, 22015",
+   "county": "Fairfax County"
+  }
+ ],
+ "2225 Old Bridge Rd, Woodbridge, VA": [
+  {
+   "lat": 38.678086362747,
+   "lng": -77.281120355967,
+   "ref": "2225 OLD BRIDGE RD, WOODBRIDGE, VA, 22192",
+   "county": "Prince William County"
+  }
+ ],
+ "2231 Old Bridge Rd, Woodbridge, VA": [
+  {
+   "lat": 38.678108743092,
+   "lng": -77.281239101159,
+   "ref": "2231 OLD BRIDGE RD, WOODBRIDGE, VA, 22192",
+   "county": "Prince William County"
+  }
+ ],
+ "8074 Rolling Rd, Springfield, VA": [
+  {
+   "lat": 38.739263681562,
+   "lng": -77.211423678591,
+   "ref": "8074 ROLLING RD, SPRINGFIELD, VA, 22153",
+   "county": "Fairfax County"
+  }
+ ],
+ "8070 Rolling Rd, Springfield, VA": [
+  {
+   "lat": 38.739416846605,
+   "lng": -77.211444587595,
+   "ref": "8070 ROLLING RD, SPRINGFIELD, VA, 22153",
+   "county": "Fairfax County"
+  }
+ ],
+ "6230 J N. Kings Hwy., Alexandria, VA": [
+  {
+   "lat": 38.782193888067,
+   "lng": -77.078829499238,
+   "ref": "6230 N KINGS HWY, ALEXANDRIA, VA, 22303",
+   "county": "Fairfax County"
+  }
+ ],
+ "901 N. St. Asaph St., Alexandria, VA": [
+  {
+   "lat": 38.814052319698,
+   "lng": -77.043791598921,
+   "ref": "901 N SAINT ASAPH ST, ALEXANDRIA, VA, 22314",
+   "county": "Alexandria city"
+  }
+ ],
+ "4607 Duke St., Alexandria, VA": [
+  {
+   "lat": 38.812081340659,
+   "lng": -77.110674301767,
+   "ref": "4607 DUKE ST, ALEXANDRIA, VA, 22304",
+   "county": "Alexandria city"
+  }
+ ],
+ "4312 Wheeler Ave., Alexandria, VA": [
+  {
+   "lat": 38.807809880277,
+   "lng": -77.106486171973,
+   "ref": "4312 WHEELER AVE, ALEXANDRIA, VA, 22304",
+   "county": "Alexandria city"
+  }
+ ],
+ "8966 Burke Lake Rd., Fairfax Station, VA": [],
+ "8951 Ox Rd., Lorton, VA": [
+  {
+   "lat": 38.714471135034,
+   "lng": -77.263747377539,
+   "ref": "8951 OX RD, LORTON, VA, 22079",
+   "county": "Fairfax County"
+  }
+ ],
+ "44110 Ashburn Village Blvd., Ashburn, VA": [],
+ "8428 Old Keene Mill Rd., Springfield, VA": [
+  {
+   "lat": 38.779069542413,
+   "lng": -77.234247055732,
+   "ref": "8428 OLD KEENE MILL RD, SPRINGFIELD, VA, 22152",
+   "county": "Fairfax County"
+  }
+ ],
+ "8150 Leesburg Pk., Tysons, VA": [
+  {
+   "lat": 38.91614570564,
+   "lng": -77.227151831157,
+   "ref": "8150 LEESBURG PIKE, TYSONS, VA, 22182",
+   "county": "Fairfax County"
+  }
+ ],
+ "686 N. St. Asaph St., Alexandria, VA": [
+  {
+   "lat": 38.811557420416,
+   "lng": -77.044479037426,
+   "ref": "686 N SAINT ASAPH ST, ALEXANDRIA, VA, 22314",
+   "county": "Alexandria city"
+  }
+ ],
+ "Popup Dulles, Dulles, VA": [],
+ "Popup Tysons *, Tysons, VA": [],
+ "11750 Fair Oaks Mall, Fairfax, VA": [
+  {
+   "lat": 38.863978126279,
+   "lng": -77.355671722796,
+   "ref": "11750 FAIR OAKS MALL, FAIRFAX, VA, 22033",
+   "county": "Fairfax County"
+  }
+ ],
+ "1100 S Hayes St., Arlington, VA": [
+  {
+   "lat": 38.864233663027,
+   "lng": -77.059032033694,
+   "ref": "1100 S HAYES ST, ARLINGTON, VA, 22202",
+   "county": "Arlington County"
+  }
+ ]
+}
