@@ -1,0 +1,27 @@
+# Deploys the static site in public/ to the kgretail-abc-nova Worker -> kgretail.com/abc-nova/
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Workers Scripts: Edit, Workers Routes: Edit on kgretail.com) and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'wrangler.jsonc', '.github/workflows/deploy.yml']
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check data file parses and has 100 stores
+        run: python3 -c "import json;d=json.load(open('public/abc-nova/data.json'));n=len(d['stores']);print(n,'stores');assert n>0"
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

@@ -1,0 +1,13 @@
+{
+  "name": "kgretail-abc-nova",
+  "compatibility_date": "2026-11-09",
+  // Route, not Custom Domain: kgretail.com itself stays on the kgretail-landing Worker (same pattern as kgretail-parking).
+  "routes": [{ "pattern": "kgretail.com/abc-nova*", "zone_name": "kgretail.com" }],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": true }
+}

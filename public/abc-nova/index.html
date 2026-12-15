@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoVA ABC Store Sales Explorer</title>
+<meta name="claude:search" content="Interactive dark map of the 100 open Virginia ABC liquor stores in Northern Virginia and Stafford, with each store's gross sales, gallons, profit and rank for every fiscal year from 2004 to 2025. Pick a year and a metric, play the years, draw a trade-area ring, and open any store for its full sales history with links to the annual report page. A store-level sales explorer for a state-run alcohol retail network.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0E0F11;--s1:#141619;--s2:#1B1E23;--rule:#2C2F35;--ink:#F2F2F0;--mut:#8B8F97;--acc:#F7931A;--up:#3DDC97;--down:#F0616D;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/18px Inter,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--ink);text-decoration-color:var(--acc)}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr) 370px;grid-template-rows:52px minmax(0,1fr) auto;height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--s1)}
+header h1{font:700 16px/1 Inter;margin:0;letter-spacing:-.01em}
+header .k{font:500 12px var(--mono);color:var(--acc);text-decoration:none}
+header .meta{margin-left:auto;font:500 11px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside{overflow:auto;background:var(--s1);padding:12px 14px 28px}
+#left{grid-row:2/4;border-right:1px solid var(--rule)}
+#right{grid-row:2/4;border-left:1px solid var(--rule)}
+#map{grid-column:2;grid-row:2;position:relative}
+#foot{grid-column:2;grid-row:3;display:flex;gap:18px;align-items:center;background:var(--s1);border-top:1px solid var(--rule);padding:8px 14px}
+h2{font:600 11px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+h2:first-child{margin-top:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{background:var(--s2);border:1px solid var(--rule);border-radius:6px;padding:5px 8px;cursor:pointer;color:var(--mut)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+select,input[type=search]{background:var(--s2);border:1px solid var(--rule);border-radius:6px;padding:5px 7px;width:100%;color-scheme:dark}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.two label{font:500 11px var(--mono);color:var(--mut);display:grid;gap:3px}
+.note{font-size:11px;line-height:15px;color:var(--mut);margin-top:6px}
+.note b{color:var(--ink);font-weight:500}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi{background:var(--s2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
+.kpi .l{font-size:11px;color:var(--mut)}
+.kpi .v{font:500 19px/26px var(--mono);white-space:nowrap}
+.kpi .s{font:500 11px var(--mono);color:var(--mut)}
+.up{color:var(--up)!important}.down{color:var(--down)!important}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:4px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mut);font-size:11px}
+td:first-child,th:first-child{text-align:left}
+td.t,th.t{text-align:left;white-space:normal}
+td.n{font-family:var(--mono)}
+tr.clk{cursor:pointer}tr.clk:hover td{background:var(--s2)}
+tr.on td{background:#2a1d0c}
+.chart{background:var(--s2);border:1px solid var(--rule);border-radius:8px;padding:6px 4px 2px;margin-top:6px}
+.uplot{font-family:Inter,system-ui,sans-serif}.u-legend{display:none}
+#drawer{display:none}#drawer.on{display:block}#summary.off{display:none}
+#drawer .hd{display:flex;align-items:flex-start;gap:8px}
+#drawer h3{margin:0;font:600 15px/20px Inter;flex:1}
+.x{background:var(--s2);border:1px solid var(--rule);border-radius:6px;cursor:pointer;padding:3px 9px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px;margin-top:8px}
+.facts>span:nth-child(odd){color:var(--mut)}
+.tag{display:inline-block;font:600 10px var(--mono);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.tag.r{background:#1d3550;color:#A9CFFF}.tag.a{background:#4a2f0c;color:#FFC57A}
+.box{position:absolute;z-index:5;background:#141619f2;border:1px solid var(--rule);border-radius:8px}
+#modes{top:10px;left:10px;display:flex;overflow:hidden}
+#modes button{background:none;border:0;padding:8px 12px;cursor:pointer;color:var(--mut);font-weight:600}
+#modes button+button{border-left:1px solid var(--rule)}
+#modes button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#ringopt{top:52px;left:10px;padding:6px 8px;display:none;gap:6px;align-items:center;font-size:12px}
+#ringopt.on{display:flex}
+#legend{flex:0 0 250px;border-left:1px solid var(--rule);padding-left:16px;font-size:11px}
+#legend .bar{height:8px;border-radius:4px;margin:6px 0 3px}
+#legend .ends{display:flex;justify-content:space-between;color:var(--mut);font-family:var(--mono)}
+.tb{flex:1;display:grid;grid-template-columns:34px 40px minmax(0,1fr) 64px;gap:8px;align-items:center}
+.tb button{background:var(--acc);color:var(--bg);border:0;border-radius:6px;height:28px;cursor:pointer;font-weight:700}
+.tl{font:600 11px Inter;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.tv{font:500 13px var(--mono);text-align:right}
+#fy{width:100%;accent-color:#F7931A}
+.yl{display:flex;justify-content:space-between;font:500 9px var(--mono);color:var(--mut)}
+.maplibregl-popup-content{background:var(--s1);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font:12px/17px Inter}
+.maplibregl-popup-tip{display:none}
+.pop b{font-weight:600}.pop .m{font-family:var(--mono)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font:500 12px var(--mono);z-index:9;pointer-events:none}
+.err{color:var(--down)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--ink);font-weight:500}
+ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-height:15px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+@media (max-width:1100px){.app{grid-template-columns:260px minmax(0,1fr) 330px}}
+@media (max-width:860px){
+ html,body{height:auto}
+ .app{display:block;height:auto}
+ header{height:52px}
+ #map{height:62vh}
+ #foot{flex-wrap:wrap}#legend{flex:1 1 100%;border:0;padding:0}
+ aside{border:0!important;border-top:1px solid var(--rule)!important}
+ #right{order:2}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <a class="k" href="https://kgretail.com/">kgretail.com</a>
+  <h1>NoVA ABC Store Sales Explorer</h1>
+  <span class="meta" id="meta">Virginia ABC annual reports, FY2004 to FY2025</span>
+</header>
+
+<aside id="left" aria-label="Filters">
+  <h2>Fiscal year</h2>
+  <div class="two">
+    <label>Show<select id="ysel"></select></label>
+    <label>Compare to<select id="csel"></select></label>
+  </div>
+  <div class="note">Fiscal years end June 30. FY2025 is the latest store-level year ABC has published.</div>
+
+  <h2>Metric</h2>
+  <div class="seg" id="metric"></div>
+  <div class="note" id="mnote"></div>
+
+  <h2>Jurisdiction</h2>
+  <div class="chips seg" id="juris"></div>
+
+  <h2>Stores</h2>
+  <div class="seg" id="sfilt">
+    <button data-f="all">All open</button>
+    <button data-f="relo">Relocated</button>
+    <button data-f="new">Opened after compare year</button>
+  </div>
+  <input type="search" id="q" placeholder="Store # or street" style="margin-top:8px" aria-label="Find a store">
+
+  <h2>About the data</h2>
+  <div class="note"><b>Source.</b> The "Analysis of Store Performance" table in each Virginia ABC annual report, FY2004 through FY2025, filed with the General Assembly. For every year, the parsed store rows sum to ABC's own Northern Virginia subtotal to within $7 of rounding.</div>
+  <div class="note"><b>Scope.</b> ABC's Northern Virginia planning district (Arlington, Fairfax, Loudoun and Prince William counties; Alexandria, Fairfax City, Falls Church, Manassas and Manassas Park), plus every Stafford County store. Stafford stores sit in ABC's Fredericksburg district, except store 406.</div>
+  <div class="note"><b>Open stores only.</b> Stores closed by June 30, 2025 are left off the map. A store that relocated keeps its ABC store number, so its history runs straight through the move. "Relocated" means ABC's own store-activity tables list a relocation for that store number.</div>
+  <div class="note"><b>Gross sales</b> include state spirits and wine taxes but not the 5% sales tax (ABC footnote). Profit and rate-of-return columns start in FY2009 in this dataset. Blank means not published.</div>
+  <details><summary>14 stores removed as closed</summary><div class="note" id="removed"></div></details>
+  <details><summary>Reports used (22)</summary><ol class="src" id="srcs"></ol></details>
+  <details><summary>How pins were placed</summary><div class="note" id="geonote"></div></details>
+</aside>
+
+<div id="map">
+  <div id="load">loading data</div>
+  <div class="box" id="modes" role="group" aria-label="Map mode">
+    <button data-v="volume">Volume</button><button data-v="change">Change</button><button data-v="gain">Gaining</button><button data-v="loss">Losing</button><button data-v="heat">Heat</button><button data-v="ring">Ring</button>
+  </div>
+  <div class="box" id="ringopt"><span>Radius</span><select id="rad" style="width:auto"><option>1</option><option selected>3</option><option>5</option><option>10</option></select><span>mi. Click the map.</span></div>
+</div>
+<div id="foot">
+  <div class="tb"><button id="play" title="Play year by year" aria-label="Play">▶</button><span class="tl">FY</span>
+    <div><input type="range" id="fy" min="2004" max="2025" step="1" aria-label="Fiscal year"><div class="yl"><span>FY2004</span><span>FY2025</span></div></div>
+    <span class="tv" id="fyv"></span></div>
+  <div id="legend"></div>
+</div>
+
+<aside id="right" aria-label="Results">
+  <div id="summary">
+    <h2 id="selhd">Selection</h2>
+    <div class="kpis" id="kpis"></div>
+    <h2>Sales by fiscal year, $M</h2>
+    <div class="chart" id="trend"></div>
+    <div class="note" id="trendnote"></div>
+    <div id="ringbox" hidden><h2 id="ringhd">Trade-area ring</h2><div class="kpis" id="ringk"></div><div class="scroll"><table id="ringt"></table></div></div>
+    <h2>By jurisdiction</h2>
+    <div class="scroll"><table id="areas"></table></div>
+    <h2 id="tophd">Top stores</h2>
+    <div class="scroll"><table id="top"></table></div>
+    <h2 id="movhd">Biggest movers</h2>
+    <div class="scroll"><table id="movers"></table></div>
+  </div>
+  <div id="drawer">
+    <div class="hd"><h3 id="dname"></h3><button class="x" id="dclose">Back</button></div>
+    <div class="facts" id="dfacts"></div>
+    <div class="kpis" id="dkpis" style="margin-top:10px"></div>
+    <h2>Gross sales by fiscal year, $M</h2>
+    <div class="chart" id="dsales"></div>
+    <h2>Sales per gallon, $</h2>
+    <div class="chart" id="dppg"></div>
+    <h2>Every year, with source</h2>
+    <div class="scroll"><table id="dtab"></table></div>
+  </div>
+</aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null||!isFinite(n)?'-':(Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(Math.abs(n)>=1e8?0:2)+'M':Math.abs(n)>=1e3?'$'+Math.round(n/1e3)+'K':'$'+Math.round(n));
+const num=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('en-US');
+const pct=(n,d=1)=>n==null||!isFinite(n)?'-':(n>0?'+':'')+(n*100).toFixed(d)+'%';
+const cls=n=>n==null||!isFinite(n)?'':n>0?'up':n<0?'down':'';
+const I={g:0,gal:1,tax:2,net:3,nsp:4,anp:5,exp:6,ror:7,pg:8};
+const JUR=['Arlington County','City of Alexandria','Fairfax County','City of Fairfax','City of Falls Church','Loudoun County','Prince William County','City of Manassas','City of Manassas Park','Stafford County'];
+const SHORT={'Arlington County':'Arlington','City of Alexandria':'Alexandria','Fairfax County':'Fairfax Co.','City of Fairfax':'Fairfax City','City of Falls Church':'Falls Church','Loudoun County':'Loudoun','Prince William County':'Prince William','City of Manassas':'Manassas','City of Manassas Park':'Manassas Park','Stafford County':'Stafford'};
+let D,S=[],map,popup,ringC=null,charts={};
+const st={y:2025,c:2024,m:'g',mode:'volume',j:new Set(),f:'all',q:'',sel:null};
+
+const v=(s,y,k)=>{const r=s.y[y];return r?r[I[k]]:null};
+const METRICS=[
+ {k:'g',l:'Gross sales',f:money,seq:1,get:(s,y)=>v(s,y,'g')},
+ {k:'chg',l:'Change %',f:x=>pct(x),div:1,get:(s,y)=>{const a=v(s,y,'g'),b=v(s,st.c,'g');return a!=null&&b?a/b-1:null}},
+ {k:'dchg',l:'Change $',f:x=>(x>0?'+':'')+money(x),div:1,get:(s,y)=>{const a=v(s,y,'g'),b=v(s,st.c,'g');return a!=null&&b!=null?a-b:null}},
+ {k:'cagr',l:'CAGR',f:x=>pct(x),div:1,get:(s,y)=>{const a=v(s,y,'g'),b=v(s,st.c,'g'),n=y-st.c;return a&&b&&n>0?Math.pow(a/b,1/n)-1:null}},
+ {k:'gal',l:'Gallons',f:num,seq:1,get:(s,y)=>v(s,y,'gal')},
+ {k:'ppg',l:'$ / gallon',f:x=>x==null?'-':'$'+x.toFixed(2),seq:1,get:(s,y)=>{const a=v(s,y,'g'),b=v(s,y,'gal');return a&&b?a/b:null}},
+ {k:'rank',l:'Rank',f:x=>x==null?'-':'#'+x,seq:1,rev:1,get:(s,y)=>rankOf(s,y)},
+ {k:'share',l:'Share of NoVA',f:x=>pct(x,2).replace('+',''),seq:1,get:(s,y)=>{const a=v(s,y,'g'),t=D.meta.all_rows_total[y];return a!=null&&t?a/t:null}},
+ {k:'peak',l:'vs own peak',f:x=>pct(x),div:1,get:(s,y)=>{const a=v(s,y,'g');if(a==null)return null;let p=0;for(let i=2004;i<=y;i++){const b=v(s,i,'g');if(b>p)p=b}return p?a/p-1:null}},
+ {k:'nsp',l:'Net store profit',f:money,seq:1,get:(s,y)=>v(s,y,'nsp')},
+ {k:'ror',l:'Return to VA',f:x=>x==null?'-':x.toFixed(1)+'%',seq:1,get:(s,y)=>v(s,y,'ror')},
+];
+const MNOTE={g:'Includes state spirits and wine taxes, excludes 5% sales tax.',chg:'Gross sales in the shown year vs the compare year.',dchg:'Dollar change in gross sales, shown year vs compare year.',cagr:'Compound annual growth rate from the compare year to the shown year.',gal:'Gallons sold.',ppg:'Gross sales divided by gallons sold.',rank:'Rank by gross sales among the stores on this map with data that year (1 = highest).',share:'Store sales as a share of ABC\'s Northern Virginia district plus Stafford stores, closed stores included.',peak:'Gross sales vs the store\'s highest year up to the shown year.',nsp:'ABC "net store profit", before G&A allocation. Published per store from FY2009 in this dataset.',ror:'ABC "rate of return to Virginia": (adjusted net profit + state taxes) / gross sales. From FY2009.'};
+const M=()=>METRICS.find(m=>m.k===st.m);
+const rankCache={};
+function rankOf(s,y){if(!rankCache[y]){const a=S.filter(x=>v(x,y,'g')!=null).sort((p,q)=>v(q,y,'g')-v(p,y,'g'));rankCache[y]={};a.forEach((x,i)=>rankCache[y][x.id]=i+1)}return rankCache[y][s.id]??null}
+
+function inScope(s){
+  if(st.j.size&&!st.j.has(s.juris))return false;
+  if(st.f==='relo'&&!s.reloABC)return false;
+  if(st.f==='new'&&!(s.first>st.c))return false;
+  if(st.q){const q=st.q.toLowerCase();if(!(String(s.id)===q||s.addr.toLowerCase().includes(q)||s.allAddr.includes(q)))return false}
+  return true;
+}
+const scope=()=>S.filter(inScope);
+
+// colour ramps
+const SEQ=['#3a2a14','#6b4410','#a8620f','#F7931A','#FFC57A','#FFE9C9'];
+const lerp=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),z=p(b);return'#'+x.map((c,i)=>Math.round(c+(z[i]-c)*t).toString(16).padStart(2,'0')).join('')};
+function ramp(cols,t){t=Math.max(0,Math.min(1,t));const n=cols.length-1,i=Math.min(n-1,Math.floor(t*n));return lerp(cols[i],cols[i+1],t*n-i)}
+const DIV=['#F0616D','#7a3a40','#3a3d44','#2f6e55','#3DDC97'];
+
+function domain(vals,m){
+  const a=vals.filter(x=>x!=null&&isFinite(x)).sort((p,q)=>p-q);if(!a.length)return[0,1];
+  const q=p=>a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];
+  if(m.div){const e=Math.max(Math.abs(q(.05)),Math.abs(q(.95)))||1;return[-e,e]}
+  return[q(.02),q(.98)];
+}
+
+function features(){
+  const m=M(),y=st.y,sc=scope();
+  const vals=sc.map(s=>m.get(s,y));const [lo,hi]=domain(vals,m);
+  const gmax=Math.max(...S.map(s=>v(s,y,'g')||0))||1;
+  st.dom=[lo,hi];
+  return{type:'FeatureCollection',features:sc.map(s=>{
+    const val=m.get(s,y),g=v(s,y,'g');
+    let c='#555a63';
+    if(val!=null&&isFinite(val)){let t=(val-lo)/((hi-lo)||1);if(m.rev)t=1-t;c=m.div?ramp(DIV,t):ramp(SEQ,t)}
+    const chg=(()=>{const b=v(s,st.c,'g');return g!=null&&b?g/b-1:null})();
+    return{type:'Feature',id:s.id,geometry:{type:'Point',coordinates:[s.lng,s.lat]},properties:{id:s.id,c,r:g==null?3:4+16*Math.sqrt(g/gmax),has:g==null?0:1,g:g||0,chg:chg??0,hasc:chg==null?0:1}};
+  })};
+}
+
+function paintMap(){
+  if(!map||!map.getSource('st'))return;
+  const fc=features();map.getSource('st').setData(fc);
+  const md=st.mode;
+  const flt=md==='gain'?['all',['==',['get','hasc'],1],['>',['get','chg'],0]]:md==='loss'?['all',['==',['get','hasc'],1],['<',['get','chg'],0]]:null;
+  map.setFilter('st-c',flt);map.setFilter('st-sel',['==',['get','id'],st.sel??-1]);
+  map.setLayoutProperty('heat','visibility',md==='heat'?'visible':'none');
+  map.setPaintProperty('st-c','circle-opacity',md==='heat'?0.25:0.92);
+  if(md==='change'){map.setPaintProperty('st-c','circle-color',['case',['==',['get','hasc'],0],'#555a63',['interpolate',['linear'],['get','chg'],-.2,'#F0616D',-.05,'#7a3a40',0,'#3a3d44',.05,'#2f6e55',.2,'#3DDC97']])}
+  else map.setPaintProperty('st-c','circle-color',['get','c']);
+  legend();
+}
+
+function legend(){
+  const m=M(),[lo,hi]=st.dom||[0,1];
+  if(st.mode==='change'){$('#legend').innerHTML=`<div>Change, FY${st.y} vs FY${st.c}. Size = sales.</div><div class="bar" style="background:linear-gradient(90deg,${DIV.join(',')})"></div><div class="ends"><span>-20%</span><span>0</span><span>+20%</span></div>`;return}
+  if(st.mode==='heat'){$('#legend').innerHTML=`<div>Heat weighted by FY${st.y} gross sales.</div><div class="bar" style="background:linear-gradient(90deg,#1b1e23,#6b4410,#F7931A,#FFE9C9)"></div><div class="ends"><span>less</span><span>more</span></div>`;return}
+  const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);
+  $('#legend').innerHTML=`<div>${esc(m.l)}, FY${st.y}${m.div||m.k==='cagr'?' vs FY'+st.c:''}. Size = sales. Grey = not published.</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div><div class="ends"><span>${esc(m.f(m.rev?hi:lo))}</span><span>${esc(m.f(m.rev?lo:hi))}</span></div>`;
+}
+
+// charts
+function chart(el,opts,data){
+  const box=$(el);if(!window.uPlot){box.innerHTML='<div class="note" style="padding:6px">Chart library did not load.</div>';return}if(charts[el]){charts[el].destroy();delete charts[el]}
+  box.innerHTML='';const w=Math.max(200,box.clientWidth-8);
+  charts[el]=new uPlot({width:w,height:150,legend:{show:false},cursor:{points:{size:6}},...opts,
+    axes:(opts.axes||[{},{}]).map((a,i)=>({stroke:'#8B8F97',grid:{stroke:'#2C2F35',width:1},ticks:{stroke:'#2C2F35'},font:'11px Inter',space:i?30:44,...a}))},data,box);
+}
+const chartRO=new ResizeObserver(es=>{for(const e of es){const u=charts['#'+e.target.id];const w=Math.floor(e.target.clientWidth-8);if(u&&w>0&&Math.abs(u.width-w)>1)u.setSize({width:w,height:u.height})}});
+
+function paintSummary(){
+  const y=st.y,c=st.c,sc=scope();
+  const tot=k=>sc.reduce((a,s)=>a+(v(s,y,k)||0),0),totc=sc.reduce((a,s)=>a+(v(s,c,'g')||0),0);
+  const n=sc.filter(s=>v(s,y,'g')!=null).length,g=tot('g'),gal=tot('gal');
+  const same=sc.filter(s=>v(s,y,'g')!=null&&v(s,c,'g')!=null),sg=same.reduce((a,s)=>a+v(s,y,'g'),0),sgc=same.reduce((a,s)=>a+v(s,c,'g'),0);
+  const scopeName=st.j.size?[...st.j].map(j=>SHORT[j]).join(', '):'All jurisdictions';
+  $('#selhd').textContent=`Selection: ${scopeName}, FY${y}`;
+  $('#kpis').innerHTML=[
+   ['Gross sales',money(g),`<span class="${cls(totc?g/totc-1:null)}">${pct(totc?g/totc-1:null)}</span> vs FY${c}`],
+   ['Same-store change',pct(sgc?sg/sgc-1:null),`${same.length} stores open both years`,sgc?sg/sgc-1:null],
+   ['Stores with data',n,`${sc.length} on map in scope`],
+   ['Sales per store',money(n?g/n:null),`FY${y}`],
+   ['Gallons',num(gal),`$${gal?(g/gal).toFixed(2):'-'} per gallon`],
+   ['Share of NoVA total',pct(D.meta.all_rows_total[y]?g/D.meta.all_rows_total[y]:null,1).replace('+',''),'incl. closed stores in total']
+  ].map(([l,val,s,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${d!==undefined?cls(d):''}">${val}</div><div class="s">${s}</div></div>`).join('');
+  // trend
+  const Y=D.meta.years,x=Y.map(Number);
+  const ser=[x,Y.map(yy=>{const t=sc.reduce((a,s)=>a+(v(s,yy,'g')||0),0);return t?t/1e6:null})];
+  const series=[{},{label:'Stores on map',stroke:'#F7931A',width:2,points:{show:true,size:4}}];
+  if(!st.j.size&&st.f==='all'&&!st.q){ser.push(Y.map(yy=>D.meta.all_rows_total[yy]/1e6));series.push({label:'All stores incl. closed',stroke:'#8B8F97',width:1.5,dash:[4,3]})}
+  chart('#trend',{series,scales:{x:{time:false}},axes:[{values:(u,vv)=>vv.map(z=>"'"+String(z).slice(2))},{size:46,values:(u,vv)=>vv.map(z=>'$'+Math.round(z))}]},ser);
+  $('#trendnote').innerHTML=series.length>2?'<span style="color:#F7931A">━</span> the 100 stores open today &nbsp;<span style="color:#8B8F97">┅</span> every NoVA + Stafford store that year, closed ones included (ABC district subtotal plus Stafford rows).':'<span style="color:#F7931A">━</span> stores in the current selection. Years before a store opened count as zero for it.';
+  // jurisdictions
+  const rows=JUR.map(j=>{const ss=S.filter(s=>s.juris===j&&(st.f!=='relo'||s.reloABC)&&(st.f!=='new'||s.first>c));const a=ss.reduce((t,s)=>t+(v(s,y,'g')||0),0),b=ss.reduce((t,s)=>t+(v(s,c,'g')||0),0),k=ss.filter(s=>v(s,y,'g')!=null).length;return{j,a,b,k}}).filter(r=>r.k);
+  const all=rows.reduce((t,r)=>t+r.a,0);
+  $('#areas').innerHTML=`<tr><th>Jurisdiction</th><th>FY${y}</th><th>Stores</th><th>Per store</th><th>vs FY${c}</th></tr>`+rows.sort((p,q)=>q.a-p.a).map(r=>`<tr class="clk ${st.j.has(r.j)?'on':''}" data-j="${esc(r.j)}"><td>${esc(SHORT[r.j])}</td><td class="n">${money(r.a)}</td><td class="n">${r.k}</td><td class="n">${money(r.a/r.k)}</td><td class="n ${cls(r.b?r.a/r.b-1:null)}">${pct(r.b?r.a/r.b-1:null)}</td></tr>`).join('')+`<tr><td class="note">Total</td><td class="n">${money(all)}</td><td></td><td></td><td></td></tr>`;
+  // top
+  const m=M();const tops=sc.map(s=>({s,val:m.get(s,y)})).filter(o=>o.val!=null&&isFinite(o.val)).sort((p,q)=>m.rev?p.val-q.val:q.val-p.val).slice(0,15);
+  $('#tophd').textContent=`Top stores by ${m.l.toLowerCase()}`;
+  $('#top').innerHTML=`<tr><th>#</th><th class="t">Store</th><th>${esc(m.l)}</th><th>Sales</th></tr>`+tops.map((o,i)=>`<tr class="clk" data-s="${o.s.id}"><td class="n" style="color:var(--mut)">${i+1}</td><td class="t">${o.s.id} · ${esc(o.s.addr)}<br><span class="note">${esc(SHORT[o.s.juris])}</span></td><td class="n ${m.div?cls(o.val):''}">${esc(m.f(o.val))}</td><td class="n">${money(v(o.s,y,'g'))}</td></tr>`).join('')||'<tr><td>No stores with data</td></tr>';
+  // movers
+  const mv=sc.map(s=>{const a=v(s,y,'g'),b=v(s,c,'g');return a!=null&&b!=null?{s,d:a-b,p:b?a/b-1:null}:null}).filter(Boolean).sort((p,q)=>q.d-p.d);
+  const pick=[...mv.slice(0,5),...mv.slice(-5).reverse()].filter((o,i,a)=>a.findIndex(z=>z.s.id===o.s.id)===i);
+  $('#movhd').textContent=`Biggest movers, FY${y} vs FY${c}`;
+  $('#movers').innerHTML=`<tr><th class="t">Store</th><th>$ change</th><th>%</th></tr>`+pick.map(o=>`<tr class="clk" data-s="${o.s.id}"><td class="t">${o.s.id} · ${esc(o.s.addr)}${o.s.reloABC?'<span class="tag r">RELO</span>':''}</td><td class="n ${cls(o.d)}">${(o.d>0?'+':'')+money(o.d)}</td><td class="n ${cls(o.p)}">${pct(o.p)}</td></tr>`).join('');
+  paintRing();
+}
+
+function paintDrawer(){
+  const s=S.find(x=>x.id===st.sel);if(!s){$('#drawer').classList.remove('on');$('#summary').classList.remove('off');return}
+  $('#drawer').classList.add('on');$('#summary').classList.add('off');
+  const y=st.y,c=st.c;
+  $('#dname').innerHTML=`ABC store ${s.id}<br><span style="font-weight:400;color:var(--mut)">${esc(s.addr)}</span>`;
+  const relo=s.events.filter(e=>/reloc|temporarily|closed/.test(e.kind));
+  const facts=[
+   ['Jurisdiction',esc(s.juris)+(s.juris!==s.abcLoc?` <span class="note">(ABC report lists ${esc(s.abcLoc)})</span>`:'')],
+   ['In data',`FY${s.first} to FY2025`],
+   ['Pin',esc(GEO[s.geo])+(s.geo==='approx'||s.geo==='census_nonexact'?'<span class="tag a">CHECK</span>':'')],
+   ['Addresses',s.spans.map(p=>`FY${p.frm}${p.to>p.frm?'–'+p.to:''}: ${esc(p.addr)}`).join('<br>')],
+   ['ABC activity',relo.length?relo.map(e=>`${esc(e.kind)} ${esc(e.date)} <a href="https://rga.lis.virginia.gov/Published/${esc(e.report.split('/')[0])}/${esc(e.report.split('/')[1])}/PDF">${esc(e.report)}</a>`).join('<br>'):'<span class="note">No relocation listed in ABC tables</span>']
+  ];
+  $('#dfacts').innerHTML=facts.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+  const g=v(s,y,'g'),b=v(s,c,'g');
+  $('#dkpis').innerHTML=[
+   [`FY${y} gross sales`,money(g),g==null?'not published':`<span class="${cls(b?g/b-1:null)}">${pct(b?g/b-1:null)}</span> vs FY${c}`],
+   ['Rank on map',rankOf(s,y)?'#'+rankOf(s,y):'-',`of ${Object.keys(rankCache[y]||{}).length||S.filter(x=>v(x,y,'g')!=null).length} stores`],
+   ['Gallons',num(v(s,y,'gal')),g&&v(s,y,'gal')?`$${(g/v(s,y,'gal')).toFixed(2)} per gallon`:''],
+   ['Net store profit',money(v(s,y,'nsp')),v(s,y,'ror')!=null?`return to VA ${v(s,y,'ror').toFixed(1)}%`:'not published']
+  ].map(([l,val,sub,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${d!==undefined?cls(d):''}">${val}</div><div class="s">${sub}</div></div>`).join('');
+  const Y=D.meta.years.map(Number);
+  chart('#dsales',{series:[{},{stroke:'#F7931A',width:2,points:{show:true,size:5}}],scales:{x:{time:false}},axes:[{values:(u,vv)=>vv.map(z=>"'"+String(z).slice(2))},{size:46,values:(u,vv)=>vv.map(z=>'$'+z.toFixed(1))}]},[Y,Y.map(yy=>{const a=v(s,yy,'g');return a==null?null:a/1e6})]);
+  chart('#dppg',{series:[{},{stroke:'#A9CFFF',width:1.5,points:{show:true,size:4}}],scales:{x:{time:false}},axes:[{values:(u,vv)=>vv.map(z=>"'"+String(z).slice(2))},{size:46,values:(u,vv)=>vv.map(z=>'$'+z.toFixed(0))}]},[Y,Y.map(yy=>{const a=v(s,yy,'g'),q=v(s,yy,'gal');return a&&q?a/q:null})]);
+  const rows=[...Y].reverse().map(yy=>{const r=s.y[yy];if(!r)return`<tr><td class="n">FY${yy}</td><td colspan="5" class="note" style="text-align:left">not published (store not open in report year)</td></tr>`;const p=v(s,yy-1,'g');return`<tr class="${yy===y?'on':''}"><td class="n">FY${yy}</td><td class="n">${money(r[0])}</td><td class="n ${cls(p?r[0]/p-1:null)}">${pct(p?r[0]/p-1:null)}</td><td class="n">${num(r[1])}</td><td class="n">${money(r[4])}</td><td><a href="${esc(D.meta.src[yy])}#page=${r[8]}" title="Open the ABC annual report">p.${r[8]}</a></td></tr>`}).filter(rw=>!rw.includes('not published')||true);
+  const firstIdx=Y.indexOf(s.first);
+  $('#dtab').innerHTML=`<tr><th>FY</th><th>Gross</th><th>YoY</th><th>Gallons</th><th>Net profit</th><th>Source</th></tr>`+rows.slice(0,Y.length-firstIdx).join('');
+}
+
+// ring trade area
+const mi2deg=(lat,mi)=>[mi/(69.172*Math.cos(lat*Math.PI/180)),mi/69.0];
+function hav(a,b,c,d){const R=3958.8,p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function paintRing(){
+  const box=$('#ringbox');
+  if(!ringC){box.hidden=true;if(map&&map.getSource('ring'))map.getSource('ring').setData({type:'FeatureCollection',features:[]});return}
+  const r=+$('#rad').value,[lng,lat]=ringC,[dx,dy]=mi2deg(lat,r);
+  const ring=[];for(let i=0;i<=64;i++){const t=i/64*2*Math.PI;ring.push([lng+dx*Math.cos(t),lat+dy*Math.sin(t)])}
+  map.getSource('ring').setData({type:'Feature',geometry:{type:'Polygon',coordinates:[ring]}});
+  const y=st.y,c=st.c;const inr=S.map(s=>({s,d:hav(lat,lng,s.lat,s.lng)})).filter(o=>o.d<=r).sort((p,q)=>(v(q.s,y,'g')||0)-(v(p.s,y,'g')||0));
+  const g=inr.reduce((t,o)=>t+(v(o.s,y,'g')||0),0),gc=inr.reduce((t,o)=>t+(v(o.s,c,'g')||0),0);
+  box.hidden=false;$('#ringhd').textContent=`${r}-mile ring, ${inr.length} stores`;
+  $('#ringk').innerHTML=`<div class="kpi"><div class="l">FY${y} sales in ring</div><div class="v">${money(g)}</div><div class="s ${cls(gc?g/gc-1:null)}">${pct(gc?g/gc-1:null)} vs FY${c}</div></div><div class="kpi"><div class="l">Per store</div><div class="v">${money(inr.length?g/inr.filter(o=>v(o.s,y,'g')!=null).length:null)}</div><div class="s">all open stores, any filter</div></div>`;
+  $('#ringt').innerHTML=`<tr><th class="t">Store</th><th>mi</th><th>FY${y}</th><th>vs FY${c}</th></tr>`+inr.map(o=>{const a=v(o.s,y,'g'),b=v(o.s,c,'g');return`<tr class="clk" data-s="${o.s.id}"><td class="t">${o.s.id} · ${esc(o.s.addr)}</td><td class="n">${o.d.toFixed(1)}</td><td class="n">${money(a)}</td><td class="n ${cls(a!=null&&b?a/b-1:null)}">${pct(a!=null&&b?a/b-1:null)}</td></tr>`}).join('');
+}
+
+const GEO={osm_poi:'OpenStreetMap "Virginia ABC" store point at the reported address',census:'US Census geocoder, exact address match',osm_address:'OpenStreetMap address point (building at the reported address)',census_nonexact:'US Census geocoder, close but not exact address match',approx:'Approximate: street-level or nearest mapped ABC point; check before relying on it'};
+
+function setSeg(sel,attr,val){document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
+function render(){
+  $('#ysel').value=st.y;$('#csel').value=st.c;$('#fy').value=st.y;$('#fyv').textContent='FY'+st.y;
+  setSeg('#metric','m',st.m);setSeg('#modes','v',st.mode);setSeg('#sfilt','f',st.f);
+  document.querySelectorAll('#juris button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.j==='all'?st.j.size===0:st.j.has(b.dataset.j))));
+  $('#mnote').textContent=MNOTE[st.m];$('#ringopt').classList.toggle('on',st.mode==='ring');
+  paintMap();paintSummary();paintDrawer();
+  try{localStorage.setItem('abcnova',JSON.stringify({y:st.y,c:st.c,m:st.m,mode:st.mode}))}catch(e){}
+}
+
+function initUI(){
+  const Y=D.meta.years;
+  $('#ysel').innerHTML=Y.map(y=>`<option value="${y}">FY${y}</option>`).join('');
+  $('#csel').innerHTML=Y.map(y=>`<option value="${y}">FY${y}</option>`).join('');
+  $('#metric').innerHTML=METRICS.map(m=>`<button data-m="${m.k}">${m.l}</button>`).join('');
+  $('#juris').innerHTML=`<button data-j="all">All</button>`+JUR.filter(j=>S.some(s=>s.juris===j)).map(j=>`<button data-j="${esc(j)}">${esc(SHORT[j])} <span style="opacity:.7">${S.filter(s=>s.juris===j).length}</span></button>`).join('');
+  $('#removed').innerHTML=D.meta.removed.map(r=>`Store ${r.id}, ${esc(r.addr)} (FY${r.first}–FY${r.last}${r.note?', '+esc(r.note.replace(/[()]/g,'')):''})`).join('<br>')+'<br>Their sales still count in the dashed "all stores" trend line.';
+  $('#srcs').innerHTML=Y.map(y=>`<li><a href="${esc(D.meta.src[y])}">FY${y} annual report</a>: NoVA subtotal ${money(D.meta.nova_subtotal[y].gross)}</li>`).join('');
+  const gc={};S.forEach(s=>gc[s.geo]=(gc[s.geo]||0)+1);
+  $('#geonote').innerHTML=Object.entries(gc).map(([k,n])=>`<b>${n}</b> ${esc(GEO[k])}`).join('<br>')+'<br>Stores marked CHECK: '+S.filter(s=>s.geo==='approx'||s.geo==='census_nonexact').map(s=>s.id).join(', ')+'.';
+  $('#ysel').onchange=e=>{st.y=+e.target.value;if(st.c>=st.y)st.c=st.y-1>=2004?st.y-1:st.c;render()};
+  $('#csel').onchange=e=>{st.c=+e.target.value;render()};
+  $('#fy').oninput=e=>{const y=+e.target.value;const keep=st.y-st.c;st.y=y;if(keep===1||st.c>=y)st.c=Math.max(2004,y-1);render()};
+  $('#metric').onclick=e=>{const b=e.target.closest('button');if(b){st.m=b.dataset.m;render()}};
+  $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.v;if(st.mode!=='ring'){ringC=null}render()};
+  $('#rad').onchange=()=>paintRing();
+  $('#sfilt').onclick=e=>{const b=e.target.closest('button');if(b){st.f=b.dataset.f;render()}};
+  $('#juris').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=b.dataset.j;if(j==='all')st.j.clear();else st.j.has(j)?st.j.delete(j):st.j.add(j);render()};
+  $('#q').oninput=e=>{st.q=e.target.value.trim();render()};
+  $('#dclose').onclick=()=>{st.sel=null;render()};
+  $('#right').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('tr[data-s]');if(r){selectStore(+r.dataset.s,true);return}const j=e.target.closest('tr[data-j]');if(j){const k=j.dataset.j;st.j.has(k)?st.j.delete(k):(st.j.clear(),st.j.add(k));render()}});
+  let timer=null;
+  $('#play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('#play').textContent='▶';return}
+    $('#play').textContent='❚❚';if(st.y>=2025){st.y=2004;st.c=2004}
+    timer=setInterval(()=>{if(st.y>=2025){clearInterval(timer);timer=null;$('#play').textContent='▶';return}st.y++;st.c=st.y-1;render()},900)};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ringC){ringC=null;paintRing()}else if(st.sel){st.sel=null;render()}}});
+  ['#trend','#dsales','#dppg'].forEach(id=>chartRO.observe($(id)));
+}
+
+function selectStore(id,fly){st.sel=id;render();const s=S.find(x=>x.id===id);if(fly&&s&&map)map.easeTo({center:[s.lng,s.lat],zoom:Math.max(map.getZoom(),12)});$('#right').scrollTop=0}
+
+function initMap(counties){
+  map=new maplibregl.Map({container:'map',attributionControl:{compact:true,customAttribution:'Store data: Virginia ABC annual reports. Pins: US Census geocoder, © OpenStreetMap contributors.'},
+    style:{version:8,sources:{ofm:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
+      {id:'bg',type:'background',paint:{'background-color':'#0E0F11'}},
+      {id:'water',type:'fill',source:'ofm','source-layer':'water',paint:{'fill-color':'#121a24'}},
+      {id:'roads',type:'line',source:'ofm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],
+        paint:{'line-color':['match',['get','class'],['motorway','trunk','primary'],'#3a3e46','#24272d'],'line-width':['interpolate',['linear'],['zoom'],9,['match',['get','class'],['motorway','trunk'],1.2,0.4],15,['match',['get','class'],['motorway','trunk','primary','secondary'],6,2.5]]}}]},
+    bounds:[[-77.78,38.27],[-77.02,39.33]],fitBoundsOptions:{padding:20}});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  map.on('error',e=>{if(!/openfreemap|Failed to fetch|NetworkError|AJAXError/i.test(e?.error?.message||''))console.warn(e?.error||e)});
+  new ResizeObserver(()=>map.resize()).observe($('#map'));
+  map.on('load',()=>{
+    map.addSource('cty',{type:'geojson',data:counties});
+    map.addLayer({id:'cty-f',type:'fill',source:'cty',paint:{'fill-color':'#F7931A','fill-opacity':0.025}});
+    map.addLayer({id:'cty-l',type:'line',source:'cty',paint:{'line-color':'#F7931A','line-width':1.2,'line-opacity':0.45,'line-dasharray':[3,2]}});
+    map.addSource('ring',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'ring-f',type:'fill',source:'ring',paint:{'fill-color':'#A9CFFF','fill-opacity':0.07}});
+    map.addLayer({id:'ring-l',type:'line',source:'ring',paint:{'line-color':'#A9CFFF','line-width':1.5}});
+    map.addSource('st',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'heat',type:'heatmap',source:'st',layout:{visibility:'none'},paint:{'heatmap-weight':['/',['get','g'],8000000],'heatmap-radius':['interpolate',['linear'],['zoom'],8,25,13,60],'heatmap-intensity':0.9,
+      'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',0.2,'#3a2a14',0.45,'#6b4410',0.7,'#F7931A',1,'#FFE9C9'],'heatmap-opacity':0.85}});
+    map.addLayer({id:'st-c',type:'circle',source:'st',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.7],12,['get','r'],15,['*',['get','r'],1.5]],'circle-color':['get','c'],'circle-opacity':0.92,'circle-stroke-color':'#0E0F11','circle-stroke-width':1}});
+    map.addLayer({id:'st-sel',type:'circle',source:'st',filter:['==',['get','id'],-1],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.7],4],12,['+',['get','r'],4],15,['+',['*',['get','r'],1.5],4]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFFFFF','circle-stroke-width':2}});
+    popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:10});
+    map.on('mousemove','st-c',e=>{map.getCanvas().style.cursor='pointer';const id=e.features[0].properties.id,s=S.find(x=>x.id===id),m=M();
+      popup.setLngLat([s.lng,s.lat]).setHTML(`<div class="pop"><b>Store ${s.id}</b> · ${esc(s.addr)}<br><span class="note">${esc(SHORT[s.juris])}${s.reloABC?' · relocated':''}</span><br>FY${st.y}: <span class="m">${money(v(s,st.y,'g'))}</span>${m.k!=='g'?`<br>${esc(m.l)}: <span class="m">${esc(m.f(m.get(s,st.y)))}</span>`:''}</div>`).addTo(map)});
+    map.on('mouseleave','st-c',()=>{map.getCanvas().style.cursor='';popup.remove()});
+    map.on('click',e=>{
+      if(st.mode==='ring'){ringC=[e.lngLat.lng,e.lngLat.lat];paintRing();return}
+      const f=map.queryRenderedFeatures(e.point,{layers:['st-c']});if(f.length)selectStore(f[0].properties.id,false)});
+    $('#load')?.remove();render();
+  });
+}
+
+async function boot(){
+  try{
+    const [d,c]=await Promise.all([fetch('data.json').then(r=>{if(!r.ok)throw new Error('data.json '+r.status);return r.json()}),fetch('counties.json').then(r=>r.json())]);
+    D=d;S=d.stores.map(s=>({...s,reloABC:s.events.some(e=>/reloc|temporarily/.test(e.kind)),allAddr:s.spans.map(p=>p.addr.toLowerCase()).join(' | ')}));
+    try{const sv=JSON.parse(localStorage.getItem('abcnova')||'null');if(sv&&D.meta.years.includes(+sv.y)){Object.assign(st,{y:+sv.y,c:+sv.c,m:METRICS.some(m=>m.k===sv.m)?sv.m:'g',mode:sv.mode||'volume'});if(st.mode==='ring')st.mode='volume'}}catch(e){}
+    $('#meta').textContent=`${S.length} open stores · FY2004–FY2025 · Virginia ABC annual reports`;
+    initUI();render();
+    try{if(!window.maplibregl)throw new Error('map library did not load');initMap(c)}catch(e){$('#load').innerHTML='<span class="err">Map could not start: '+esc(e.message)+'. The tables still work.</span>'}
+  }catch(e){$('#load').innerHTML='<span class="err">Could not load the data: '+esc(e.message)+'</span>'}
+}
+boot();
+}
+</script>
+</body>
+</html>

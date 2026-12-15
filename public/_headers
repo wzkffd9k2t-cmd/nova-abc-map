@@ -1,0 +1,10 @@
+/abc-nova/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+/abc-nova/*.html
+  Cache-Control: no-cache
+/abc-nova/
+  Cache-Control: no-cache
+/abc-nova/data.json
+  Cache-Control: public, max-age=3600
