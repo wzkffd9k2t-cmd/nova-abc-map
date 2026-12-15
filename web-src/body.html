@@ -17,6 +17,7 @@
 
 <aside id="left" aria-label="Filters">
   <div class="mobonly" style="width:100%"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Filters</h2><button class="btn" id="mfclose">Done</button></div></div>
+  <div class="cnt mono" id="cntline" aria-live="polite"></div>
   <h2>History view</h2>
   <div class="seg" id="viewseg"><button data-v="store">Store number</button><button data-v="loc">Physical location</button></div>
   <div class="note" id="viewnote"></div>
@@ -36,35 +37,40 @@
   <h2>Color by (metric)</h2>
   <select id="msel" aria-label="Metric"></select>
   <div class="note" id="mnote"></div>
-  <h2>Show</h2>
+  <h2>Show (by growth)</h2>
   <div class="seg" id="gl"><button data-v="all">All</button><button data-v="gain">Gaining</button><button data-v="loss">Losing</button></div>
-  <h2>Labels</h2>
-  <div class="seg" id="lblseg"><button data-v="none">None</button><button data-v="id">Store #</button><button data-v="sales">Sales</button><button data-v="growth">Growth</button></div>
-  <h2>Basemap</h2>
+  <div class="note" id="glnote"></div>
+  <h2>Map labels <span class="mo">map only</span></h2>
+  <div class="seg" id="lblseg"><button data-v="none">None</button><button data-v="id">Store #</button><button data-v="sales">Sales</button><button data-v="growth">Growth</button><button data-v="metric">Metric</button></div>
+  <h2>Basemap <span class="mo">map only</span></h2>
   <div class="seg" id="bmseg"><button data-v="dark">Dark</button><button data-v="street">Street</button><button data-v="sat">Satellite</button></div>
-  <div class="btns"><button class="btn s" id="resetb">Reset filters</button><button class="btn s" id="pngb">Map image (PNG)</button></div>
+  <div class="btns"><button class="btn s" id="resetb">Reset filters</button></div>
+  <h2>Map image</h2>
+  <div class="seg" id="pngm"><button data-f="li">LinkedIn 1200×630</button><button data-f="pr">Slide 1920×1080</button><button data-f="hr">High-res 2400×1600</button></div>
+  <div class="note">Rendered fresh at full size with title, legend, fiscal years, headline figures, source and kgretail.com branding.</div>
   <div class="note">Methodology, sources and data limits are under <a href="#" id="methl">Data &amp; Methodology</a>.</div>
 </aside>
 
-<div id="map">
+<main id="map" aria-label="Map of Virginia ABC stores">
   <div id="mstate"><div class="in" id="msin"><div class="mono mut">Loading store data…</div></div></div>
+  <button id="mhd" class="mobonly" title="Open market summary"></button>
+  <div id="mempty" class="box hide"><div>No stores match these filters.</div><button class="btn s" id="memptyb">Return to market view</button></div>
   <div class="box" id="mtools">
     <div class="seg" id="dispseg" role="group" aria-label="Map display"><button data-v="bubbles">Bubbles</button><button data-v="heat">Heatmap</button></div>
     <div class="seg" id="taseg" role="group" aria-label="Trade area"><button data-v="ta" title="Click the map to drop a trade-area pin">Trade area pin</button><button data-v="poly" title="Click points, then Finish">Draw area</button></div>
     <div class="seg hide" id="polyseg"><button data-v="finish">Finish area</button><button data-v="cancel">Cancel</button></div>
+    <div class="seg"><button id="mktview" title="Clear jurisdiction, growth and store selection and show the whole region">Market view</button></div>
   </div>
-  <div class="box" id="legend"></div>
+  <div class="box" id="legend" role="button" tabindex="0" title="Map legend: tap to expand"></div>
   <div class="flist" id="flist"></div>
-</div>
+</main>
 <div id="foot">
-  <div class="tb"><button class="pl" id="play" title="Play years (Space)" aria-label="Play">▶</button>
-    <div style="flex:1"><input type="range" id="fy" min="2004" max="2025" step="1" aria-label="Fiscal year"><div class="yl"><span>FY2004</span><span>FY2014</span><span>FY2025</span></div></div>
-    <span class="fyv" id="fyv"></span></div>
   <div class="ft">
     <label>FY<select id="ysel" aria-label="Fiscal year"></select></label>
     <label>vs<select id="csel" aria-label="Compare year"></select></label>
     <div class="seg" id="presets"><button data-p="yoy">YoY</button><button data-p="peak">vs mkt peak</button><button data-p="19">vs FY2019</button><button data-p="10">10-yr</button></div>
-    <label title="Playback speed">Speed<select id="spd"><option value="1800">0.5x</option><option value="900" selected>1x</option><option value="450">2x</option></select></label>
+    <button class="hb" id="play" title="Play through the years (Space)" aria-label="Play years">▶ Play</button>
+    <label title="Playback speed">Speed<select id="spd" aria-label="Playback speed"><option value="1800">0.5x</option><option value="900" selected>1x</option><option value="450">2x</option></select></label>
     <label title="Keep bubble sizes and color scales fixed across years"><input type="checkbox" id="lock" checked>Lock scale</label>
   </div>
 </div>

@@ -3,13 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NoVA ABC Store Sales Explorer</title>
+<title>Northern Virginia ABC Store Sales Explorer | FY2004–2025</title>
+<meta name="description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
+<link rel="canonical" href="https://kgretail.com/abc-nova/">
+<meta name="theme-color" content="#0E0F11">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="kgretail.com">
+<meta property="og:title" content="Northern Virginia ABC Store Sales Explorer | FY2004–2025">
+<meta property="og:description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
+<meta property="og:url" content="https://kgretail.com/abc-nova/">
+<meta property="og:image" content="https://kgretail.com/abc-nova/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Virginia ABC store sales in Northern Virginia and Stafford, FY2025, with headline figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Northern Virginia ABC Store Sales Explorer | FY2004–2025">
+<meta name="twitter:description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
+<meta name="twitter:image" content="https://kgretail.com/abc-nova/og-1200x630.png">
 <meta name="claude:search" content="Interactive map and analysis of Virginia ABC liquor stores in Northern Virginia and Stafford, FY2004 to FY2025: store-level gross sales, gallons, profit, strict same-store growth, openings, closures and relocations, lease terms from ABC Board materials, trade areas, store comparison and exports. Every figure links to the Virginia ABC annual report page it came from.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css">
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data.json?v=2026121502" as="fetch" crossorigin>
 <style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-latin-var.woff2) format('woff2')}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin-var.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#0E0F11;--s1:#131518;--s2:#191C20;--s3:#22262B;--rule:#2C3036;--ink:#F2F2F0;--mut:#A7ACB4;--dim:#7D828B;--acc:#F7931A;--up:#3DDC97;--down:#F0616D;--blue:#8FC1FF;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--lw:264px;--rw:420px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/18px Inter,system-ui,sans-serif;overflow:hidden}
@@ -134,6 +151,36 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
 .chip{background:var(--s3);border:1px solid var(--rule);padding:2px 6px;font:500 11px var(--mono);display:inline-flex;gap:6px;align-items:center}
 .chip button{background:none;border:0;color:var(--mut);cursor:pointer;padding:0}
 .sw{display:inline-block;width:9px;height:9px;margin-right:4px;vertical-align:0}
+.mo{font:500 9.5px var(--mono);letter-spacing:0;text-transform:none;color:var(--dim);border:1px solid var(--rule);padding:0 4px;margin-left:4px;vertical-align:1px}
+.cnt{font-size:11.5px;color:var(--acc);margin:2px 0 4px}
+#legend .cnt{margin:0 0 4px}
+#legend .keys{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;color:var(--mut)}
+#legend .keys span{display:flex;align-items:center;gap:4px}
+#legend .k{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid}
+.mhead{border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin:4px 0 10px}
+.mhead .sc{font:600 11px/1.3 Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.mhead .hl{font:500 16px/23px Inter;margin-top:3px}.mhead .hl b{font-family:var(--mono);font-weight:600}
+.kpis.hero .kpi:first-child{grid-column:1/-1}.kpis.hero .kpi:first-child .v{font-size:24px;line-height:30px}
+.feat{display:grid;gap:6px}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;text-align:left;background:var(--s2);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.fc:hover{border-color:var(--acc)}
+.fc .ft2{grid-column:1/-1;font:600 10.5px Inter;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.fc .fh{font-weight:600}.fc .fb{grid-column:1;font-size:11.5px;color:var(--mut)}.fc .fv{grid-column:2;grid-row:2/4;align-self:center;font-size:15px;font-weight:600}
+details.dd{border:1px solid var(--rule);background:var(--s2);padding:7px 10px;margin-top:6px}details.dd[open]{padding-bottom:10px}
+details.dd summary{font-weight:600}
+.stk{max-height:70vh}
+table.stk thead th,table.stk tr:first-child th{position:sticky;top:0;z-index:2}
+table.stk td:first-child,table.stk th:first-child{position:sticky;left:0;z-index:1;background:var(--s1)}
+table.stk thead th:first-child,table.stk tr:first-child th:first-child{z-index:3}
+.cmpc{display:none}
+table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
+.card{background:var(--s2);border:1px solid var(--rule);border-left:3px solid;padding:6px 9px;margin-top:6px}
+#mhd{position:absolute;top:0;left:0;right:0;z-index:6;background:#131518f2;border:0;border-bottom:1px solid var(--rule);color:var(--ink);font:12px/17px Inter;padding:7px 10px;text-align:left;cursor:pointer;display:none}
+#mhd b{font-weight:600}
+#mempty{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 16px;text-align:center;display:grid;gap:8px;z-index:7}
+.tpop .maplibregl-popup-close-button{color:var(--mut);font-size:16px;padding:0 6px}
+#tbl th:focus-visible,#tbl tr:focus-visible td{outline:2px solid var(--acc);outline-offset:-2px}
+#play{font-weight:600}
 .hide{display:none!important}
 #print{display:none}
 .mobonly{display:none}
@@ -146,7 +193,7 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
  .mobonly{display:inline-block}
  .hs{flex:1;width:auto}
  .hb{padding:8px 10px;min-height:38px}
- #map{position:absolute;top:48px;left:0;right:0;bottom:calc(var(--fh,92px) + 64px)}
+  #map{position:absolute;top:calc(48px + env(safe-area-inset-top));left:0;right:0;bottom:calc(var(--fh,92px) + 64px)}
  #foot{position:absolute;left:0;right:0;bottom:64px;height:var(--fh,92px);overflow:hidden;padding:6px 8px}
  #left{position:fixed;inset:0;z-index:70;display:none;padding:12px 16px 80px}
  .app.fm #left{display:block}
@@ -166,11 +213,22 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
  .maplibregl-ctrl-top-right{display:none}
  .ft{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.ft>*{flex:0 0 auto}.ft .seg{flex-wrap:nowrap}.ft button{white-space:nowrap}.ft select{min-width:76px}
  #legend .sz,#legend .note{display:none}#legend.x .sz,#legend.x .note{display:flex}#legend.x .note{display:block}
- :root{--fh:104px}
+ :root{--fh:50px}
+ header{padding-top:env(safe-area-inset-top)}
+ #right{padding-bottom:env(safe-area-inset-bottom)}
+ #mhd{display:block}
+ #mtools{top:44px!important}
+ #mktview{display:none}
+ #legend .keys,#legend .cnt{display:none}#legend.x .keys{display:flex}#legend.x .cnt{display:block}
+ .hb{min-height:40px}
+ .seg button{min-height:40px}
+ #mtools .seg button{min-height:36px}
+ #foot{padding:5px 8px}
  .kpi .v{font-size:15px}
  #mtools{left:6px;top:6px}
 }
 #grab{display:none}
+@media (max-width:600px){.cmpw{display:none}.cmpc{display:block}}
 @media print{
  html,body{overflow:visible;height:auto;background:#fff;color:#111}
  .app,.ovl,.drawer,#sugg{display:none!important}

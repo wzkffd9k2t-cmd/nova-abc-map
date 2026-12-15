@@ -3,7 +3,8 @@ const RO=new ResizeObserver(es=>{for(const e of es){const u=charts[e.target.id];
 function chart(id,{series,data,fmt,height=160,marks=[],hi=null,yfmt,sync,xr}){
   const box=document.getElementById(id);if(!box)return;
   if(charts[id]){charts[id].destroy();delete charts[id]}
-  if(!window.uPlot){box.innerHTML='<div class="note" style="padding:6px">Chart library did not load. Figures are in the tables.</div>';return}
+  if(!window.uPlot){box.innerHTML='<div class="note" style="padding:6px">Loading chart…</div>';(chart._q=chart._q||{})[id]=arguments[1];
+    if(!chart._wait){chart._wait=1;loadLib('uplot').then(()=>{chart._wait=0;const q=chart._q;chart._q={};for(const k in q)if(document.getElementById(k))chart(k,q[k])}).catch(()=>{chart._wait=0;$$('.chart').forEach(b=>{if(!charts[b.id])b.innerHTML='<div class="note" style="padding:6px">Chart library did not load. Figures are in the tables.</div>'})})}return}
   box.innerHTML='<div class="ro"></div>';const ro=box.firstChild;const w=Math.max(220,box.clientWidth-4);
   const fmts=series.map(s=>s.fmt||fmt||(v=>v));
   const def=()=>{const xs=data[0];let i=hi!=null?xs.indexOf(hi):-1;if(i<0){for(let k=xs.length-1;k>=0;k--){if(data.slice(1).some(d=>ok(d[k]))){i=k;break}}}return i};
@@ -36,6 +37,10 @@ function mktSeries(fn){return Y.map(y=>fn(y))}
 function compChain(){ // chain-linked same-store index, base = st.base
   const g={};for(const y of Y){if(y===Y[0]){g[y]=null;continue}const es=mktSet(y).filter(e=>compOK(e,y,y-1));const a=sum(es.map(e=>gross(e,y))),b=sum(es.map(e=>gross(e,y-1)));g[y]=b?a/b-1:null}
   const idx={};idx[st.base]=100;for(let y=st.base+1;y<=Y[Y.length-1];y++)idx[y]=idx[y-1]!=null&&g[y]!=null?idx[y-1]*(1+g[y]):null;for(let y=st.base-1;y>=Y[0];y--)idx[y]=idx[y+1]!=null&&g[y+1]!=null?idx[y+1]/(1+g[y+1]):null;return{g,idx}}
+function mktHead(){const y=st.y,c=st.c;const es=mktSet(y),ec=mktSet(c);const T=sum(es.map(e=>gross(e,y))),Tc=sum(ec.map(e=>gross(e,c)));
+  const comp=ENT().filter(e=>inScope(e,y,{stat:1})&&(st.stat!=='latest'||e.s.status==='open')&&compOK(e,y,c));const ca=sum(comp.map(e=>gross(e,y))),cb=sum(comp.map(e=>gross(e,c)));
+  return{T,Tc,tg:c<y&&Tc?T/Tc-1:null,cg:c<y&&cb?ca/cb-1:null,N:es.length,nComp:comp.length}}
+let _mtok=0;
 function paintMarket(){
   const y=st.y,c=st.c,P=$('#p-market');const es=mktSet(y),ec=mktSet(c);
   const T=sum(es.map(e=>gross(e,y))),Tc=sum(ec.map(e=>gross(e,c)));
@@ -45,7 +50,7 @@ function paintMarket(){
   const ca=sum(comp.map(e=>gross(e,y))),cb=sum(comp.map(e=>gross(e,c))),cg=c<y&&cb?ca/cb-1:null;
   const cgal=sum(comp.map(e=>val(e,y,'gal'))),cgalb=sum(comp.map(e=>val(e,c,'gal')));
   const med=median(es.map(e=>gross(e,y))),avg=N?T/N:null;
-  const sfE=es.filter(e=>leaseSF(e)),sfv=sfE.length?sum(sfE.map(e=>gross(e,y)))/sum(sfE.map(e=>leaseSF(e).sf)):null;
+  const sfE=es.filter(e=>leaseSF(e,y)),sfv=sfE.length?sum(sfE.map(e=>gross(e,y)))/sum(sfE.map(e=>leaseSF(e,y).sf)):null;
   const dec=c<y?decompose(c,y):null;
   const scopeName=(st.geo==='n'?'ABC NoVA district':'NoVA + Stafford')+(st.j.size?': '+[...st.j].map(j=>SHORT[j]).join(', '):'');
   const ser=k=>mktSeries(t=>{const s=mktSet(t);return k==='g'?sum(s.map(e=>gross(e,t))):k==='gal'?sum(s.map(e=>val(e,t,'gal'))):k==='n'?s.length:k==='med'?median(s.map(e=>gross(e,t))):k==='avg'?(s.length?sum(s.map(e=>gross(e,t)))/s.length:null):k==='ppg'?sum(s.map(e=>gross(e,t)))/(sum(s.map(e=>val(e,t,'gal')))||NaN):null});
@@ -67,26 +72,54 @@ function paintMarket(){
     (contrib.length?`Largest same-store dollar gain: #${contrib[0].e.s.id} (${smoney(contrib[0].d)}); largest decline: #${contrib[contrib.length-1].e.s.id} (${smoney(contrib[contrib.length-1].d)}).`:'')}
   else narr='Pick a compare year earlier than the selected year to see growth.';
   const sp=(k,col)=>`<div>${spark(ser(k),150,22,col||'#F7931A',yi)}</div>`;
-  let h=`<h2>Market: ${esc(scopeName)}, FY${y} vs FY${c}</h2>${st.stat==='latest'?'<div class="note err">Survivor view: only stores open in FY2025 are counted. Switch "Stores shown" to "Operating in FY" for the full market.</div>':''}
-  <div class="narr">${narr}</div>
-  <div class="kpis" style="margin-top:8px">
-   ${kpi('Total gross sales',money(T),`${pct(tg)} vs FY${c} (${money(Tc)})`,'',sp('g'))}
-   ${kpi('Same-store growth (strict)',pct(cg),`${comp.length} qualifying stores`,cls(cg),`<div>${spark(Y.map(t=>chain.g[t]),150,22,'#3DDC97',yi)}</div>`)}
-   ${kpi('Stores operating',N,`${Nc} in FY${c}`,'',sp('n','#8FC1FF'))}
-   ${kpi('Median store',money(med),`average ${money(avg)}`,'',sp('med','#C39BFF'))}
+  const ab=v=>pct(Math.abs(v)).replace('+','');const vb=v=>v>=0?'rose':'declined';
+  const head=c<y?`FY${y} sales ${vb(tg)} <b>${ab(tg)}</b>${c!==y-1?` vs FY${c}`:''} across <b>${N}</b> stores.${ok(cg)?` Same-store sales ${vb(cg)} <b>${ab(cg)}</b> (${comp.length} stores).`:''}`:`FY${y} gross sales: <b>${money(T)}</b> across ${N} stores.`;
+  // featured insights, calculated from the data for the selected years and geography
+  const feat=[];
+  if(c<y){const ng=nearbyGap(es,y,c);
+    if(ng.length){const hi=ng[ng.length-1],lo=ng[0];
+      if(hi.gap>0)feat.push({k:hi.e.key,t:'Outperforming nearby stores',h:`#${hi.e.s.id} ${esc(locAt(hi.e,y).a)}`,b:`Same-store ${pct(hi.g)} vs ${pct(hi.ng)} for ${hi.n} stores within 3 mi`,v:`+${(hi.gap*100).toFixed(1)} pts`,c:'up'});
+      if(lo.gap<0)feat.push({k:lo.e.key,t:'Underperforming nearby stores',h:`#${lo.e.s.id} ${esc(locAt(lo.e,y).a)}`,b:`Same-store ${pct(lo.g)} vs ${pct(lo.ng)} for ${lo.n} stores within 3 mi`,v:`${(lo.gap*100).toFixed(1)} pts`,c:'down'})}
+    let lo2=Math.max(Y[0],c),ev=null;const findEv=from=>{let best=null;for(const e of es){if(e.kind!=='store')continue;const s=e.s;const g=gross(e,y);if(!(g>0))continue;
+        if(s.opened&&s.opened.fy>from&&s.opened.fy<=y&&(!best||g>best.g))best={e,g,kind:'open',fy:s.opened.fy,d:s.opened.date};
+        for(const m of s.moves)if(m.basis==='abc'&&m.fy>from&&m.fy<=y&&(!best||g>best.g))best={e,g,kind:'relo',fy:m.fy,m}}return best};
+    ev=findEv(c);if(!ev){lo2=Math.max(Y[0],y-5);ev=findEv(lo2)}else lo2=c;
+    if(ev){const pre=ev.kind==='relo'?gross(ev.e,ev.fy-1):null;
+      const per=lo2+1===y?`in FY${y}`:`FY${lo2+1} to FY${y}`;feat.push({k:ev.e.key,t:ev.kind==='open'?`Largest opening ${per}`:`Largest relocation ${per}`,h:`#${ev.e.s.id} ${esc(locAt(ev.e,y).a)}`,
+        b:ev.kind==='open'?`Opened ${ev.d?fmtDate(ev.d):'FY'+ev.fy}${ev.fy===y?' (partial year)':''}; ranked by FY${y} sales`:`Moved FY${ev.fy} from ${esc(ev.m.frm)}${pre>0?`; FY${ev.fy-1} sales ${money(pre)}`:''}`,v:money(ev.g),c:''})}}
+  const shown=scope(y).length,filt=st.gl!=='all'||st.stat!=='op';
+  let h=`<div class="mhead"><div class="sc">${esc(scopeName)} · FY${y}${c<y?' vs FY'+c:''}</div><div class="hl">${head}</div></div>
+  ${st.stat==='latest'?'<div class="note err">Survivor view: only stores open in FY2025 are counted. Switch "Stores shown" to "Operating in FY" for the full market.</div>':''}
+  <div class="kpis hero">
+   ${kpi('Total gross sales',money(T),`FY${c}: ${money(Tc)}`,'',sp('g'))}
+   ${kpi(c===y-1?'Year-over-year change':`Change vs FY${c}`,pct(tg),c<y?smoney(T-Tc):'pick an earlier compare year',cls(tg))}
+   ${kpi('Same-store growth (strict)',pct(cg),`${comp.length} qualifying stores`,cls(cg),`<div>${spark(Y.map(t=>chain.g[t]),120,20,'#3DDC97',yi)}</div>`)}
+   ${kpi('Operating stores',N,`${Nc} in FY${c}`,'')}
+   ${kpi('Median store sales',money(med),`average ${money(avg)}`,'')}
+  </div>
+  ${filt||st.j.size?`<div class="note">Figures above are the market benchmark for ${esc(scopeName)}: every store operating in FY${y}. ${filt?`The map, table and exports are filtered to <b>${shown} of ${N}</b> stores (${[st.stat!=='op'?$('#statseg [data-v="'+st.stat+'"]').textContent:'',st.gl!=='all'?(st.gl==='gain'?'gaining':'losing')+' by '+growthName():''].filter(Boolean).join(', ')}).`:''}</div>`:''}
+  ${feat.length?`<h2>Featured insights</h2><div class="feat">${feat.map(f=>`<button class="fc" data-fk="${f.k}"><span class="ft2">${f.t}</span><span class="fh">${f.h}</span><span class="fb">${f.b}</span><span class="fv mono ${f.c}">${f.v}</span></button>`).join('')}</div>`:''}
+  <details class="dd"><summary>About the data</summary><div class="narr">${narr}</div><div class="note">Source: the "Analysis of Store Performance" table in Virginia ABC's annual reports, FY2004 to FY2025, with every store-year linked to its report page. Gross sales include state spirits and wine taxes, not the 5% sales tax, and include licensee (restaurant and bar) purchases. Closed stores are counted in every year they operated. Same-store growth uses only full years at one location. <a href="#" class="methl2">Full data and methodology</a></div></details>
+  <details class="dd"><summary>Who is excluded from same-store growth, and why (${dec?dec.ex.length:0})</summary><div class="note">Strict rule: a store counts only if it operated a full year at the same location in every FY from FY${c} through FY${y}. Opening, closing, relocation and temporary-closure years are partial and excluded. Growth is total sales of qualifying stores over their total, not an average of percentages.</div><div class="scroll" style="max-height:260px"><table>${dec?`<tr><th class="t">Store</th><th class="t">Reason</th><th>$ in change</th></tr>`+dec.ex.sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).map(o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)} <span class="tag g">${exShort(o.e,y,c)}</span></td><td class="t">${esc(o.why)}</td><td class="n ${cls(o.d)}">${smoney(o.d)}</td></tr>`).join(''):''}</table></div></details>`;
+  if(c<y){const ng=nearbyGap(es,y,c);const row=o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}</td><td class="n ${cls(o.g)}">${pct(o.g)}</td><td class="n">${pct(o.ng)} <span class="mut">(${o.n})</span></td><td class="n ${cls(o.gap)}">${o.gap>0?'+':''}${(o.gap*100).toFixed(1)}</td></tr>`;
+    h+=`<h2>Stores vs their nearby competition</h2><div class="note">Same-store growth FY${c} to FY${y} against the combined same-store growth of other same-store stores within 3 miles. Gap in percentage points. ${ng.length} stores have at least two such neighbors.</div>
+    ${ng.length?`<div class="scroll"><table><tr><th class="t">Underperformers</th><th>Store</th><th>Nearby</th><th>Gap</th></tr>${ng.slice(0,5).map(row).join('')}<tr><th class="t">Outperformers</th><th>Store</th><th>Nearby</th><th>Gap</th></tr>${ng.slice(-5).reverse().map(row).join('')}</table></div><div class="btns"><button class="btn s" id="ngall">Full list in Insights</button></div>`:'<div class="note">No stores qualify with the current filters.</div>'}`}
+  h+=`<h2>More market measures</h2><div class="kpis">
    ${kpi('Gallons',num(G),`${pct(galg)} vs FY${c}`,'',sp('gal','#5ED3E8'))}
    ${kpi('Sales per gallon',usd(ppg),`${pct(ppgg)} vs FY${c}`,'',sp('ppg','#FFD166'))}
-   ${kpi('Sales per SF',sfv?usd(sfv,0):'-',sfE.length?`${sfE.length} stores with lease SF (of ${N})`:'no verified SF in scope')}
+   ${kpi('Sales per SF (indicative)',sfv?usd(sfv,0):'N/A',sfE.length?`${sfE.length} stores with an FY${y} lease record`:`no lease records for FY${y}`)}
    ${kpi('Same-store $ change',smoney(ca-cb),`${money(cb)} to ${money(ca)}`)}
-  </div>
-  <details style="margin-top:6px"><summary>Who is excluded from same-store growth, and why (${dec?dec.ex.length:0})</summary><div class="note">Strict rule: a store counts only if it operated a full year at the same location in every FY from FY${c} through FY${y}. Opening, closing, relocation and temporary-closure years are partial and excluded. Growth is total sales of qualifying stores over their total, not an average of percentages.</div><div class="scroll" style="max-height:260px"><table>${dec?`<tr><th class="t">Store</th><th class="t">Reason</th><th>$ in change</th></tr>`+dec.ex.sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).map(o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}</td><td class="t">${esc(o.why)}</td><td class="n ${cls(o.d)}">${smoney(o.d)}</td></tr>`).join(''):''}</table></div></details>`;
+  </div>`;
+  P.innerHTML=h+'<div id="mrest"><div class="note">Loading the rest of the market view…</div></div>';const tok=++_mtok;
+  const fk=()=>{P.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{selectEnt(b.dataset.fk,true)});const na=$('#ngall');if(na)na.onclick=()=>{st.ins='under';setTab('insights')};P.querySelectorAll('.methl2').forEach(a=>a.onclick=ev=>{ev.preventDefault();openMeth(a)})};fk();
+  setTimeout(()=>{if(tok!==_mtok||!document.getElementById('mrest'))return;h='';
   if(dec){const items=[['Same-store',dec.comp,dec.nComp],['New stores',dec.newS,dec.nNew],['Closed stores',dec.closed,dec.nClosed],['Relocated',dec.relo,dec.nRelo],['Other partial years',dec.other,dec.nOther]];const mx=Math.max(...items.map(i=>Math.abs(i[1])),1);
     h+=`<h2>What changed sales, FY${c} to FY${y}</h2>`+items.map(([l,v,n])=>`<div class="bar2"><span>${l} <span class="mut mono">${n}</span></span><div class="tr"><div class="z"></div><i style="${v>=0?`left:50%;width:${50*v/mx}%`:`right:50%;width:${50*-v/mx}%`};background:${v>=0?'var(--up)':'var(--down)'}"></i></div><span class="mono ${cls(v)}" style="text-align:right">${smoney(v)}</span></div>`).join('')+
     `<div class="bar2"><b>Total change</b><span></span><b class="mono ${cls(T-Tc)}" style="text-align:right">${smoney(T-Tc)}</b></div>
     <div class="note">Dollars vs gallons vs price/mix: total sales ${pct(tg)} = gallons ${pct(galg)} × sales per gallon ${pct(ppgg)}. Same-store only: gallons ${pct(cgalb?cgal/cgalb-1:null)}, sales per gallon ${pct(cgalb&&cgal&&cb?(ca/cgal)/(cb/cgalb)-1:null)}.</div>`}
   const m=M();const agg=m.agg||'sum';const mk=['g','gal','nsp','ppg','mgn'].includes(m.k)?m.k:'g';
   h+=`<h2>${mk==='g'?'Gross sales':esc(METRICS.find(x=>x.k===mk).l)} by fiscal year</h2><div class="chart" id="c-trend"></div><div class="note">${mk!==m.k?`"${esc(m.l)}" is a per-store measure, so the market chart shows gross sales. `:''}<span style="color:#F7931A">━</span> stores operating each year in scope, closed stores included while they operated.${st.stat==='latest'?' Survivor view.':''}</div>
-  <h2>Indexed growth (FY<select id="basesel" style="width:auto;padding:1px 4px">${Y.map(t=>`<option ${t===st.base?'selected':''}>${t}</option>`).join('')}</select> = 100)</h2><div class="chart" id="c-idx"></div><div class="note"><span style="color:#F7931A">━</span> total market <span style="color:#3DDC97">━</span> same-store, chain-linked year by year (each year's comp set)${st.j.size?'':' <span style="color:#8FC1FF">┅</span> gallons'}</div>`;
+  <h2>Indexed growth (FY<select id="basesel" aria-label="Index base year" style="width:auto;padding:1px 4px">${Y.map(t=>`<option ${t===st.base?'selected':''}>${t}</option>`).join('')}</select> = 100)</h2><div class="chart" id="c-idx"></div><div class="note"><span style="color:#F7931A">━</span> total market <span style="color:#3DDC97">━</span> same-store, chain-linked year by year (each year's comp set)${st.j.size?'':' <span style="color:#8FC1FF">┅</span> gallons'}</div>`;
   // jurisdictions
   h+=`<h2>By jurisdiction, FY${y}</h2><div class="scroll"><table><tr><th>Jurisdiction</th><th>Sales</th><th>Stores</th><th>Median</th><th>Total vs FY${c}</th><th>Same-store</th></tr>`+
     JUR.map(j=>{const s1=mktSet(y,false).filter(e=>jurAt(e,y)===j),s0=mktSet(c,false).filter(e=>jurAt(e,c)===j);const a=sum(s1.map(e=>gross(e,y))),b=sum(s0.map(e=>gross(e,c)));const r=jr.find(x=>x.j===j);return{j,a,b,n:s1.length,md:median(s1.map(e=>gross(e,y))),cg:r?r.cg:null,cn:r?r.n:0}}).filter(r=>r.n).sort((p,q)=>q.a-p.a)
@@ -97,7 +130,7 @@ function paintMarket(){
   // gainers/losers
   const mv=scope(y).filter(e=>st.incPartial?gross(e,y)>0&&gross(e,c)>0:compOK(e,y,c)).map(e=>({e,d:gross(e,y)-gross(e,c),p:gross(e,y)/gross(e,c)-1})).sort((p,q)=>q.p-p.p);
   h+=`<h2>Gainers and losers, FY${y} vs FY${c}</h2><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="incp" ${st.incPartial?'checked':''}> Include partial years (openings, relocations)</label>`+(c<y?`<div class="scroll"><table><tr><th class="t">Store</th><th>%</th><th>$ change</th></tr>`+[...mv.slice(0,5),...mv.slice(-5).reverse()].filter((o,i,a)=>a.indexOf(o)===i).map(o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}${tags(o.e)}</td><td class="n ${cls(o.p)}">${pct(o.p)}</td><td class="n ${cls(o.d)}">${smoney(o.d)}</td></tr>`).join('')+`</table></div><div class="note">${st.incPartial?'Partial years included: openings and relocations can show extreme growth.':`${mv.length} same-store stores ranked by growth.`}</div>`:'<div class="note">Compare year must be earlier.</div>');
-  P.innerHTML=h;
+  $('#mrest').innerHTML=h;
   const tv=Y.map(t=>{const s=mktSet(t);if(mk==='g')return sum(s.map(e=>gross(e,t)));if(mk==='gal')return sum(s.map(e=>val(e,t,'gal')));if(mk==='nsp'){const v=s.map(e=>val(e,t,'nsp'));return v.some(ok)?sum(v):null}if(mk==='ppg'){const g=sum(s.map(e=>gross(e,t))),q=sum(s.map(e=>val(e,t,'gal')));return q?g/q:null}if(mk==='mgn'){const ss=s.filter(e=>ok(val(e,t,'nsp')));return ss.length?sum(ss.map(e=>val(e,t,'nsp')))/sum(ss.map(e=>gross(e,t))):null}});
   const mf=mk==='g'||mk==='nsp'?money:METRICS.find(x=>x.k===mk).f;
   chart('c-trend',{series:[{label:'Market',stroke:'#F7931A'}],data:[Y,tv],fmt:mf,yfmt:mk==='g'||mk==='nsp'?v=>'$'+shortM(v):mk==='gal'?shortM:mf,hi:y});
@@ -106,4 +139,5 @@ function paintMarket(){
   if(!st.j.size){idxS.push({label:'Gallons',stroke:'#8FC1FF',dash:[4,3],short:'Gal'});idxD.push(gal.map(v=>gal[bi]?v/gal[bi]*100:null))}
   chart('c-idx',{series:idxS,data:idxD,fmt:v=>v.toFixed(1),hi:y});
   $('#basesel').onchange=e=>{st.base=+e.target.value;paintMarket();saveHash()};
-  $('#incp').onchange=e=>{st.incPartial=e.target.checked;paintMarket()}}
+
+  $('#incp').onchange=e=>{st.incPartial=e.target.checked;paintMarket()}},0)}

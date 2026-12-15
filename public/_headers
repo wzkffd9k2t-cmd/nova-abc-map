@@ -8,3 +8,11 @@
   Cache-Control: no-cache
 /abc-nova/data.json
   Cache-Control: public, max-age=3600
+/abc-nova/lib/*
+  Cache-Control: public, max-age=31536000, immutable
+/abc-nova/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/abc-nova/counties.json
+  Cache-Control: public, max-age=86400
+/abc-nova/og-1200x630.png
+  Cache-Control: public, max-age=86400

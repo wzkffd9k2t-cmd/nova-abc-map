@@ -1,5 +1,3 @@
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js"></script>
 <script>
 {
 /* ================= utilities ================= */
@@ -11,11 +9,12 @@ function money(n,dp){if(!ok(n))return'-';const s=n<0?'-':'',a=Math.abs(n);
   if(a>=1e6)return s+'$'+(a/1e6).toFixed(dp??(a>=1e8?0:2))+'M';
   if(a>=1e3)return s+'$'+Math.round(a/1e3)+'K';return s+'$'+Math.round(a)}
 const smoney=n=>ok(n)?(n>0?'+':'')+money(n):'-';
-const num=n=>ok(n)?Math.round(n).toLocaleString('en-US'):'-';
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const num=n=>ok(n)?(n<0?'-':'')+grp(String(Math.abs(Math.round(n)))):'-';
 const pct=(n,d=1)=>ok(n)?(n>0?'+':n<0?'-':'')+Math.abs(n*100).toFixed(d)+'%':'-';
 const upct=(n,d=1)=>ok(n)?(n*100).toFixed(d)+'%':'-';
 const cls=n=>!ok(n)?'':n>0?'up':n<0?'down':'';
-const usd=(n,d=2)=>ok(n)?(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const usd=(n,d=2)=>{if(!ok(n))return'-';const [i,f]=Math.abs(n).toFixed(d).split('.');return(n<0?'-':'')+'$'+grp(i)+(f?'.'+f:'')};
 const fmtDate=iso=>{if(!iso)return'';const [y,m,d]=iso.split('-');return `${+m}/${+d}/${y}`};
 const median=a=>{a=a.filter(ok).sort((p,q)=>p-q);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
 const sum=a=>a.reduce((t,x)=>t+(ok(x)?x:0),0);
@@ -62,10 +61,19 @@ function whyNot(e,y,c){
   return'location changed';
 }
 const leaseOf=e=>LEASE[e.s.id]||[];
-function leaseSF(e){ // verified retail SF usable for sales/SF: executed or approved renewal/option of existing premises
-  if(e.s.status!=='open')return null;
-  const r=leaseOf(e).find(l=>l.space==='retail'&&/Renewal|Option/.test(l.type)&&l.sf);return r||null;
-}
+const fyOfDate=iso=>{if(!iso)return null;const [y,m]=iso.split('-').map(Number);return m>=7?y+1:y};
+// fiscal year of a lease record = FY of its earliest dated action (REC vote or Board approval). Never used as a lease start date.
+function leaseFY(l){const ds=[l.recVote,...String(l.approval||'').split(';')].map(s=>String(s||'').trim()).filter(s=>/^\d{4}-\d\d-\d\d$/.test(s)).sort();return ds.length?fyOfDate(ds[0]):null}
+// the store's retail renewal/option record (premises it already occupies), whatever the year
+const leaseRec=e=>e.s.status==='open'?leaseOf(e).find(l=>l.space==='retail'&&/Renewal|Option/.test(l.type)&&l.sf)||null:null;
+// lease record usable with FY y sales: recorded no later than FY y AND the store occupied the same physical premises in FY y as when the record was made.
+// Commencement dates are not published, so any FY y result is indicative and labeled as such. Earlier years return null (N/A).
+function leaseSF(e,y=st.y){const r=leaseRec(e);if(!r||!oper(e,y))return null;const fy=leaseFY(r);if(fy==null||y<fy)return null;
+  const Lr=e.s.L[fy],Ly=e.kind==='loc'?e.li:e.s.L[y];if(Lr==null||Lr<0||Ly!==Lr)return null;return r}
+const ord=n=>{if(!ok(n))return'-';const v=n%100;return n+((v>=11&&v<=13)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th')};
+// short reason a store is not in strict same-store growth (labels, table, exports)
+function exShort(e,y,c){if(!(c<y))return'N/A';if(!oper(e,y))return oper(e,c)?'CLOSED':'N/A';const f=Math.min(...Object.keys(e.y).map(Number));if(!oper(e,c)&&f>c)return'NEW';const w=whyNot(e,y,c);
+  return /temporarily/.test(w)?'TEMP':/^opened|first year/.test(w)?'NEW':/relocated|address|location changed/.test(w)?'RELO':/^closed/.test(w)?'CLOSED':/pop-up/.test(w)?'POP-UP':'N/A'}
 /* ================= metrics ================= */
 const prevYear=y=>Math.max(Y[0],y-1);
 function peakOf(e,y){let p=0,py=null;for(let t=Y[0];t<=y;t++){const g=gross(e,t);if(g>p){p=g;py=t}}return{p,py}}
@@ -83,11 +91,11 @@ const METRICS=[
  {k:'rank',l:'Rank in region',f:x=>ok(x)?'#'+x:'-',seq:1,rev:1,get:(e,y)=>rankOf(e,y).r},
  {k:'share',l:'Share of market',f:x=>upct(x,2),seq:1,get:(e,y)=>{const a=gross(e,y),t=mktTotal(y);return a>0&&t?a/t:null}},
  {k:'peak',l:'vs own peak',f:pct,div:1,get:(e,y)=>{const a=gross(e,y);if(!(a>0))return null;const {p}=peakOf(e,y);return p?a/p-1:null}},
- {k:'sf',l:'Sales per SF (lease SF)',f:x=>usd(x,0),seq:1,get:(e,y)=>{const l=leaseSF(e),a=gross(e,y);return l&&a>0?a/l.sf:null}},
- {k:'rent',l:'Base rent per SF (lease records)',f:x=>usd(x),seq:1,get:(e,y)=>{const l=leaseSF(e);return l&&oper(e,y)?l.rate:null}},
+ {k:'sf',l:'Sales per SF (lease SF, indicative)',f:x=>usd(x,0),seq:1,get:(e,y)=>{const l=leaseSF(e,y),a=gross(e,y);return l&&a>0?a/l.sf:null}},
+ {k:'rent',l:'Base rent per SF (lease records)',f:x=>usd(x),seq:1,get:(e,y)=>{const l=leaseSF(e,y);return l&&oper(e,y)?l.rate:null}},
  {k:'evt',l:'Openings, closures, relocations',cat:1,get:(e,y)=>evtOf(e,y)},
 ];
-const MNOTE={g:'ABC gross sales: includes state spirits and wine taxes, excludes the 5% sales tax.',chg:'Gross sales, selected FY vs compare FY. Includes partial years; use Same-store growth for like-for-like.',dchg:'Dollar change in gross sales, selected FY vs compare FY. Includes partial years.',comp:'Only stores with full operating years at the same location in every FY from the compare year to the selected year. Others are grey.',cagr:'Compound annual growth, compare FY to selected FY. Needs compare FY earlier than selected FY.',gal:'Gallons sold.',ppg:'Gross sales divided by gallons: a price and mix measure.',nsp:'ABC net store profit before G&A allocation. Published per store from FY2009.',mgn:'Net store profit divided by gross sales. From FY2009.',ror:'ABC rate of return to Virginia: (adjusted net profit + state taxes) / gross sales. From FY2009.',rank:'Rank by gross sales among stores operating that FY in the selected geography (1 = highest).',share:'Store gross sales as a share of all stores operating that FY in the selected geography, closed stores included.',peak:'Gross sales vs the store\'s highest year up to the selected FY.',sf:'Gross sales / leased SF from an ABC Board lease record (renewal or option of the current premises). Only stores with a record; others grey.',rent:'Base rent per SF from ABC Board lease records. Only stores with a record; others grey.',evt:'Stores that opened, closed or relocated between the compare FY and the selected FY.'};
+const MNOTE={g:'ABC gross sales: includes state spirits and wine taxes, excludes the 5% sales tax.',chg:'Gross sales, selected FY vs compare FY. Includes partial years; use Same-store growth for like-for-like.',dchg:'Dollar change in gross sales, selected FY vs compare FY. Includes partial years.',comp:'Only stores with full operating years at the same location in every FY from the compare year to the selected year. Others get a purple outline and a NEW, RELO, CLOSED or TEMP label.',cagr:'Compound annual growth, compare FY to selected FY. Needs compare FY earlier than selected FY.',gal:'Gallons sold.',ppg:'Gross sales divided by gallons: a price and mix measure.',nsp:'ABC net store profit before G&A allocation. Published per store from FY2009.',mgn:'Net store profit divided by gross sales. From FY2009.',ror:'ABC rate of return to Virginia: (adjusted net profit + state taxes) / gross sales. From FY2009.',rank:'Rank by gross sales among stores operating that FY in the selected geography (1 = highest).',share:'Store gross sales as a share of all stores operating that FY in the selected geography, closed stores included.',peak:'Gross sales vs the store\'s highest year up to the selected FY.',sf:'Gross sales / leased SF from an ABC Board lease record (renewal or option of the same premises). Only from the FY of the record (FY2025) onward; earlier years are N/A because no lease for those years is on record. Indicative: lease start dates are not published.',rent:'Year-1 base rent per SF from ABC Board lease records, shown only from the FY of the record (FY2025) at the same premises. Earlier years N/A.',evt:'Stores that opened, closed or relocated between the compare FY and the selected FY.'};
 const M=()=>METRICS.find(m=>m.k===st.m)||METRICS[0];
 function evtOf(e,y){const c=st.c;const s=e.s;let k=null;
   if(e.kind==='loc'){const ys=Object.keys(e.y).map(Number);const f=Math.min(...ys),l=Math.max(...ys);if(f>c&&f<=y)k='open';else if(l>=c&&l<y)k='close';return k}
@@ -112,7 +120,13 @@ function inScope(e,y,ign){
   if(st.j.size&&!st.j.has(jurAt(e,y)))return false;
   if(!(ign&&ign.stat)&&!passStatus(e,y))return false;
   return true}
-const scope=(y=st.y)=>ENT().filter(e=>inScope(e,y));
+// one filter model for map, table, insights and exports: geography + jurisdiction + status + Gaining/Losing
+const growthKey=()=>st.m==='comp'?'comp':st.m==='cagr'?'cagr':'chg';
+const growthOf=(e,y)=>METRICS.find(m=>m.k===growthKey()).get(e,y);
+const growthName=()=>({comp:'same-store growth',cagr:'CAGR',chg:'change'})[growthKey()];
+function passGL(e,y){if(st.gl==='all')return true;const v=growthOf(e,y);return ok(v)&&(st.gl==='gain'?v>0:v<0)}
+const scope=(y=st.y)=>ENT().filter(e=>inScope(e,y)&&passGL(e,y));
+const population=(y=st.y)=>ENT().filter(e=>oper(e,y)&&inGeo(e,y));
 // market set: every operating entity in geography+jurisdiction (status filter ignored unless survivor view chosen)
 const mktSet=(y,jur=true)=>ENT().filter(e=>oper(e,y)&&inGeo(e,y)&&(!jur||!st.j.size||st.j.has(jurAt(e,y)))&&(st.stat!=='latest'||e.s.status==='open'));
 const _mt={};function mktTotal(y){const k=st.geo+st.view+y;if(_mt[k]==null)_mt[k]=sum(ENT().filter(e=>oper(e,y)&&inGeo(e,y)).map(e=>gross(e,y)));return _mt[k]}

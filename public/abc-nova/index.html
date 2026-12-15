@@ -3,13 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NoVA ABC Store Sales Explorer</title>
+<title>Northern Virginia ABC Store Sales Explorer | FY2004–2025</title>
+<meta name="description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
+<link rel="canonical" href="https://kgretail.com/abc-nova/">
+<meta name="theme-color" content="#0E0F11">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="kgretail.com">
+<meta property="og:title" content="Northern Virginia ABC Store Sales Explorer | FY2004–2025">
+<meta property="og:description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
+<meta property="og:url" content="https://kgretail.com/abc-nova/">
+<meta property="og:image" content="https://kgretail.com/abc-nova/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Virginia ABC store sales in Northern Virginia and Stafford, FY2025, with headline figures">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Northern Virginia ABC Store Sales Explorer | FY2004–2025">
+<meta name="twitter:description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
+<meta name="twitter:image" content="https://kgretail.com/abc-nova/og-1200x630.png">
 <meta name="claude:search" content="Interactive map and analysis of Virginia ABC liquor stores in Northern Virginia and Stafford, FY2004 to FY2025: store-level gross sales, gallons, profit, strict same-store growth, openings, closures and relocations, lease terms from ABC Board materials, trade areas, store comparison and exports. Every figure links to the Virginia ABC annual report page it came from.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.min.css">
+<link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data.json?v=2026121502" as="fetch" crossorigin>
 <style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-latin-var.woff2) format('woff2')}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin-var.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#0E0F11;--s1:#131518;--s2:#191C20;--s3:#22262B;--rule:#2C3036;--ink:#F2F2F0;--mut:#A7ACB4;--dim:#7D828B;--acc:#F7931A;--up:#3DDC97;--down:#F0616D;--blue:#8FC1FF;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--lw:264px;--rw:420px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/18px Inter,system-ui,sans-serif;overflow:hidden}
@@ -134,6 +151,36 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
 .chip{background:var(--s3);border:1px solid var(--rule);padding:2px 6px;font:500 11px var(--mono);display:inline-flex;gap:6px;align-items:center}
 .chip button{background:none;border:0;color:var(--mut);cursor:pointer;padding:0}
 .sw{display:inline-block;width:9px;height:9px;margin-right:4px;vertical-align:0}
+.mo{font:500 9.5px var(--mono);letter-spacing:0;text-transform:none;color:var(--dim);border:1px solid var(--rule);padding:0 4px;margin-left:4px;vertical-align:1px}
+.cnt{font-size:11.5px;color:var(--acc);margin:2px 0 4px}
+#legend .cnt{margin:0 0 4px}
+#legend .keys{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;color:var(--mut)}
+#legend .keys span{display:flex;align-items:center;gap:4px}
+#legend .k{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid}
+.mhead{border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin:4px 0 10px}
+.mhead .sc{font:600 11px/1.3 Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.mhead .hl{font:500 16px/23px Inter;margin-top:3px}.mhead .hl b{font-family:var(--mono);font-weight:600}
+.kpis.hero .kpi:first-child{grid-column:1/-1}.kpis.hero .kpi:first-child .v{font-size:24px;line-height:30px}
+.feat{display:grid;gap:6px}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;text-align:left;background:var(--s2);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.fc:hover{border-color:var(--acc)}
+.fc .ft2{grid-column:1/-1;font:600 10.5px Inter;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.fc .fh{font-weight:600}.fc .fb{grid-column:1;font-size:11.5px;color:var(--mut)}.fc .fv{grid-column:2;grid-row:2/4;align-self:center;font-size:15px;font-weight:600}
+details.dd{border:1px solid var(--rule);background:var(--s2);padding:7px 10px;margin-top:6px}details.dd[open]{padding-bottom:10px}
+details.dd summary{font-weight:600}
+.stk{max-height:70vh}
+table.stk thead th,table.stk tr:first-child th{position:sticky;top:0;z-index:2}
+table.stk td:first-child,table.stk th:first-child{position:sticky;left:0;z-index:1;background:var(--s1)}
+table.stk thead th:first-child,table.stk tr:first-child th:first-child{z-index:3}
+.cmpc{display:none}
+table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
+.card{background:var(--s2);border:1px solid var(--rule);border-left:3px solid;padding:6px 9px;margin-top:6px}
+#mhd{position:absolute;top:0;left:0;right:0;z-index:6;background:#131518f2;border:0;border-bottom:1px solid var(--rule);color:var(--ink);font:12px/17px Inter;padding:7px 10px;text-align:left;cursor:pointer;display:none}
+#mhd b{font-weight:600}
+#mempty{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 16px;text-align:center;display:grid;gap:8px;z-index:7}
+.tpop .maplibregl-popup-close-button{color:var(--mut);font-size:16px;padding:0 6px}
+#tbl th:focus-visible,#tbl tr:focus-visible td{outline:2px solid var(--acc);outline-offset:-2px}
+#play{font-weight:600}
 .hide{display:none!important}
 #print{display:none}
 .mobonly{display:none}
@@ -146,7 +193,7 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
  .mobonly{display:inline-block}
  .hs{flex:1;width:auto}
  .hb{padding:8px 10px;min-height:38px}
- #map{position:absolute;top:48px;left:0;right:0;bottom:calc(var(--fh,92px) + 64px)}
+  #map{position:absolute;top:calc(48px + env(safe-area-inset-top));left:0;right:0;bottom:calc(var(--fh,92px) + 64px)}
  #foot{position:absolute;left:0;right:0;bottom:64px;height:var(--fh,92px);overflow:hidden;padding:6px 8px}
  #left{position:fixed;inset:0;z-index:70;display:none;padding:12px 16px 80px}
  .app.fm #left{display:block}
@@ -166,11 +213,22 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
  .maplibregl-ctrl-top-right{display:none}
  .ft{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.ft>*{flex:0 0 auto}.ft .seg{flex-wrap:nowrap}.ft button{white-space:nowrap}.ft select{min-width:76px}
  #legend .sz,#legend .note{display:none}#legend.x .sz,#legend.x .note{display:flex}#legend.x .note{display:block}
- :root{--fh:104px}
+ :root{--fh:50px}
+ header{padding-top:env(safe-area-inset-top)}
+ #right{padding-bottom:env(safe-area-inset-bottom)}
+ #mhd{display:block}
+ #mtools{top:44px!important}
+ #mktview{display:none}
+ #legend .keys,#legend .cnt{display:none}#legend.x .keys{display:flex}#legend.x .cnt{display:block}
+ .hb{min-height:40px}
+ .seg button{min-height:40px}
+ #mtools .seg button{min-height:36px}
+ #foot{padding:5px 8px}
  .kpi .v{font-size:15px}
  #mtools{left:6px;top:6px}
 }
 #grab{display:none}
+@media (max-width:600px){.cmpw{display:none}.cmpc{display:block}}
 @media print{
  html,body{overflow:visible;height:auto;background:#fff;color:#111}
  .app,.ovl,.drawer,#sugg{display:none!important}
@@ -204,6 +262,7 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
 
 <aside id="left" aria-label="Filters">
   <div class="mobonly" style="width:100%"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Filters</h2><button class="btn" id="mfclose">Done</button></div></div>
+  <div class="cnt mono" id="cntline" aria-live="polite"></div>
   <h2>History view</h2>
   <div class="seg" id="viewseg"><button data-v="store">Store number</button><button data-v="loc">Physical location</button></div>
   <div class="note" id="viewnote"></div>
@@ -223,35 +282,40 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
   <h2>Color by (metric)</h2>
   <select id="msel" aria-label="Metric"></select>
   <div class="note" id="mnote"></div>
-  <h2>Show</h2>
+  <h2>Show (by growth)</h2>
   <div class="seg" id="gl"><button data-v="all">All</button><button data-v="gain">Gaining</button><button data-v="loss">Losing</button></div>
-  <h2>Labels</h2>
-  <div class="seg" id="lblseg"><button data-v="none">None</button><button data-v="id">Store #</button><button data-v="sales">Sales</button><button data-v="growth">Growth</button></div>
-  <h2>Basemap</h2>
+  <div class="note" id="glnote"></div>
+  <h2>Map labels <span class="mo">map only</span></h2>
+  <div class="seg" id="lblseg"><button data-v="none">None</button><button data-v="id">Store #</button><button data-v="sales">Sales</button><button data-v="growth">Growth</button><button data-v="metric">Metric</button></div>
+  <h2>Basemap <span class="mo">map only</span></h2>
   <div class="seg" id="bmseg"><button data-v="dark">Dark</button><button data-v="street">Street</button><button data-v="sat">Satellite</button></div>
-  <div class="btns"><button class="btn s" id="resetb">Reset filters</button><button class="btn s" id="pngb">Map image (PNG)</button></div>
+  <div class="btns"><button class="btn s" id="resetb">Reset filters</button></div>
+  <h2>Map image</h2>
+  <div class="seg" id="pngm"><button data-f="li">LinkedIn 1200×630</button><button data-f="pr">Slide 1920×1080</button><button data-f="hr">High-res 2400×1600</button></div>
+  <div class="note">Rendered fresh at full size with title, legend, fiscal years, headline figures, source and kgretail.com branding.</div>
   <div class="note">Methodology, sources and data limits are under <a href="#" id="methl">Data &amp; Methodology</a>.</div>
 </aside>
 
-<div id="map">
+<main id="map" aria-label="Map of Virginia ABC stores">
   <div id="mstate"><div class="in" id="msin"><div class="mono mut">Loading store data…</div></div></div>
+  <button id="mhd" class="mobonly" title="Open market summary"></button>
+  <div id="mempty" class="box hide"><div>No stores match these filters.</div><button class="btn s" id="memptyb">Return to market view</button></div>
   <div class="box" id="mtools">
     <div class="seg" id="dispseg" role="group" aria-label="Map display"><button data-v="bubbles">Bubbles</button><button data-v="heat">Heatmap</button></div>
     <div class="seg" id="taseg" role="group" aria-label="Trade area"><button data-v="ta" title="Click the map to drop a trade-area pin">Trade area pin</button><button data-v="poly" title="Click points, then Finish">Draw area</button></div>
     <div class="seg hide" id="polyseg"><button data-v="finish">Finish area</button><button data-v="cancel">Cancel</button></div>
+    <div class="seg"><button id="mktview" title="Clear jurisdiction, growth and store selection and show the whole region">Market view</button></div>
   </div>
-  <div class="box" id="legend"></div>
+  <div class="box" id="legend" role="button" tabindex="0" title="Map legend: tap to expand"></div>
   <div class="flist" id="flist"></div>
-</div>
+</main>
 <div id="foot">
-  <div class="tb"><button class="pl" id="play" title="Play years (Space)" aria-label="Play">▶</button>
-    <div style="flex:1"><input type="range" id="fy" min="2004" max="2025" step="1" aria-label="Fiscal year"><div class="yl"><span>FY2004</span><span>FY2014</span><span>FY2025</span></div></div>
-    <span class="fyv" id="fyv"></span></div>
   <div class="ft">
     <label>FY<select id="ysel" aria-label="Fiscal year"></select></label>
     <label>vs<select id="csel" aria-label="Compare year"></select></label>
     <div class="seg" id="presets"><button data-p="yoy">YoY</button><button data-p="peak">vs mkt peak</button><button data-p="19">vs FY2019</button><button data-p="10">10-yr</button></div>
-    <label title="Playback speed">Speed<select id="spd"><option value="1800">0.5x</option><option value="900" selected>1x</option><option value="450">2x</option></select></label>
+    <button class="hb" id="play" title="Play through the years (Space)" aria-label="Play years">▶ Play</button>
+    <label title="Playback speed">Speed<select id="spd" aria-label="Playback speed"><option value="1800">0.5x</option><option value="900" selected>1x</option><option value="450">2x</option></select></label>
     <label title="Keep bubble sizes and color scales fixed across years"><input type="checkbox" id="lock" checked>Lock scale</label>
   </div>
 </div>
@@ -278,8 +342,6 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11px;line-heigh
 
 <div class="drawer" id="meth" role="dialog" aria-label="Data and methodology"></div>
 <div id="print"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.32/dist/uPlot.iife.min.js"></script>
 <script>
 {
 /* ================= utilities ================= */
@@ -291,11 +353,12 @@ function money(n,dp){if(!ok(n))return'-';const s=n<0?'-':'',a=Math.abs(n);
   if(a>=1e6)return s+'$'+(a/1e6).toFixed(dp??(a>=1e8?0:2))+'M';
   if(a>=1e3)return s+'$'+Math.round(a/1e3)+'K';return s+'$'+Math.round(a)}
 const smoney=n=>ok(n)?(n>0?'+':'')+money(n):'-';
-const num=n=>ok(n)?Math.round(n).toLocaleString('en-US'):'-';
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const num=n=>ok(n)?(n<0?'-':'')+grp(String(Math.abs(Math.round(n)))):'-';
 const pct=(n,d=1)=>ok(n)?(n>0?'+':n<0?'-':'')+Math.abs(n*100).toFixed(d)+'%':'-';
 const upct=(n,d=1)=>ok(n)?(n*100).toFixed(d)+'%':'-';
 const cls=n=>!ok(n)?'':n>0?'up':n<0?'down':'';
-const usd=(n,d=2)=>ok(n)?(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const usd=(n,d=2)=>{if(!ok(n))return'-';const [i,f]=Math.abs(n).toFixed(d).split('.');return(n<0?'-':'')+'$'+grp(i)+(f?'.'+f:'')};
 const fmtDate=iso=>{if(!iso)return'';const [y,m,d]=iso.split('-');return `${+m}/${+d}/${y}`};
 const median=a=>{a=a.filter(ok).sort((p,q)=>p-q);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
 const sum=a=>a.reduce((t,x)=>t+(ok(x)?x:0),0);
@@ -342,10 +405,19 @@ function whyNot(e,y,c){
   return'location changed';
 }
 const leaseOf=e=>LEASE[e.s.id]||[];
-function leaseSF(e){ // verified retail SF usable for sales/SF: executed or approved renewal/option of existing premises
-  if(e.s.status!=='open')return null;
-  const r=leaseOf(e).find(l=>l.space==='retail'&&/Renewal|Option/.test(l.type)&&l.sf);return r||null;
-}
+const fyOfDate=iso=>{if(!iso)return null;const [y,m]=iso.split('-').map(Number);return m>=7?y+1:y};
+// fiscal year of a lease record = FY of its earliest dated action (REC vote or Board approval). Never used as a lease start date.
+function leaseFY(l){const ds=[l.recVote,...String(l.approval||'').split(';')].map(s=>String(s||'').trim()).filter(s=>/^\d{4}-\d\d-\d\d$/.test(s)).sort();return ds.length?fyOfDate(ds[0]):null}
+// the store's retail renewal/option record (premises it already occupies), whatever the year
+const leaseRec=e=>e.s.status==='open'?leaseOf(e).find(l=>l.space==='retail'&&/Renewal|Option/.test(l.type)&&l.sf)||null:null;
+// lease record usable with FY y sales: recorded no later than FY y AND the store occupied the same physical premises in FY y as when the record was made.
+// Commencement dates are not published, so any FY y result is indicative and labeled as such. Earlier years return null (N/A).
+function leaseSF(e,y=st.y){const r=leaseRec(e);if(!r||!oper(e,y))return null;const fy=leaseFY(r);if(fy==null||y<fy)return null;
+  const Lr=e.s.L[fy],Ly=e.kind==='loc'?e.li:e.s.L[y];if(Lr==null||Lr<0||Ly!==Lr)return null;return r}
+const ord=n=>{if(!ok(n))return'-';const v=n%100;return n+((v>=11&&v<=13)?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th')};
+// short reason a store is not in strict same-store growth (labels, table, exports)
+function exShort(e,y,c){if(!(c<y))return'N/A';if(!oper(e,y))return oper(e,c)?'CLOSED':'N/A';const f=Math.min(...Object.keys(e.y).map(Number));if(!oper(e,c)&&f>c)return'NEW';const w=whyNot(e,y,c);
+  return /temporarily/.test(w)?'TEMP':/^opened|first year/.test(w)?'NEW':/relocated|address|location changed/.test(w)?'RELO':/^closed/.test(w)?'CLOSED':/pop-up/.test(w)?'POP-UP':'N/A'}
 /* ================= metrics ================= */
 const prevYear=y=>Math.max(Y[0],y-1);
 function peakOf(e,y){let p=0,py=null;for(let t=Y[0];t<=y;t++){const g=gross(e,t);if(g>p){p=g;py=t}}return{p,py}}
@@ -363,11 +435,11 @@ const METRICS=[
  {k:'rank',l:'Rank in region',f:x=>ok(x)?'#'+x:'-',seq:1,rev:1,get:(e,y)=>rankOf(e,y).r},
  {k:'share',l:'Share of market',f:x=>upct(x,2),seq:1,get:(e,y)=>{const a=gross(e,y),t=mktTotal(y);return a>0&&t?a/t:null}},
  {k:'peak',l:'vs own peak',f:pct,div:1,get:(e,y)=>{const a=gross(e,y);if(!(a>0))return null;const {p}=peakOf(e,y);return p?a/p-1:null}},
- {k:'sf',l:'Sales per SF (lease SF)',f:x=>usd(x,0),seq:1,get:(e,y)=>{const l=leaseSF(e),a=gross(e,y);return l&&a>0?a/l.sf:null}},
- {k:'rent',l:'Base rent per SF (lease records)',f:x=>usd(x),seq:1,get:(e,y)=>{const l=leaseSF(e);return l&&oper(e,y)?l.rate:null}},
+ {k:'sf',l:'Sales per SF (lease SF, indicative)',f:x=>usd(x,0),seq:1,get:(e,y)=>{const l=leaseSF(e,y),a=gross(e,y);return l&&a>0?a/l.sf:null}},
+ {k:'rent',l:'Base rent per SF (lease records)',f:x=>usd(x),seq:1,get:(e,y)=>{const l=leaseSF(e,y);return l&&oper(e,y)?l.rate:null}},
  {k:'evt',l:'Openings, closures, relocations',cat:1,get:(e,y)=>evtOf(e,y)},
 ];
-const MNOTE={g:'ABC gross sales: includes state spirits and wine taxes, excludes the 5% sales tax.',chg:'Gross sales, selected FY vs compare FY. Includes partial years; use Same-store growth for like-for-like.',dchg:'Dollar change in gross sales, selected FY vs compare FY. Includes partial years.',comp:'Only stores with full operating years at the same location in every FY from the compare year to the selected year. Others are grey.',cagr:'Compound annual growth, compare FY to selected FY. Needs compare FY earlier than selected FY.',gal:'Gallons sold.',ppg:'Gross sales divided by gallons: a price and mix measure.',nsp:'ABC net store profit before G&A allocation. Published per store from FY2009.',mgn:'Net store profit divided by gross sales. From FY2009.',ror:'ABC rate of return to Virginia: (adjusted net profit + state taxes) / gross sales. From FY2009.',rank:'Rank by gross sales among stores operating that FY in the selected geography (1 = highest).',share:'Store gross sales as a share of all stores operating that FY in the selected geography, closed stores included.',peak:'Gross sales vs the store\'s highest year up to the selected FY.',sf:'Gross sales / leased SF from an ABC Board lease record (renewal or option of the current premises). Only stores with a record; others grey.',rent:'Base rent per SF from ABC Board lease records. Only stores with a record; others grey.',evt:'Stores that opened, closed or relocated between the compare FY and the selected FY.'};
+const MNOTE={g:'ABC gross sales: includes state spirits and wine taxes, excludes the 5% sales tax.',chg:'Gross sales, selected FY vs compare FY. Includes partial years; use Same-store growth for like-for-like.',dchg:'Dollar change in gross sales, selected FY vs compare FY. Includes partial years.',comp:'Only stores with full operating years at the same location in every FY from the compare year to the selected year. Others get a purple outline and a NEW, RELO, CLOSED or TEMP label.',cagr:'Compound annual growth, compare FY to selected FY. Needs compare FY earlier than selected FY.',gal:'Gallons sold.',ppg:'Gross sales divided by gallons: a price and mix measure.',nsp:'ABC net store profit before G&A allocation. Published per store from FY2009.',mgn:'Net store profit divided by gross sales. From FY2009.',ror:'ABC rate of return to Virginia: (adjusted net profit + state taxes) / gross sales. From FY2009.',rank:'Rank by gross sales among stores operating that FY in the selected geography (1 = highest).',share:'Store gross sales as a share of all stores operating that FY in the selected geography, closed stores included.',peak:'Gross sales vs the store\'s highest year up to the selected FY.',sf:'Gross sales / leased SF from an ABC Board lease record (renewal or option of the same premises). Only from the FY of the record (FY2025) onward; earlier years are N/A because no lease for those years is on record. Indicative: lease start dates are not published.',rent:'Year-1 base rent per SF from ABC Board lease records, shown only from the FY of the record (FY2025) at the same premises. Earlier years N/A.',evt:'Stores that opened, closed or relocated between the compare FY and the selected FY.'};
 const M=()=>METRICS.find(m=>m.k===st.m)||METRICS[0];
 function evtOf(e,y){const c=st.c;const s=e.s;let k=null;
   if(e.kind==='loc'){const ys=Object.keys(e.y).map(Number);const f=Math.min(...ys),l=Math.max(...ys);if(f>c&&f<=y)k='open';else if(l>=c&&l<y)k='close';return k}
@@ -392,7 +464,13 @@ function inScope(e,y,ign){
   if(st.j.size&&!st.j.has(jurAt(e,y)))return false;
   if(!(ign&&ign.stat)&&!passStatus(e,y))return false;
   return true}
-const scope=(y=st.y)=>ENT().filter(e=>inScope(e,y));
+// one filter model for map, table, insights and exports: geography + jurisdiction + status + Gaining/Losing
+const growthKey=()=>st.m==='comp'?'comp':st.m==='cagr'?'cagr':'chg';
+const growthOf=(e,y)=>METRICS.find(m=>m.k===growthKey()).get(e,y);
+const growthName=()=>({comp:'same-store growth',cagr:'CAGR',chg:'change'})[growthKey()];
+function passGL(e,y){if(st.gl==='all')return true;const v=growthOf(e,y);return ok(v)&&(st.gl==='gain'?v>0:v<0)}
+const scope=(y=st.y)=>ENT().filter(e=>inScope(e,y)&&passGL(e,y));
+const population=(y=st.y)=>ENT().filter(e=>oper(e,y)&&inGeo(e,y));
 // market set: every operating entity in geography+jurisdiction (status filter ignored unless survivor view chosen)
 const mktSet=(y,jur=true)=>ENT().filter(e=>oper(e,y)&&inGeo(e,y)&&(!jur||!st.j.size||st.j.has(jurAt(e,y)))&&(st.stat!=='latest'||e.s.status==='open'));
 const _mt={};function mktTotal(y){const k=st.geo+st.view+y;if(_mt[k]==null)_mt[k]=sum(ENT().filter(e=>oper(e,y)&&inGeo(e,y)).map(e=>gross(e,y)));return _mt[k]}
@@ -420,7 +498,8 @@ function decompose(c,y){ // dollar change in the scoped market from c to y, spli
   return out}
 /* ================= colour / scales ================= */
 const SEQ=['#3a2a14','#6b4410','#a8620f','#F7931A','#FFC57A','#FFEBD0'];
-const DIV=['#F0616D','#A8444D','#50545C','#2F8A66','#3DDC97'];
+const DIV=['#F0616D','#A8444D','#8A8F98','#2F8A66','#3DDC97'];
+const NODATA='#2a2d33',EXCL='#2a2d33';
 const lerp=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),z=p(b);return'#'+x.map((c,i)=>Math.round(c+(z[i]-c)*t).toString(16).padStart(2,'0')).join('')};
 function ramp(cols,t){t=Math.max(0,Math.min(1,t));const n=cols.length-1,i=Math.min(n-1,Math.floor(t*n));return lerp(cols[i],cols[i+1],t*n-i)}
 const _dom={};
@@ -434,36 +513,43 @@ function domainFor(m){
   return _dom[key]=d}
 let GMAX=1;
 function gmaxNow(){if(st.lock)return GMAX;return Math.max(1,...ENT().filter(e=>inScope(e,st.y,{stat:1})).map(e=>gross(e,st.y)||0))}
-function colorOf(m,v,d){if(!ok(v))return'#4a4e56';if(m.cat)return EVTC[v]||'#4a4e56';let t=(v-d[0])/((d[1]-d[0])||1);if(m.div)t=(v/(Math.max(Math.abs(d[0]),Math.abs(d[1]))||1)+1)/2;if(m.rev)t=1-t;return m.div?ramp(DIV,t):ramp(SEQ,t)}
+function colorOf(m,v,d){if(!ok(v))return NODATA;if(m.cat)return EVTC[v]||'#4a4e56';let t=(v-d[0])/((d[1]-d[0])||1);if(m.div)t=(v/(Math.max(Math.abs(d[0]),Math.abs(d[1]))||1)+1)/2;if(m.rev)t=1-t;return m.div?ramp(DIV,t):ramp(SEQ,t)}
 /* ================= features ================= */
 function features(){
   const m=M(),y=st.y,d=domainFor(m),gm=gmaxNow();st.dom=d;
-  let es=scope(y);
-  if(st.gl!=='all')es=es.filter(e=>{const a=gross(e,y),b=gross(e,st.c);if(!(a>0&&b>0))return false;return st.gl==='gain'?a>b:a<b});
+  const es=scope(y);const gk=growthKey(),gm2=METRICS.find(x=>x.k===gk);const growthM=['comp','chg','dchg','cagr'].includes(m.k);
+  const hk=['g','gal','nsp'].includes(m.k)?m.k:'g';let hmax=1;for(const e of es){const v=hk==='g'?gross(e,y):val(e,y,hk);if(oper(e,y)&&v>hmax)hmax=v}
   const fs=[];
   for(const e of es){const L=locAt(e,y);if(!L||L.lat==null)continue;
     const g=gross(e,y)||0,v=m.get(e,y),op=oper(e,y),f=flags(e,y);
-    let lb='';if(st.lbl==='id')lb=String(e.s.id);else if(st.lbl==='sales')lb=op?money(g):'';else if(st.lbl==='growth'){const a=gross(e,y),b=gross(e,st.c);lb=a>0&&b>0&&st.c<y?pct(a/b-1,0):''}
-    fs.push({type:'Feature',id:fs.length,geometry:{type:'Point',coordinates:[L.lng,L.lat]},properties:{key:e.key,c:colorOf(m,v,d),r:op?3+18*Math.sqrt(g/gm):5,g,op:op?1:0,ap:/approx|nonexact|none/.test(L.g)?1:0,sp:/[ocrutzi]/.test(f)?1:0,lb}})}
+    const ex=op&&!ok(v)&&(growthM||m.k==='sf'||m.k==='rent')?1:0; // operating but excluded by the metric's rule
+    const gv=gm2.get(e,y),why=gk==='comp'&&!ok(gv)&&op?exShort(e,y,st.c):'';
+    let lb='';if(st.lbl==='id')lb=String(e.s.id);else if(st.lbl==='sales')lb=op?money(g):'';
+    else if(st.lbl==='growth')lb=op?(ok(gv)?pct(gv,gk==='cagr'?1:0):(why||'N/A')):'';
+    else if(st.lbl==='metric')lb=op?(m.cat?(v?({open:'NEW',close:'CLOSED',relo:'RELO'})[v]:''):ok(v)?m.f(v):(m.k==='comp'?exShort(e,y,st.c):'N/A')):'';
+    const ci=st.cmp.indexOf(e.key);const pri=e.key===st.sel?3:ci>=0?2:0;
+    const hv=op?(hk==='g'?g:val(e,y,hk)):0;
+    fs.push({type:'Feature',id:fs.length,geometry:{type:'Point',coordinates:[L.lng,L.lat]},properties:{key:e.key,c:ex?EXCL:colorOf(m,v,d),r:op?3+18*Math.sqrt(g/gm):5,g,hw:ok(hv)&&hv>0?hv/hmax:0,op:op?1:0,ex,ap:/approx|nonexact|none/.test(L.g)?1:0,sp:/[ocrutzi]/.test(f)?1:0,lb,pri,lp:pri?-pri:1-g/gm,cc:ci>=0?CCOL[ci]:'',id:String(e.s.id)}})}
   return{type:'FeatureCollection',features:fs}}
 /* ================= basemap ================= */
 const BM={
- dark:{bg:'#0E0F11',water:'#13202c',park:'#12171a',road1:'#454a53',road2:'#2b2f36',label:'#9aa0a8',halo:'#0E0F11',cty:'#F7931A',sat:0},
- street:{bg:'#ECEAE5',water:'#A9CBE0',park:'#D7E6CF',road1:'#FFFFFF',road2:'#FFFFFF',label:'#3a3d42',halo:'#ffffff',cty:'#B35F00',sat:0,case:'#C9C4BA'},
- sat:{bg:'#0E0F11',water:'rgba(0,0,0,0)',park:'rgba(0,0,0,0)',road1:'rgba(255,255,255,.35)',road2:'rgba(255,255,255,.18)',label:'#ffffff',halo:'#000000',cty:'#FFC57A',sat:1}};
+ dark:{bg:'#0E0F11',water:'#13202c',park:'#12171a',road1:'#4d525c',road2:'#30343b',label:'#B9BEC6',place:'#D7DBE0',halo:'#0E0F11',cty:'#F7931A',sat:0},
+ street:{bg:'#ECEAE5',water:'#A9CBE0',park:'#D7E6CF',road1:'#FFFFFF',road2:'#FFFFFF',label:'#2a2d31',place:'#111316',halo:'#ffffff',cty:'#B35F00',sat:0,case:'#C9C4BA'},
+ sat:{bg:'#0E0F11',water:'rgba(0,0,0,0)',park:'rgba(0,0,0,0)',road1:'rgba(255,255,255,.35)',road2:'rgba(255,255,255,.18)',label:'#ffffff',place:'#ffffff',halo:'#000000',cty:'#FFC57A',sat:1}};
 function applyBasemap(){if(!mapOK)return;const b=BM[st.bm];
   const sp=(id,p,v)=>{try{map.getLayer(id)&&map.setPaintProperty(id,p,v)}catch(e){}};
   sp('bg','background-color',b.bg);map.setLayoutProperty('sat','visibility',b.sat?'visible':'none');
   sp('water','fill-color',b.water);sp('park','fill-color',b.park);sp('roads-case','line-color',b.case||'rgba(0,0,0,0)');
   sp('roads','line-color',['match',['get','class'],['motorway','trunk','primary'],b.road1,b.road2]);
-  for(const id of['road-lbl','place-lbl']){sp(id,'text-color',b.label);sp(id,'text-halo-color',b.halo)}
+  for(const id of['road-lbl','street-lbl','place-lbl']){sp(id,'text-color',id==='place-lbl'?(b.place||b.label):b.label);sp(id,'text-halo-color',b.halo)}
+  sp('streets','line-color',b.road2);
   sp('cty-l','line-color',b.cty);sp('st-c','circle-stroke-color',st.bm==='street'?'#ffffff':'#0E0F11');sp('st-lbl','text-color',st.bm==='street'?'#111':'#F2F2F0');sp('st-lbl','text-halo-color',st.bm==='street'?'#fff':'#0E0F11')}
 function initMap(counties){
   mapErr=null;
   if(!window.maplibregl)throw new Error('the map library did not load');
   if(!(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})())throw new Error('this browser has WebGL turned off');
   if(map){try{map.remove()}catch(e){}map=null}
-  map=new maplibregl.Map({container:'map',preserveDrawingBuffer:true,attributionControl:{compact:true,customAttribution:'Store data: Virginia ABC. Pins: US Census geocoder, OpenStreetMap. Imagery: Esri, Maxar, Earthstar Geographics.'},
+  map=new maplibregl.Map({container:'map',preserveDrawingBuffer:true,attributionControl:{compact:true,customAttribution:'Data: Virginia ABC · Pins: US Census, OSM'},
     style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
       sources:{esri:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Esri, Maxar, Earthstar Geographics'}},
       layers:[
@@ -482,32 +568,47 @@ function initMap(counties){
       {id:'roads-case',type:'line',source:'ofm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary','secondary'],true,false],paint:{'line-color':'rgba(0,0,0,0)','line-width':['interpolate',['linear'],['zoom'],9,1.5,15,8]}},
       {id:'roads',type:'line',source:'ofm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor'],true,false],
         paint:{'line-color':['match',['get','class'],['motorway','trunk','primary'],'#454a53','#2b2f36'],'line-width':['interpolate',['linear'],['zoom'],9,['match',['get','class'],['motorway','trunk'],1.4,0.5],15,['match',['get','class'],['motorway','trunk','primary','secondary'],6,2.5]]}},
+      {id:'streets',type:'line',source:'ofm','source-layer':'transportation',minzoom:13,filter:['match',['get','class'],['service','track'],true,false],paint:{'line-color':'#30343b','line-width':['interpolate',['linear'],['zoom'],13,0.4,17,3]}},
+      // route numbers at region scale, street names once zoomed in (14+)
       {id:'road-lbl',type:'symbol',source:'ofm','source-layer':'transportation_name',minzoom:11,filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary'],true,false],
-        layout:{'symbol-placement':'line','text-field':['coalesce',['get','ref'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#9aa0a8','text-halo-color':'#0E0F11','text-halo-width':1.4}},
+        layout:{'symbol-placement':'line','text-field':['step',['zoom'],['coalesce',['get','ref'],['get','name']],14,['coalesce',['get','name'],['get','ref']]],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],11,10.5,16,13],'symbol-spacing':280},paint:{'text-color':'#B9BEC6','text-halo-color':'#0E0F11','text-halo-width':1.6}},
+      {id:'street-lbl',type:'symbol',source:'ofm','source-layer':'transportation_name',minzoom:14,filter:['match',['get','class'],['minor','service','residential','living_street','unclassified'],true,false],
+        layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],14,10,17,12.5],'symbol-spacing':220},paint:{'text-color':'#B9BEC6','text-halo-color':'#0E0F11','text-halo-width':1.6}},
       {id:'place-lbl',type:'symbol',source:'ofm','source-layer':'place',filter:['match',['get','class'],['city','town','suburb','village'],true,false],
-        layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],8,10,13,13]},paint:{'text-color':'#9aa0a8','text-halo-color':'#0E0F11','text-halo-width':1.4}}];
+        layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],8,11,13,14]},paint:{'text-color':'#D7DBE0','text-halo-color':'#0E0F11','text-halo-width':1.8}}];
     map.addLayer({id:'cty-f',type:'fill',source:'cty',paint:{'fill-color':'#F7931A','fill-opacity':0.02}});
     map.addLayer({id:'cty-l',type:'line',source:'cty',paint:{'line-color':'#F7931A','line-width':1.6,'line-opacity':0.75,'line-dasharray':[3,2]}});
+    // labels on their own sources: if the label font fails to load, boundaries and bubbles still draw
+    map.addSource('ctyp',{type:'geojson',data:{type:'FeatureCollection',features:(counties.features||[]).map(f=>{const g=f.geometry;const ring=(g.type==='Polygon'?g.coordinates:g.coordinates.slice().sort((a,b)=>b[0].length-a[0].length)[0])[0];const c=ring.reduce((t,q)=>[t[0]+q[0]/ring.length,t[1]+q[1]/ring.length],[0,0]);return{type:'Feature',properties:{name:f.properties.name},geometry:{type:'Point',coordinates:c}}})}});
+    map.addLayer({id:'cty-lbl',type:'symbol',source:'ctyp',maxzoom:11,layout:{'text-field':['upcase',['get','name']],'text-font':['Noto Sans Regular'],'text-size':11,'text-letter-spacing':0.08,'symbol-placement':'point'},paint:{'text-color':'rgba(255,197,122,.75)','text-halo-color':'#0E0F11','text-halo-width':1.5}});
     map.addSource('ta',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     map.addLayer({id:'ta-f',type:'fill',source:'ta',paint:{'fill-color':['get','col'],'fill-opacity':0.06}});
     map.addLayer({id:'ta-l',type:'line',source:'ta',paint:{'line-color':['get','col'],'line-width':1.5}});
     map.addLayer({id:'ta-p',type:'circle',source:'ta',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':5,'circle-color':['get','col'],'circle-stroke-color':'#000','circle-stroke-width':1}});
+    map.addLayer({id:'ta-lbl',type:'symbol',source:'ta',filter:['all',['==',['geometry-type'],'Polygon'],['has','r']],layout:{'symbol-placement':'line','text-field':['concat',['to-string',['get','r']],' mi'],'text-font':['Noto Sans Regular'],'text-size':10.5,'symbol-spacing':400},paint:{'text-color':['get','col'],'text-halo-color':'#0E0F11','text-halo-width':1.5}});
     map.addSource('st',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-    map.addLayer({id:'heat',type:'heatmap',source:'st',layout:{visibility:'none'},paint:{'heatmap-weight':['/',['get','g'],8000000],'heatmap-radius':['interpolate',['linear'],['zoom'],8,25,13,60],'heatmap-intensity':0.9,
+    map.addLayer({id:'heat',type:'heatmap',source:'st',layout:{visibility:'none'},paint:{'heatmap-weight':['*',['get','hw'],1.6],'heatmap-radius':['interpolate',['linear'],['zoom'],8,25,13,60],'heatmap-intensity':0.9,
       'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',0.2,'#3a2a14',0.45,'#6b4410',0.7,'#F7931A',1,'#FFE9C9'],'heatmap-opacity':0.85}});
-    map.addLayer({id:'st-c',type:'circle',source:'st',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
-      'circle-color':['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)'],'circle-opacity':0.9,'circle-stroke-color':['case',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','op'],1],1,1.5]}});
+    map.addLayer({id:'st-c',type:'circle',source:'st',layout:{'circle-sort-key':['get','pri']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
+      'circle-color':['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)'],'circle-opacity':['case',['>',['get','pri'],0],1,0.88],
+      'circle-stroke-color':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','ex'],1],1.5,['==',['get','op'],1],1,1.5]}});
+    map.addLayer({id:'st-cmp',type:'circle',source:'st',filter:['!=',['get','cc'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],4],11,['+',['get','r'],4],15,['+',['*',['get','r'],1.6],4]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':['get','cc'],'circle-stroke-width':2.5}});
     map.addLayer({id:'st-ap',type:'circle',source:'st',filter:['==',['get','ap'],1],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],3],11,['+',['get','r'],3],15,['+',['*',['get','r'],1.6],3]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFD199','circle-stroke-width':1.2,'circle-stroke-opacity':0.9}});
     map.addLayer({id:'st-sel',type:'circle',source:'st',filter:['==',['get','key'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],5],11,['+',['get','r'],5],15,['+',['*',['get','r'],1.6],5]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFFFFF','circle-stroke-width':2.2}});
-    map.addLayer({id:'st-lbl',type:'symbol',source:'st',filter:['!=',['get','lb'],''],layout:{'text-field':['get','lb'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.3],'text-anchor':'top','text-allow-overlap':false},paint:{'text-color':'#F2F2F0','text-halo-color':'#0E0F11','text-halo-width':1.5}});
+    map.addSource('stl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'st-lbl',type:'symbol',source:'stl',filter:['all',['!=',['get','lb'],''],['==',['get','pri'],0]],layout:{'text-field':['get','lb'],'text-font':['Noto Sans Regular'],'text-size':11,'symbol-sort-key':['get','lp'],'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':1.05,'text-padding':3,'text-allow-overlap':false},paint:{'text-color':'#F2F2F0','text-halo-color':'#0E0F11','text-halo-width':1.6}});
+    // selected and compared stores always labeled, above everything else
+    map.addLayer({id:'st-lbl-pri',type:'symbol',source:'stl',filter:['>',['get','pri'],0],layout:{'text-field':['case',['!=',['get','lb'],''],['concat','#',['get','id'],'  ',['get','lb']],['concat','#',['get','id']]],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,1.4],'text-anchor':'top','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#FFFFFF','text-halo-color':'#0E0F11','text-halo-width':2}});
     popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:10});
     map.on('mousemove','st-c',e=>{map.getCanvas().style.cursor='pointer';const k=e.features[0].properties.key,en=byKey(k);if(!en)return;const m=M(),L=locAt(en,st.y),f=flags(en,st.y);
-      popup.setLngLat(e.lngLat).setHTML(`<div class="pop"><b>Store ${en.s.id}</b> · ${esc(L.a)}<br><span class="mut">${esc(SHORT[L.j]||L.j||'')}${tagsTxt(en)}</span><br>FY${st.y}: <span class="m">${oper(en,st.y)?money(gross(en,st.y)):'not operating'}</span>${f?` <span class="mut">(${esc([...f].map(x=>FLAGTXT[x]).join(', '))})</span>`:''}${m.k!=='g'&&!m.cat?`<br>${esc(m.l)}: <span class="m">${esc(m.f(m.get(en,st.y)))}</span>`:''}${/approx|nonexact|none/.test(L.g)?'<br><span class="mut">Pin approximate</span>':''}</div>`).addTo(map)});
+      popup.setLngLat(e.lngLat).setHTML(`<div class="pop"><b>Store ${en.s.id}</b> · ${esc(L.a)}<br><span class="mut">${esc(SHORT[L.j]||L.j||'')}${tagsTxt(en)}</span><br>FY${st.y}: <span class="m">${oper(en,st.y)?money(gross(en,st.y)):'not operating'}</span>${f?` <span class="mut">(${esc([...f].map(x=>FLAGTXT[x]).join(', '))})</span>`:''}${m.k!=='g'&&!m.cat?`<br>${esc(m.l)}: <span class="m">${ok(m.get(en,st.y))?esc(m.f(m.get(en,st.y))):m.k==='comp'&&oper(en,st.y)?'excluded ('+esc(whyNot(en,st.y,st.c))+')':(m.k==='sf'||m.k==='rent')?'N/A for FY'+st.y:'-'}</span>`:''}${st.lbl==='growth'&&growthKey()!==m.k?`<br>${esc(growthName())}: <span class="m">${ok(growthOf(en,st.y))?pct(growthOf(en,st.y)):'excluded ('+esc(whyNot(en,st.y,st.c))+')'}</span>`:''}${/approx|nonexact|none/.test(L.g)?'<br><span class="mut">Pin approximate</span>':''}</div>`).addTo(map)});
     map.on('mouseleave','st-c',()=>{map.getCanvas().style.cursor='';popup.remove()});
     map.on('click',e=>{
       if(st.ta.mode==='pin'){taSetCenter([e.lngLat.lng,e.lngLat.lat],'Dropped pin');return}
       if(st.ta.mode==='poly'){st.ta.draft.push([e.lngLat.lng,e.lngLat.lat]);paintTA();return}
-      const f=map.queryRenderedFeatures(e.point,{layers:['st-c']});if(f.length)selectEnt(f[0].properties.key,false)});
+      const f=map.queryRenderedFeatures(e.point,{layers:['st-c']});if(f.length){selectEnt(f[0].properties.key,false);return}
+      taClick(e)});
+    map.on('mousemove',e=>{if(st.ta.mode||!st.ta.areas.length)return;const p=e.point;const h=map.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['ta-l','ta-p']});if(h.length&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor='pointer';else if(map.getCanvas().style.cursor==='pointer'&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor=''});
     map.on('moveend',()=>saveHash());map.on('zoomend',()=>paintLegend());
     try{const at=document.querySelector('.maplibregl-ctrl-attrib');if(at){at.classList.remove('maplibregl-compact-show');at.removeAttribute('open')}}catch(e){}
     try{map.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet'});for(const l of window._baseLayers)map.addLayer(l,'cty-f')}catch(err){basemapErr=true;note('Basemap tiles did not load. Pins and boundaries still work.')}
@@ -526,12 +627,13 @@ function paintFallback(){const t=$('#fbl');if(!t)return;const m=M(),y=st.y;
 let _cty=null;
 function retryMap(){$('#msin').innerHTML='<div class="mono mut">Starting map…</div>';
   const go=()=>{try{initMap(_cty)}catch(e){showMapFallback(e.message)}};
-  if(!window.maplibregl){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js?r='+Date.now();s.onload=go;s.onerror=()=>showMapFallback('the map library could not be downloaded');document.head.appendChild(s)}else go()}
+  if(!window.maplibregl){loadLib('maplibre').then(go).catch(()=>showMapFallback('the map library could not be downloaded'))}else go()}
 function paintMap(){
   paintLegend();
   if(!mapOK){paintFallback();return}
-  map.getSource('st').setData(features());
+  const fc=features();map.getSource('st').setData(fc);map.getSource('stl').setData(fc);
   map.setFilter('st-sel',['==',['get','key'],st.sel||'']);
+  $('#mempty').classList.toggle('hide',fc.features.length>0);
   const heat=st.disp==='heat';
   map.setLayoutProperty('heat','visibility',heat?'visible':'none');
   map.setPaintProperty('st-c','circle-opacity',heat?0.25:0.9);
@@ -539,20 +641,27 @@ function paintMap(){
 function paintLegend(){
   const m=M(),d=domainFor(m),gm=gmaxNow();
   let h='';
-  if(st.disp==='heat')h+=`<div>Heat weighted by FY${st.y} gross sales</div><div class="bar" style="background:linear-gradient(90deg,#1b1e23,#6b4410,#F7931A,#FFE9C9)"></div><div class="ends"><span>lower</span><span>higher</span></div>`;
+  const shown=scope(st.y).length,pop=population(st.y).length;
+  h+=`<div class="cnt mono">${shown} of ${pop} stores shown${st.j.size||st.gl!=='all'||st.stat!=='op'?' (filtered)':''}</div>`;
+  if(st.disp==='heat'){const hk=['g','gal','nsp'].includes(m.k)?m.k:'g';const hl={g:'gross sales',gal:'gallons',nsp:'net store profit'}[hk];
+    h+=`<div><b>${hk==='g'?'Gross sales':hl[0].toUpperCase()+hl.slice(1)} heatmap</b>, FY${st.y}</div>${hk!==m.k?`<div class="note" style="margin:2px 0">"${esc(m.l)}" is not additive, so heat shows gross sales. Bubble colors still follow the selected metric.</div>`:''}<div class="bar" style="background:linear-gradient(90deg,#1b1e23,#6b4410,#F7931A,#FFE9C9)"></div><div class="ends"><span>lower</span><span>higher</span></div>`}
   else if(m.cat)h+=`<div>${esc(m.l)}, FY${st.c+1} to FY${st.y}</div><div style="display:flex;gap:10px;margin-top:4px">${Object.entries({open:'Opened',close:'Closed',relo:'Relocated'}).map(([k,l])=>`<span><i class="sw" style="background:${EVTC[k]}"></i>${l}</span>`).join('')}<span><i class="sw" style="background:#4a4e56"></i>None</span></div>`;
   else{const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));
     h+=`<div>${esc(m.l)}, FY${st.y}${m.div?' vs FY'+st.c:''}${st.lock&&!m.div?' · scale locked FY2004 to FY2025':''}</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div>`+
       (m.div?`<div class="ends"><span>${esc(m.f(-e))}</span><span>0</span><span>${esc(m.f(e))}</span></div>`:`<div class="ends"><span>${esc(m.f(m.rev?d[1]:d[0]))}</span><span>${esc(m.f(m.rev?d[0]:d[1]))}</span></div>`)}
   if(st.disp!=='heat'){const cand=[2.5e5,5e5,1e6,2e6,5e6,1e7,1.5e7,2e7].filter(x=>x<=gm*1.02);const steps=cand.slice(-3);const z=mapOK?map.getZoom():10,zf=z<=8?0.6:z>=15?1.6:z<=11?0.6+(z-8)/3*0.4:1+(z-11)/4*0.6;
-    h+=`<div class="sz">${steps.map(s=>{const r=(3+18*Math.sqrt(s/gm))*zf;return`<span><i style="width:${2*r}px;height:${2*r}px"></i>${money(s,0)}</span>`}).join('')}<span style="align-self:center;max-width:90px">Bubble area = gross sales${st.lock?' (locked)':''}</span></div><div class="note" style="margin-top:4px">Grey = no value. Hollow = not operating that FY. Gold ring = approximate pin.</div>`}
+    const gm2=['comp','chg','dchg','cagr','sf','rent'].includes(m.k);
+    h+=`<div class="sz">${steps.map(s=>{const r=(3+18*Math.sqrt(s/gm))*zf;return`<span><i style="width:${2*r}px;height:${2*r}px"></i>${money(s,0)}</span>`}).join('')}<span style="align-self:center;max-width:90px">Bubble area = gross sales${st.lock?' (locked)':''}</span></div>
+    <div class="keys">${gm2?`<span><i class="k" style="background:${EXCL};border-color:#C39BFF"></i>Excluded by rule${m.k==='comp'?' (label: NEW, RELO, CLOSED, TEMP)':''}</span>`:`<span><i class="k" style="background:${NODATA};border-color:#4a4e56"></i>Not published</span>`}<span><i class="k" style="background:none;border-color:#A7ACB4"></i>Not operating</span><span><i class="k" style="background:none;border-color:#FFD199"></i>Approx. pin</span>${st.cmp.length?`<span><i class="k" style="background:none;border-color:${CCOL[0]};border-width:2px"></i>Compared</span>`:''}</div>`}
+  if(st.lbl!=='none')h+=`<div class="note" style="margin-top:3px">Labels: ${({id:'store number',sales:'FY'+st.y+' gross sales',growth:growthName()+' FY'+st.c+' to FY'+st.y,metric:esc(m.l)})[st.lbl]}. Dense areas hide overlapping labels; zoom in for all.</div>`;
   $('#legend').innerHTML=h}
 /* ================= charts ================= */
 const RO=new ResizeObserver(es=>{for(const e of es){const u=charts[e.target.id];const w=Math.floor(e.target.clientWidth-4);if(u&&w>0&&Math.abs(u.width-w)>1)u.setSize({width:w,height:u.height})}});
 function chart(id,{series,data,fmt,height=160,marks=[],hi=null,yfmt,sync,xr}){
   const box=document.getElementById(id);if(!box)return;
   if(charts[id]){charts[id].destroy();delete charts[id]}
-  if(!window.uPlot){box.innerHTML='<div class="note" style="padding:6px">Chart library did not load. Figures are in the tables.</div>';return}
+  if(!window.uPlot){box.innerHTML='<div class="note" style="padding:6px">Loading chart…</div>';(chart._q=chart._q||{})[id]=arguments[1];
+    if(!chart._wait){chart._wait=1;loadLib('uplot').then(()=>{chart._wait=0;const q=chart._q;chart._q={};for(const k in q)if(document.getElementById(k))chart(k,q[k])}).catch(()=>{chart._wait=0;$$('.chart').forEach(b=>{if(!charts[b.id])b.innerHTML='<div class="note" style="padding:6px">Chart library did not load. Figures are in the tables.</div>'})})}return}
   box.innerHTML='<div class="ro"></div>';const ro=box.firstChild;const w=Math.max(220,box.clientWidth-4);
   const fmts=series.map(s=>s.fmt||fmt||(v=>v));
   const def=()=>{const xs=data[0];let i=hi!=null?xs.indexOf(hi):-1;if(i<0){for(let k=xs.length-1;k>=0;k--){if(data.slice(1).some(d=>ok(d[k]))){i=k;break}}}return i};
@@ -585,6 +694,10 @@ function mktSeries(fn){return Y.map(y=>fn(y))}
 function compChain(){ // chain-linked same-store index, base = st.base
   const g={};for(const y of Y){if(y===Y[0]){g[y]=null;continue}const es=mktSet(y).filter(e=>compOK(e,y,y-1));const a=sum(es.map(e=>gross(e,y))),b=sum(es.map(e=>gross(e,y-1)));g[y]=b?a/b-1:null}
   const idx={};idx[st.base]=100;for(let y=st.base+1;y<=Y[Y.length-1];y++)idx[y]=idx[y-1]!=null&&g[y]!=null?idx[y-1]*(1+g[y]):null;for(let y=st.base-1;y>=Y[0];y--)idx[y]=idx[y+1]!=null&&g[y+1]!=null?idx[y+1]/(1+g[y+1]):null;return{g,idx}}
+function mktHead(){const y=st.y,c=st.c;const es=mktSet(y),ec=mktSet(c);const T=sum(es.map(e=>gross(e,y))),Tc=sum(ec.map(e=>gross(e,c)));
+  const comp=ENT().filter(e=>inScope(e,y,{stat:1})&&(st.stat!=='latest'||e.s.status==='open')&&compOK(e,y,c));const ca=sum(comp.map(e=>gross(e,y))),cb=sum(comp.map(e=>gross(e,c)));
+  return{T,Tc,tg:c<y&&Tc?T/Tc-1:null,cg:c<y&&cb?ca/cb-1:null,N:es.length,nComp:comp.length}}
+let _mtok=0;
 function paintMarket(){
   const y=st.y,c=st.c,P=$('#p-market');const es=mktSet(y),ec=mktSet(c);
   const T=sum(es.map(e=>gross(e,y))),Tc=sum(ec.map(e=>gross(e,c)));
@@ -594,7 +707,7 @@ function paintMarket(){
   const ca=sum(comp.map(e=>gross(e,y))),cb=sum(comp.map(e=>gross(e,c))),cg=c<y&&cb?ca/cb-1:null;
   const cgal=sum(comp.map(e=>val(e,y,'gal'))),cgalb=sum(comp.map(e=>val(e,c,'gal')));
   const med=median(es.map(e=>gross(e,y))),avg=N?T/N:null;
-  const sfE=es.filter(e=>leaseSF(e)),sfv=sfE.length?sum(sfE.map(e=>gross(e,y)))/sum(sfE.map(e=>leaseSF(e).sf)):null;
+  const sfE=es.filter(e=>leaseSF(e,y)),sfv=sfE.length?sum(sfE.map(e=>gross(e,y)))/sum(sfE.map(e=>leaseSF(e,y).sf)):null;
   const dec=c<y?decompose(c,y):null;
   const scopeName=(st.geo==='n'?'ABC NoVA district':'NoVA + Stafford')+(st.j.size?': '+[...st.j].map(j=>SHORT[j]).join(', '):'');
   const ser=k=>mktSeries(t=>{const s=mktSet(t);return k==='g'?sum(s.map(e=>gross(e,t))):k==='gal'?sum(s.map(e=>val(e,t,'gal'))):k==='n'?s.length:k==='med'?median(s.map(e=>gross(e,t))):k==='avg'?(s.length?sum(s.map(e=>gross(e,t)))/s.length:null):k==='ppg'?sum(s.map(e=>gross(e,t)))/(sum(s.map(e=>val(e,t,'gal')))||NaN):null});
@@ -616,26 +729,54 @@ function paintMarket(){
     (contrib.length?`Largest same-store dollar gain: #${contrib[0].e.s.id} (${smoney(contrib[0].d)}); largest decline: #${contrib[contrib.length-1].e.s.id} (${smoney(contrib[contrib.length-1].d)}).`:'')}
   else narr='Pick a compare year earlier than the selected year to see growth.';
   const sp=(k,col)=>`<div>${spark(ser(k),150,22,col||'#F7931A',yi)}</div>`;
-  let h=`<h2>Market: ${esc(scopeName)}, FY${y} vs FY${c}</h2>${st.stat==='latest'?'<div class="note err">Survivor view: only stores open in FY2025 are counted. Switch "Stores shown" to "Operating in FY" for the full market.</div>':''}
-  <div class="narr">${narr}</div>
-  <div class="kpis" style="margin-top:8px">
-   ${kpi('Total gross sales',money(T),`${pct(tg)} vs FY${c} (${money(Tc)})`,'',sp('g'))}
-   ${kpi('Same-store growth (strict)',pct(cg),`${comp.length} qualifying stores`,cls(cg),`<div>${spark(Y.map(t=>chain.g[t]),150,22,'#3DDC97',yi)}</div>`)}
-   ${kpi('Stores operating',N,`${Nc} in FY${c}`,'',sp('n','#8FC1FF'))}
-   ${kpi('Median store',money(med),`average ${money(avg)}`,'',sp('med','#C39BFF'))}
+  const ab=v=>pct(Math.abs(v)).replace('+','');const vb=v=>v>=0?'rose':'declined';
+  const head=c<y?`FY${y} sales ${vb(tg)} <b>${ab(tg)}</b>${c!==y-1?` vs FY${c}`:''} across <b>${N}</b> stores.${ok(cg)?` Same-store sales ${vb(cg)} <b>${ab(cg)}</b> (${comp.length} stores).`:''}`:`FY${y} gross sales: <b>${money(T)}</b> across ${N} stores.`;
+  // featured insights, calculated from the data for the selected years and geography
+  const feat=[];
+  if(c<y){const ng=nearbyGap(es,y,c);
+    if(ng.length){const hi=ng[ng.length-1],lo=ng[0];
+      if(hi.gap>0)feat.push({k:hi.e.key,t:'Outperforming nearby stores',h:`#${hi.e.s.id} ${esc(locAt(hi.e,y).a)}`,b:`Same-store ${pct(hi.g)} vs ${pct(hi.ng)} for ${hi.n} stores within 3 mi`,v:`+${(hi.gap*100).toFixed(1)} pts`,c:'up'});
+      if(lo.gap<0)feat.push({k:lo.e.key,t:'Underperforming nearby stores',h:`#${lo.e.s.id} ${esc(locAt(lo.e,y).a)}`,b:`Same-store ${pct(lo.g)} vs ${pct(lo.ng)} for ${lo.n} stores within 3 mi`,v:`${(lo.gap*100).toFixed(1)} pts`,c:'down'})}
+    let lo2=Math.max(Y[0],c),ev=null;const findEv=from=>{let best=null;for(const e of es){if(e.kind!=='store')continue;const s=e.s;const g=gross(e,y);if(!(g>0))continue;
+        if(s.opened&&s.opened.fy>from&&s.opened.fy<=y&&(!best||g>best.g))best={e,g,kind:'open',fy:s.opened.fy,d:s.opened.date};
+        for(const m of s.moves)if(m.basis==='abc'&&m.fy>from&&m.fy<=y&&(!best||g>best.g))best={e,g,kind:'relo',fy:m.fy,m}}return best};
+    ev=findEv(c);if(!ev){lo2=Math.max(Y[0],y-5);ev=findEv(lo2)}else lo2=c;
+    if(ev){const pre=ev.kind==='relo'?gross(ev.e,ev.fy-1):null;
+      const per=lo2+1===y?`in FY${y}`:`FY${lo2+1} to FY${y}`;feat.push({k:ev.e.key,t:ev.kind==='open'?`Largest opening ${per}`:`Largest relocation ${per}`,h:`#${ev.e.s.id} ${esc(locAt(ev.e,y).a)}`,
+        b:ev.kind==='open'?`Opened ${ev.d?fmtDate(ev.d):'FY'+ev.fy}${ev.fy===y?' (partial year)':''}; ranked by FY${y} sales`:`Moved FY${ev.fy} from ${esc(ev.m.frm)}${pre>0?`; FY${ev.fy-1} sales ${money(pre)}`:''}`,v:money(ev.g),c:''})}}
+  const shown=scope(y).length,filt=st.gl!=='all'||st.stat!=='op';
+  let h=`<div class="mhead"><div class="sc">${esc(scopeName)} · FY${y}${c<y?' vs FY'+c:''}</div><div class="hl">${head}</div></div>
+  ${st.stat==='latest'?'<div class="note err">Survivor view: only stores open in FY2025 are counted. Switch "Stores shown" to "Operating in FY" for the full market.</div>':''}
+  <div class="kpis hero">
+   ${kpi('Total gross sales',money(T),`FY${c}: ${money(Tc)}`,'',sp('g'))}
+   ${kpi(c===y-1?'Year-over-year change':`Change vs FY${c}`,pct(tg),c<y?smoney(T-Tc):'pick an earlier compare year',cls(tg))}
+   ${kpi('Same-store growth (strict)',pct(cg),`${comp.length} qualifying stores`,cls(cg),`<div>${spark(Y.map(t=>chain.g[t]),120,20,'#3DDC97',yi)}</div>`)}
+   ${kpi('Operating stores',N,`${Nc} in FY${c}`,'')}
+   ${kpi('Median store sales',money(med),`average ${money(avg)}`,'')}
+  </div>
+  ${filt||st.j.size?`<div class="note">Figures above are the market benchmark for ${esc(scopeName)}: every store operating in FY${y}. ${filt?`The map, table and exports are filtered to <b>${shown} of ${N}</b> stores (${[st.stat!=='op'?$('#statseg [data-v="'+st.stat+'"]').textContent:'',st.gl!=='all'?(st.gl==='gain'?'gaining':'losing')+' by '+growthName():''].filter(Boolean).join(', ')}).`:''}</div>`:''}
+  ${feat.length?`<h2>Featured insights</h2><div class="feat">${feat.map(f=>`<button class="fc" data-fk="${f.k}"><span class="ft2">${f.t}</span><span class="fh">${f.h}</span><span class="fb">${f.b}</span><span class="fv mono ${f.c}">${f.v}</span></button>`).join('')}</div>`:''}
+  <details class="dd"><summary>About the data</summary><div class="narr">${narr}</div><div class="note">Source: the "Analysis of Store Performance" table in Virginia ABC's annual reports, FY2004 to FY2025, with every store-year linked to its report page. Gross sales include state spirits and wine taxes, not the 5% sales tax, and include licensee (restaurant and bar) purchases. Closed stores are counted in every year they operated. Same-store growth uses only full years at one location. <a href="#" class="methl2">Full data and methodology</a></div></details>
+  <details class="dd"><summary>Who is excluded from same-store growth, and why (${dec?dec.ex.length:0})</summary><div class="note">Strict rule: a store counts only if it operated a full year at the same location in every FY from FY${c} through FY${y}. Opening, closing, relocation and temporary-closure years are partial and excluded. Growth is total sales of qualifying stores over their total, not an average of percentages.</div><div class="scroll" style="max-height:260px"><table>${dec?`<tr><th class="t">Store</th><th class="t">Reason</th><th>$ in change</th></tr>`+dec.ex.sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).map(o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)} <span class="tag g">${exShort(o.e,y,c)}</span></td><td class="t">${esc(o.why)}</td><td class="n ${cls(o.d)}">${smoney(o.d)}</td></tr>`).join(''):''}</table></div></details>`;
+  if(c<y){const ng=nearbyGap(es,y,c);const row=o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}</td><td class="n ${cls(o.g)}">${pct(o.g)}</td><td class="n">${pct(o.ng)} <span class="mut">(${o.n})</span></td><td class="n ${cls(o.gap)}">${o.gap>0?'+':''}${(o.gap*100).toFixed(1)}</td></tr>`;
+    h+=`<h2>Stores vs their nearby competition</h2><div class="note">Same-store growth FY${c} to FY${y} against the combined same-store growth of other same-store stores within 3 miles. Gap in percentage points. ${ng.length} stores have at least two such neighbors.</div>
+    ${ng.length?`<div class="scroll"><table><tr><th class="t">Underperformers</th><th>Store</th><th>Nearby</th><th>Gap</th></tr>${ng.slice(0,5).map(row).join('')}<tr><th class="t">Outperformers</th><th>Store</th><th>Nearby</th><th>Gap</th></tr>${ng.slice(-5).reverse().map(row).join('')}</table></div><div class="btns"><button class="btn s" id="ngall">Full list in Insights</button></div>`:'<div class="note">No stores qualify with the current filters.</div>'}`}
+  h+=`<h2>More market measures</h2><div class="kpis">
    ${kpi('Gallons',num(G),`${pct(galg)} vs FY${c}`,'',sp('gal','#5ED3E8'))}
    ${kpi('Sales per gallon',usd(ppg),`${pct(ppgg)} vs FY${c}`,'',sp('ppg','#FFD166'))}
-   ${kpi('Sales per SF',sfv?usd(sfv,0):'-',sfE.length?`${sfE.length} stores with lease SF (of ${N})`:'no verified SF in scope')}
+   ${kpi('Sales per SF (indicative)',sfv?usd(sfv,0):'N/A',sfE.length?`${sfE.length} stores with an FY${y} lease record`:`no lease records for FY${y}`)}
    ${kpi('Same-store $ change',smoney(ca-cb),`${money(cb)} to ${money(ca)}`)}
-  </div>
-  <details style="margin-top:6px"><summary>Who is excluded from same-store growth, and why (${dec?dec.ex.length:0})</summary><div class="note">Strict rule: a store counts only if it operated a full year at the same location in every FY from FY${c} through FY${y}. Opening, closing, relocation and temporary-closure years are partial and excluded. Growth is total sales of qualifying stores over their total, not an average of percentages.</div><div class="scroll" style="max-height:260px"><table>${dec?`<tr><th class="t">Store</th><th class="t">Reason</th><th>$ in change</th></tr>`+dec.ex.sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).map(o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}</td><td class="t">${esc(o.why)}</td><td class="n ${cls(o.d)}">${smoney(o.d)}</td></tr>`).join(''):''}</table></div></details>`;
+  </div>`;
+  P.innerHTML=h+'<div id="mrest"><div class="note">Loading the rest of the market view…</div></div>';const tok=++_mtok;
+  const fk=()=>{P.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{selectEnt(b.dataset.fk,true)});const na=$('#ngall');if(na)na.onclick=()=>{st.ins='under';setTab('insights')};P.querySelectorAll('.methl2').forEach(a=>a.onclick=ev=>{ev.preventDefault();openMeth(a)})};fk();
+  setTimeout(()=>{if(tok!==_mtok||!document.getElementById('mrest'))return;h='';
   if(dec){const items=[['Same-store',dec.comp,dec.nComp],['New stores',dec.newS,dec.nNew],['Closed stores',dec.closed,dec.nClosed],['Relocated',dec.relo,dec.nRelo],['Other partial years',dec.other,dec.nOther]];const mx=Math.max(...items.map(i=>Math.abs(i[1])),1);
     h+=`<h2>What changed sales, FY${c} to FY${y}</h2>`+items.map(([l,v,n])=>`<div class="bar2"><span>${l} <span class="mut mono">${n}</span></span><div class="tr"><div class="z"></div><i style="${v>=0?`left:50%;width:${50*v/mx}%`:`right:50%;width:${50*-v/mx}%`};background:${v>=0?'var(--up)':'var(--down)'}"></i></div><span class="mono ${cls(v)}" style="text-align:right">${smoney(v)}</span></div>`).join('')+
     `<div class="bar2"><b>Total change</b><span></span><b class="mono ${cls(T-Tc)}" style="text-align:right">${smoney(T-Tc)}</b></div>
     <div class="note">Dollars vs gallons vs price/mix: total sales ${pct(tg)} = gallons ${pct(galg)} × sales per gallon ${pct(ppgg)}. Same-store only: gallons ${pct(cgalb?cgal/cgalb-1:null)}, sales per gallon ${pct(cgalb&&cgal&&cb?(ca/cgal)/(cb/cgalb)-1:null)}.</div>`}
   const m=M();const agg=m.agg||'sum';const mk=['g','gal','nsp','ppg','mgn'].includes(m.k)?m.k:'g';
   h+=`<h2>${mk==='g'?'Gross sales':esc(METRICS.find(x=>x.k===mk).l)} by fiscal year</h2><div class="chart" id="c-trend"></div><div class="note">${mk!==m.k?`"${esc(m.l)}" is a per-store measure, so the market chart shows gross sales. `:''}<span style="color:#F7931A">━</span> stores operating each year in scope, closed stores included while they operated.${st.stat==='latest'?' Survivor view.':''}</div>
-  <h2>Indexed growth (FY<select id="basesel" style="width:auto;padding:1px 4px">${Y.map(t=>`<option ${t===st.base?'selected':''}>${t}</option>`).join('')}</select> = 100)</h2><div class="chart" id="c-idx"></div><div class="note"><span style="color:#F7931A">━</span> total market <span style="color:#3DDC97">━</span> same-store, chain-linked year by year (each year's comp set)${st.j.size?'':' <span style="color:#8FC1FF">┅</span> gallons'}</div>`;
+  <h2>Indexed growth (FY<select id="basesel" aria-label="Index base year" style="width:auto;padding:1px 4px">${Y.map(t=>`<option ${t===st.base?'selected':''}>${t}</option>`).join('')}</select> = 100)</h2><div class="chart" id="c-idx"></div><div class="note"><span style="color:#F7931A">━</span> total market <span style="color:#3DDC97">━</span> same-store, chain-linked year by year (each year's comp set)${st.j.size?'':' <span style="color:#8FC1FF">┅</span> gallons'}</div>`;
   // jurisdictions
   h+=`<h2>By jurisdiction, FY${y}</h2><div class="scroll"><table><tr><th>Jurisdiction</th><th>Sales</th><th>Stores</th><th>Median</th><th>Total vs FY${c}</th><th>Same-store</th></tr>`+
     JUR.map(j=>{const s1=mktSet(y,false).filter(e=>jurAt(e,y)===j),s0=mktSet(c,false).filter(e=>jurAt(e,c)===j);const a=sum(s1.map(e=>gross(e,y))),b=sum(s0.map(e=>gross(e,c)));const r=jr.find(x=>x.j===j);return{j,a,b,n:s1.length,md:median(s1.map(e=>gross(e,y))),cg:r?r.cg:null,cn:r?r.n:0}}).filter(r=>r.n).sort((p,q)=>q.a-p.a)
@@ -646,7 +787,7 @@ function paintMarket(){
   // gainers/losers
   const mv=scope(y).filter(e=>st.incPartial?gross(e,y)>0&&gross(e,c)>0:compOK(e,y,c)).map(e=>({e,d:gross(e,y)-gross(e,c),p:gross(e,y)/gross(e,c)-1})).sort((p,q)=>q.p-p.p);
   h+=`<h2>Gainers and losers, FY${y} vs FY${c}</h2><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="incp" ${st.incPartial?'checked':''}> Include partial years (openings, relocations)</label>`+(c<y?`<div class="scroll"><table><tr><th class="t">Store</th><th>%</th><th>$ change</th></tr>`+[...mv.slice(0,5),...mv.slice(-5).reverse()].filter((o,i,a)=>a.indexOf(o)===i).map(o=>`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}${tags(o.e)}</td><td class="n ${cls(o.p)}">${pct(o.p)}</td><td class="n ${cls(o.d)}">${smoney(o.d)}</td></tr>`).join('')+`</table></div><div class="note">${st.incPartial?'Partial years included: openings and relocations can show extreme growth.':`${mv.length} same-store stores ranked by growth.`}</div>`:'<div class="note">Compare year must be earlier.</div>');
-  P.innerHTML=h;
+  $('#mrest').innerHTML=h;
   const tv=Y.map(t=>{const s=mktSet(t);if(mk==='g')return sum(s.map(e=>gross(e,t)));if(mk==='gal')return sum(s.map(e=>val(e,t,'gal')));if(mk==='nsp'){const v=s.map(e=>val(e,t,'nsp'));return v.some(ok)?sum(v):null}if(mk==='ppg'){const g=sum(s.map(e=>gross(e,t))),q=sum(s.map(e=>val(e,t,'gal')));return q?g/q:null}if(mk==='mgn'){const ss=s.filter(e=>ok(val(e,t,'nsp')));return ss.length?sum(ss.map(e=>val(e,t,'nsp')))/sum(ss.map(e=>gross(e,t))):null}});
   const mf=mk==='g'||mk==='nsp'?money:METRICS.find(x=>x.k===mk).f;
   chart('c-trend',{series:[{label:'Market',stroke:'#F7931A'}],data:[Y,tv],fmt:mf,yfmt:mk==='g'||mk==='nsp'?v=>'$'+shortM(v):mk==='gal'?shortM:mf,hi:y});
@@ -655,44 +796,45 @@ function paintMarket(){
   if(!st.j.size){idxS.push({label:'Gallons',stroke:'#8FC1FF',dash:[4,3],short:'Gal'});idxD.push(gal.map(v=>gal[bi]?v/gal[bi]*100:null))}
   chart('c-idx',{series:idxS,data:idxD,fmt:v=>v.toFixed(1),hi:y});
   $('#basesel').onchange=e=>{st.base=+e.target.value;paintMarket();saveHash()};
-  $('#incp').onchange=e=>{st.incPartial=e.target.checked;paintMarket()}}
+
+  $('#incp').onchange=e=>{st.incPartial=e.target.checked;paintMarket()}},0)}
 /* ================= store detail ================= */
 const byKey=k=>ENT().find(e=>e.key===k)||STO.find(e=>e.key===k)||LOC.find(e=>e.key===k);
 function cagrN(e,y,n){const a=gross(e,y),b=gross(e,y-n);if(!(a>0&&b>0))return{v:null};let part=false;for(let t=y-n;t<=y;t++)if(NONFULL.test(flags(e,t)))part=true;return{v:Math.pow(a/b,1/n)-1,part}}
 function nearby(e,y,k=8){const L=locAt(e,y);if(!L||L.lat==null)return[];return ENT().filter(x=>x!==e&&x.s!==e.s&&oper(x,y)&&inGeo(x,y)).map(x=>{const q=locAt(x,y);return q&&q.lat!=null?{e:x,d:hav(L.lat,L.lng,q.lat,q.lng)}:null}).filter(Boolean).sort((p,q)=>p.d-q.d).slice(0,k)}
 const SERIES={g:{l:'Gross sales',f:money,y:v=>'$'+shortM(v),get:(e,t)=>gross(e,t)>0?gross(e,t):null},gal:{l:'Gallons',f:num,y:shortM,get:(e,t)=>oper(e,t)?val(e,t,'gal'):null},
   ppg:{l:'$ / gallon',f:x=>usd(x),y:v=>'$'+v.toFixed(0),get:(e,t)=>{const a=gross(e,t),b=val(e,t,'gal');return a>0&&b>0?a/b:null}},nsp:{l:'Net store profit',f:money,y:v=>'$'+shortM(v),get:(e,t)=>oper(e,t)?val(e,t,'nsp'):null},
-  sf:{l:'Sales / SF',f:x=>usd(x,0),y:v=>'$'+v.toFixed(0),get:(e,t)=>{const l=leaseSF(e),a=gross(e,t);return l&&a>0?a/l.sf:null}}};
+  sf:{l:'Sales / SF',f:x=>usd(x,0),y:v=>'$'+v.toFixed(0),get:(e,t)=>{const l=leaseSF(e,t),a=gross(e,t);return l&&a>0?a/l.sf:null}}};
 function benchSeries(e,k,kind){return Y.map(t=>{const j=jurAt(e,t);const pool=ENT().filter(x=>oper(x,t)&&inGeo(x,t)&&(kind==='r'||jurAt(x,t)===j)&&!/[ocrutzip]/.test(flags(x,t)));return median(pool.map(x=>SERIES[k].get(x,t)))})}
 function paintStore(){
   const P=$('#p-store');const e=st.sel?byKey(st.sel):null;
   if(!e){P.innerHTML=`<h2>Store detail</h2><div class="note">Click a pin, a table row or search for a store. On a phone, swipe left or right on an open store to move through the ranking.</div>`;return}
   const s=e.s,y=st.y,c=st.c,L=locAt(e,y),f=flags(e,y),g=gross(e,y),gb=gross(e,c),rk=rankOf(e,y);
-  const leases=leaseOf(e),lsf=leaseSF(e);const pk=peakOf(e,y);
+  const leases=leaseOf(e),lsf=leaseSF(e,y),lrec=leaseRec(e);const pk=peakOf(e,y);
   const center=(leases.find(l=>l.center)||{}).center;
   const yrs=Object.keys(e.y).map(Number).sort((a,b)=>a-b);const fY=yrs[0],lY=yrs[yrs.length-1];
   const cg3=cagrN(e,y,3),cg5=cagrN(e,y,5),cg10=cagrN(e,y,10);
   const nsp=val(e,y,'nsp');
-  const pctile=rk.r?Math.round((1-(rk.r-1)/Math.max(1,rk.n-1))*100):null;
+  const pctile=rk.r?Math.max(1,Math.round((1-(rk.r-1)/Math.max(1,rk.n-1))*100)):null;
   let h=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:4px 0 2px">${e.kind==='loc'?'Location · store':'ABC store'} ${s.id}${center?' · '+esc(center):''}</h2>
    <div style="font:600 15px/20px Inter">${esc(L.a)}</div><div class="note" style="margin-top:2px">${esc(SHORT[L.j]||L.j||'')} · address shown is the FY${y} location${tags(e)}</div></div><button class="btn s" id="sclose" aria-label="Close store">✕</button></div>
   <div class="btns"><button class="btn s" id="sring">3-mi ring</button><button class="btn s" id="scmp">${st.cmp.includes(e.key)?'In compare':'Add to compare'}</button><button class="btn s" id="snear">Compare nearby</button><button class="btn s" id="spdf">PDF</button><button class="btn s" id="scsv">CSV</button></div>
   ${f?`<div class="note err">FY${y} is a partial or changed year: ${esc([...f].map(x=>FLAGTXT[x]).join(', '))}. Excluded from same-store growth.</div>`:''}
   <div class="kpis" style="margin-top:8px">
    ${kpi(`FY${y} gross sales`,oper(e,y)?money(g):'-',oper(e,y)?`${pct(g>0&&gb>0&&c<y?g/gb-1:null)} vs FY${c}${compOK(e,y,c)?' (same-store)':''}`:'not operating this FY')}
-   ${kpi('Rank in region',rk.r?'#'+rk.r:'-',rk.r?`of ${rk.n} · ${pctile}th percentile`:'')}
+   ${kpi('Rank in region',rk.r?'#'+rk.r:'-',rk.r?`of ${rk.n} · ${ord(pctile)} percentile`:'')}
    ${kpi('Rank in jurisdiction',rk.jr?'#'+rk.jr:'-',rk.jr?`of ${rk.jn} in ${esc(SHORT[L.j]||'')}`:'')}
    ${kpi('Peak sales',money(pk.p),pk.py?`FY${pk.py} · now ${pct(g>0&&pk.p?g/pk.p-1:null)} vs peak`:'')}
    ${kpi('CAGR 3 / 5 / 10 yr',`<span style="font-size:13px">${[cg3,cg5,cg10].map(x=>`<span class="${cls(x.v)}">${pct(x.v)}${x.part?'*':''}</span>`).join(' / ')}</span>`,`to FY${y}${[cg3,cg5,cg10].some(x=>x.part)?' · * window has a partial year':''}`)}
    ${kpi('Gallons',num(val(e,y,'gal')),g>0&&val(e,y,'gal')?usd(g/val(e,y,'gal'))+' per gallon':'')}
    ${kpi('Net store profit',money(nsp),ok(nsp)&&g>0?`margin ${upct(nsp/g)} · RoR ${ok(val(e,y,'ror'))?val(e,y,'ror').toFixed(1)+'%':'-'}`:'not published before FY2009')}
-   ${kpi('Sales per SF',lsf&&g>0?usd(g/lsf.sf,0):'-',lsf?`${num(lsf.sf)} SF lease record`:'no lease record with SF')}
+   ${kpi('Sales per SF',lsf&&g>0?usd(g/lsf.sf,0):'N/A',lsf?`indicative: ${num(lsf.sf)} SF, FY${leaseFY(lsf)} record`:lrec?`no lease on record for FY${y} (record is FY${leaseFY(lrec)})`:'no lease record with SF')}
   </div>`;
   // lease
-  if(leases.length)h+=`<h2>Lease economics (ABC Board records)</h2>`+leases.map(l=>leaseCard(l,e)).join('');
+  if(leases.length)h+=`<h2>Lease records (ABC Board, dated reference)</h2><div class="note">These records are from FY${leaseFY(leases[0])}. They describe that lease action, not the rent in earlier years. Occupancy metrics are shown only for FY${leaseFY(leases[0])} and are indicative because lease start dates were not published.</div>`+leases.map(l=>leaseCard(l,e)).join('');
   // history chart
-  const k=SERIES[st.ser]&&(st.ser!=='sf'||lsf)?st.ser:'g';
-  h+=`<h2>History</h2><div class="seg" id="serseg">${Object.entries(SERIES).map(([kk,o])=>`<button data-v="${kk}" aria-pressed="${kk===k}" ${kk==='sf'&&!lsf?'disabled title="No lease SF on record"':''}>${o.l}</button>`).join('')}</div>
+  const k=SERIES[st.ser]&&(st.ser!=='sf'||lrec)?st.ser:'g';
+  h+=`<h2>History</h2><div class="seg" id="serseg">${Object.entries(SERIES).map(([kk,o])=>`<button data-v="${kk}" aria-pressed="${kk===k}" ${kk==='sf'&&!lrec?'disabled title="No lease SF on record"':''}>${o.l}</button>`).join('')}</div>
    <div class="mrow"><label><input type="checkbox" id="bR" ${st.bench.r?'checked':''}>Regional median store</label><label><input type="checkbox" id="bJ" ${st.bench.j?'checked':''}>${esc(SHORT[L.j]||'Jurisdiction')} median store</label></div>
    <div class="chart" id="c-store"></div><div class="note">Dashed blue lines mark relocations (gold = address change without an ABC record). Benchmarks are medians of full-year stores. Chart range starts at the store's first year.</div>`;
   // timeline
@@ -722,30 +864,37 @@ function paintStore(){
   $('#sclose').onclick=()=>{st.sel=null;render()};
   $('#sring').onclick=()=>{if(L.lat==null)return;taSetCenter([L.lng,L.lat],`Store ${s.id}`,[3]);setTab('trade')};
   $('#scmp').onclick=()=>{toggleCmp(e.key)};
-  $('#snear').onclick=()=>{st.cmp=[e.key,...nb.slice(0,4).map(o=>o.e.key)];setTab('compare');render()};
+  $('#snear').onclick=()=>{st.cmp=[e.key,...nb.slice(0,4).map(o=>o.e.key)];setTab('compare');render();fitKeys(st.cmp)};
   $('#spdf').onclick=()=>exportPDF('store');$('#scsv').onclick=()=>csvStore(e)}
 const rptURL=r=>{const m=String(r).match(/(\d{4})\/(RD\d+)/);return m?`https://rga.lis.virginia.gov/Published/${m[1]}/${m[2]}/PDF`:'#'};
 function leaseCard(l,e){const y=st.y,g=e?gross(e,y):null;const retail=l.space==='retail';
   const rent=l.baseRent;const rows=[['Status',`<b>${esc(l.status)}</b>${l.conf?` <span class="tag g">confidence: ${esc(l.conf)}</span>`:''}`],['Transaction',esc(l.type||'')],['Center / address',esc([l.center,l.address].filter(Boolean).join(', ')||'not stated')],
    ['Space',l.sf?`${num(l.sf)} SF ${l.space==='warehouse'?'<span class="tag a">WAREHOUSE</span>':''}`:'-'],['Base rent',l.rate?`${usd(l.rate)}/SF · ${money(rent)}/yr (year 1)`:'-'],['Escalations',esc(l.esc||'not stated')],['Term',esc(l.term||'not stated')],['Options',esc(l.options||'not stated')],
    ['TI',esc(l.ti||'not stated')],['Commencement / expiration',`${esc(l.commence||'not published')} / ${esc(l.expire||'not published')}`],['REC vote',esc(l.recVote||'not stated')],['Board approval',esc(l.approval||'not stated')]];
-  if(retail&&l.sf&&g>0&&/Renewal|Option/.test(l.type)&&e.s.status==='open'){const nsp=val(e,y,'nsp');const cg5=cagrN(e,y,5).v;
-    rows.push(['Sales / SF',`${usd(g/l.sf,0)} (FY${y})`],['Rent % of gross sales',upct(rent/g,2)],['Net store profit / SF',ok(nsp)?usd(nsp/l.sf,0):'-'],['Sales growth vs escalation',`5-yr sales CAGR ${pct(cg5)} vs escalation ${esc(l.esc||'?')}`],['Remaining term','not computable: commencement date not published'])}
+  const lfy=leaseFY(l);rows.unshift(['Record fiscal year',lfy?`FY${lfy} (earliest REC or Board date)`:'not dated']);
+  if(retail&&l.sf&&/Renewal|Option/.test(l.type)&&e&&e.s.status==='open'){
+    if(leaseSF(e,y)===l&&g>0){const nsp=val(e,y,'nsp');const cg5=cagrN(e,y,5).v;
+    rows.push(['Indicative, FY'+y,'<span class="tag a">INDICATIVE</span> FY'+y+' sales against this record\'s year-1 rent. Lease start date not published.'],['Sales / SF',`${usd(g/l.sf,0)} (FY${y})`],['Rent % of gross sales',upct(rent/g,2)],['Net store profit / SF',ok(nsp)?usd(nsp/l.sf,0):'-'],['Sales growth vs escalation',`5-yr sales CAGR ${pct(cg5)} vs escalation ${esc(l.esc||'?')}`],['Remaining term','not computable: commencement date not published'])}
+    else rows.push(['Occupancy metrics, FY'+y,`N/A. ${lfy&&y<lfy?`This record is from FY${lfy}; no lease rent or SF is on record for FY${y}.`:'Premises in FY'+y+' differ from the premises in this record.'} Select FY${lfy||2025} to see indicative figures.`])}
   if(l.prior)rows.push(['Prior',esc(l.prior)]);if(l.note)rows.push(['Note',esc(l.note)]);
   rows.push(['Source',`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.doc)}</a>${l.page?`, ${l.pageLabel}`:''}${l.approvalSrc?`<br><a href="${esc(l.approvalUrl)}" target="_blank" rel="noopener">${esc(l.approvalSrc)}</a>`:''}`]);
   return`<div class="facts" style="border:1px solid var(--rule);padding:6px 8px;margin-top:6px;background:var(--s2)">${rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>`}
 /* ================= compare ================= */
 const CCOL=['#F7931A','#8FC1FF','#3DDC97','#C39BFF','#FF8FB1'];
-function toggleCmp(k){const i=st.cmp.indexOf(k);if(i>=0)st.cmp.splice(i,1);else{if(st.cmp.length>=5){note('Compare holds up to five stores. Remove one first.');return}st.cmp.push(k)}render()}
+function toggleCmp(k){const i=st.cmp.indexOf(k);if(i>=0)st.cmp.splice(i,1);else{if(st.cmp.length>=5){note('Compare holds up to five stores. Remove one first.');return}st.cmp.push(k)}render();if(st.tab==='compare')fitKeys(st.cmp)}
+function fitKeys(keys,maxZoom=13){if(!mapOK||!keys.length)return;const pts=keys.map(byKey).filter(Boolean).map(e=>locAt(e,st.y)).filter(L=>L&&L.lat!=null);if(!pts.length)return;
+  const xs=pts.map(p=>p.lng),ys=pts.map(p=>p.lat);const mob=innerWidth<=860;
+  map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:mob?{top:60,bottom:Math.round(innerHeight*0.5),left:30,right:30}:60,maxZoom,duration:600})}
 function paintCompare(){const P=$('#p-compare');const es=st.cmp.map(byKey).filter(Boolean);const y=st.y,c=st.c;
   $('#cmpn').textContent=es.length;
   if(!es.length){P.innerHTML='<h2>Store comparison</h2><div class="note">Add up to five stores with "Add to compare" in a store panel, or use "Compare nearby".</div>';return}
   const rowsDef=[['Address (FY'+y+')',e=>esc(locAt(e,y).a),1],['Jurisdiction',e=>esc(SHORT[jurAt(e,y)]||''),1],['Status',e=>e.s.status+(e.s.moves.length?', relocated':''),1],[`FY${y} sales`,e=>money(gross(e,y))],[`vs FY${c}`,e=>{const a=gross(e,y),b=gross(e,c);return pct(a>0&&b>0&&c<y?a/b-1:null)}],
    ['Same-store',e=>compOK(e,y,c)?'yes':'no: '+esc(whyNot(e,y,c)),1],['5-yr CAGR',e=>pct(cagrN(e,y,5).v)],['10-yr CAGR',e=>pct(cagrN(e,y,10).v)],['Rank in region',e=>{const r=rankOf(e,y);return r.r?'#'+r.r+' of '+r.n:'-'}],['Gallons',e=>num(val(e,y,'gal'))],['Sales / gallon',e=>{const a=gross(e,y),b=val(e,y,'gal');return a>0&&b?usd(a/b):'-'}],
    ['Net store profit',e=>money(val(e,y,'nsp'))],['Margin',e=>{const a=gross(e,y),b=val(e,y,'nsp');return a>0&&ok(b)?upct(b/a):'-'}],['Peak',e=>{const p=peakOf(e,y);return p.py?money(p.p)+' FY'+p.py:'-'}],
-   ['Lease SF',e=>{const l=leaseSF(e);return l?num(l.sf):'-'}],['Rent / SF',e=>{const l=leaseSF(e);return l?usd(l.rate):'-'}],['Escalation',e=>{const l=leaseSF(e);return l?esc(l.esc):'-'}],['Lease status',e=>{const l=leaseOf(e)[0];return l?esc(l.status):'no record'}],['Sales / SF',e=>{const l=leaseSF(e),a=gross(e,y);return l&&a>0?usd(a/l.sf,0):'-'}]];
+   ['Lease record SF',e=>{const l=leaseRec(e);return l?num(l.sf)+' <span class="mut">FY'+leaseFY(l)+'</span>':'-'}],['Rent / SF (record)',e=>{const l=leaseRec(e);return l?usd(l.rate)+' <span class="mut">FY'+leaseFY(l)+'</span>':'-'}],['Escalation',e=>{const l=leaseRec(e);return l?esc(l.esc):'-'}],['Lease status',e=>{const l=leaseOf(e)[0];return l?esc(l.status):'no record'}],[`Sales / SF, FY${y}`,e=>{const l=leaseSF(e,y),a=gross(e,y);return l&&a>0?usd(a/l.sf,0)+' <span class="mut">indicative</span>':leaseRec(e)?'N/A':'-'}]];
   let h=`<h2>Comparing ${es.length} store${es.length>1?'s':''}</h2><div class="cmpbar">${es.map((e,i)=>`<span class="chip"><i class="sw" style="background:${CCOL[i]}"></i>#${e.s.id}<button data-rm="${e.key}" aria-label="Remove">✕</button></span>`).join('')}<button class="btn s" id="cclear">Clear</button><button class="btn s" id="cpdf">PDF</button></div>
-  <div class="scroll"><table><tr><th></th>${es.map((e,i)=>`<th class="t"><span style="color:${CCOL[i]}">#${e.s.id}</span></th>`).join('')}</tr>${rowsDef.map(([l,fn,t])=>`<tr><td class="mut">${l}</td>${es.map(e=>`<td class="${t?'t':'n'}">${fn(e)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="scroll stk cmpw"><table class="stk"><thead><tr><th>Metric</th>${es.map((e,i)=>`<th class="t"><span style="color:${CCOL[i]}">● #${e.s.id}</span></th>`).join('')}</tr></thead>${rowsDef.map(([l,fn,t])=>`<tr><td class="mut">${l}</td>${es.map(e=>`<td class="${t?'t':'n'}">${fn(e)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="cmpc">${es.map((e,i)=>`<div class="card" style="border-left-color:${CCOL[i]}"><div class="ch" data-k="${e.key}"><b style="color:${CCOL[i]}">● #${e.s.id}</b></div><div class="facts">${rowsDef.map(([l,fn])=>`<span>${l}</span><span>${fn(e)}</span>`).join('')}</div></div>`).join('')}</div>
   <div class="mrow"><span class="seg" id="cidx"><button data-v="0" aria-pressed="${!st.cmpIdx}">Dollars</button><button data-v="1" aria-pressed="${st.cmpIdx}">Indexed (FY${st.base}=100)</button></span></div>
   <h2>Gross sales</h2><div class="chart" id="c-cmp1"></div><h2>Sales per gallon</h2><div class="chart" id="c-cmp2"></div><div class="note">Charts share a cursor. Indexed view uses FY${st.base} (set under Market) and leaves stores without FY${st.base} sales blank.</div>`;
   P.innerHTML=h;
@@ -770,16 +919,29 @@ function areaStats(a,r){const y=st.y,c=st.c;const mem=t=>ENT().filter(e=>oper(e,
   const sq=a.kind==='poly'?polyAreaSqMi(a.poly):Math.PI*r*r;const ctr=a.kind==='poly'?[a.poly.reduce((t,p)=>t+p[0],0)/a.poly.length,a.poly.reduce((t,p)=>t+p[1],0)/a.poly.length]:a.c;
   const near=ENT().filter(e=>oper(e,y)&&inGeo(e,y)).map(e=>{const L=locAt(e,y);return L&&L.lat!=null?{e,d:hav(ctr[1],ctr[0],L.lat,L.lng)}:null}).filter(o=>o&&o.d>0.02).sort((p,q)=>p.d-q.d)[0];
   const top=[...m].sort((p,q)=>gross(q,y)-gross(p,y))[0];
-  let op=0,cl=0,rl=0;const evs=[];for(const e of ENT()){if(e.kind!=='store')continue;const s=e.s;
-    if(s.opened&&s.opened.fy<=y&&inArea(a,r,locAt(e,s.opened.fy))){op++;evs.push(`FY${s.opened.fy} #${s.id} opened`)}
-    if(s.closed&&s.closed.fy<=y&&inArea(a,r,locAt(e,s.closed.fy))){cl++;evs.push(`FY${s.closed.fy} #${s.id} closed`)}
-    for(const mv of s.moves)if(mv.fy<=y&&(inArea(a,r,D.locs[s.S?.[mv.fy]?.[0]])||inArea(a,r,D.locs[s.S?.[mv.fy]?.[1]]))){rl++;evs.push(`FY${mv.fy} #${s.id} relocated`)}}
-  return{m,T,Tc,n:m.length,avg:m.length?T/m.length:null,med:median(m.map(e=>gross(e,y))),cg:c<y&&cb?ca/cb-1:null,cn:comp.length,sq,dens:T/sq,sden:m.length/sq,near,top,cagr5:T5?Math.pow(T/T5,1/5)-1:null,op,cl,rl,evs:evs.sort()}}
+  let op=0,cl=0,rl=0,wop=0,wcl=0,wrl=0;const evs=[];const inW=fy=>fy>c&&fy<=y;for(const e of STO){const s=e.s;if(!inGeo(e,Math.min(y,s.last)))continue;
+    if(s.opened&&s.opened.fy<=y&&inArea(a,r,locAt(e,s.opened.fy))){op++;if(inW(s.opened.fy))wop++;evs.push(`FY${s.opened.fy} #${s.id} opened`)}
+    if(s.closed&&s.closed.fy<=y&&inArea(a,r,locAt(e,s.closed.fy))){cl++;if(inW(s.closed.fy))wcl++;evs.push(`FY${s.closed.fy} #${s.id} closed`)}
+    for(const mv of s.moves)if(mv.fy<=y&&(inArea(a,r,D.locs[s.S?.[mv.fy]?.[0]])||inArea(a,r,D.locs[s.S?.[mv.fy]?.[1]]))){rl++;if(inW(mv.fy))wrl++;evs.push(`FY${mv.fy} #${s.id} relocated`)}}
+  return{m,T,Tc,n:m.length,avg:m.length?T/m.length:null,med:median(m.map(e=>gross(e,y))),cg:c<y&&cb?ca/cb-1:null,cn:comp.length,sq,dens:T/sq,sden:m.length/sq,near,top,cagr5:T5?Math.pow(T/T5,1/5)-1:null,op,cl,rl,wop,wcl,wrl,evs:evs.sort()}}
 function paintTA(){if(!mapOK||!map.getSource('ta'))return;const fs=[];
-  st.ta.areas.forEach((a,i)=>{const col=TACOL[i];if(a.kind==='poly'&&a.poly)fs.push({type:'Feature',properties:{col},geometry:{type:'Polygon',coordinates:[[...a.poly,a.poly[0]]]}});
-    else if(a.c){fs.push({type:'Feature',properties:{col},geometry:{type:'Point',coordinates:a.c}});[...a.radii].sort((p,q)=>q-p).forEach(r=>fs.push({type:'Feature',properties:{col},geometry:{type:'Polygon',coordinates:[circle(a.c,r)]}}))}});
+  st.ta.areas.forEach((a,i)=>{const col=TACOL[i];if(a.kind==='poly'&&a.poly)fs.push({type:'Feature',properties:{col,i},geometry:{type:'Polygon',coordinates:[[...a.poly,a.poly[0]]]}});
+    else if(a.c){fs.push({type:'Feature',properties:{col,i},geometry:{type:'Point',coordinates:a.c}});[...a.radii].sort((p,q)=>q-p).forEach(r=>fs.push({type:'Feature',properties:{col,i,r},geometry:{type:'Polygon',coordinates:[circle(a.c,r)]}}))}});
   if(st.ta.mode==='poly'&&st.ta.draft.length){fs.push({type:'Feature',properties:{col:'#FFD199'},geometry:{type:'LineString',coordinates:st.ta.draft}});st.ta.draft.forEach(p=>fs.push({type:'Feature',properties:{col:'#FFD199'},geometry:{type:'Point',coordinates:p}}))}
   map.getSource('ta').setData({type:'FeatureCollection',features:fs})}
+// click a ring (or inside one) to remove it
+let tpop=null;
+function taRemove(i,r){const a=st.ta.areas[i];if(!a)return;if(r!=null&&a.kind==='ring'&&a.radii.length>1)a.radii=a.radii.filter(x=>x!==r);else{st.ta.areas.splice(i,1);st.ta.act=Math.max(0,Math.min(st.ta.act,st.ta.areas.length-1))}
+  if(tpop)tpop.remove();paintTA();if(st.tab==='trade')paintTrade();saveHash()}
+function taClick(e){if(!st.ta.areas.length||!mapOK)return;const p=e.point;let hit=null;
+  const h=map.queryRenderedFeatures([[p.x-6,p.y-6],[p.x+6,p.y+6]],{layers:['ta-l','ta-p']});
+  if(h.length){const f=h[0].properties;hit={i:+f.i,r:f.r!=null?+f.r:null}}
+  else{const pt=[e.lngLat.lng,e.lngLat.lat];let best=null;st.ta.areas.forEach((a,i)=>{if(a.kind==='poly'&&a.poly&&pip(pt,a.poly)){if(!best)best={i,r:null,d:1e9}}else if(a.c){for(const r of a.radii){const d=hav(a.c[1],a.c[0],pt[1],pt[0]);if(d<=r&&(!best||r<best.d))best={i,r,d:r}}}});hit=best}
+  if(!hit)return;const a=st.ta.areas[hit.i];if(!a)return;
+  if(!tpop)tpop=new maplibregl.Popup({closeButton:true,closeOnClick:true,offset:6,className:'tpop'});
+  const nm=esc(a.name||'Area '+(hit.i+1));const one=a.kind==='ring'&&hit.r!=null&&a.radii.length>1;
+  tpop.setLngLat(e.lngLat).setHTML(`<div class="pop"><b><i class="sw" style="background:${TACOL[hit.i]}"></i>${nm}</b>${hit.r!=null?` · ${hit.r} mi ring`:''}<div class="btns">${one?`<button class="btn s" data-x="ring">Remove ${hit.r} mi ring</button>`:''}<button class="btn s" data-x="area">Remove ${a.kind==='poly'?'area':one?'all rings':'ring'}</button><button class="btn s" data-x="open">Open analysis</button></div></div>`).addTo(map);
+  tpop.getElement().querySelector('.pop').onclick=ev=>{const b=ev.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='ring')taRemove(hit.i,hit.r);else if(x==='area')taRemove(hit.i,null);else{st.ta.act=hit.i;tpop.remove();setTab('trade')}}}
 function paintTrade(){const P=$('#p-trade');const a=actA();const y=st.y,c=st.c;
   let h=`<h2>Trade area analysis</h2>
   <div class="mrow"><input type="search" id="taq" placeholder="Search an address or place" style="flex:1"><button class="btn s" id="tago">Find</button></div><div id="tares"></div>
@@ -788,14 +950,14 @@ function paintTrade(){const P=$('#p-trade');const a=actA();const y=st.y,c=st.c;
   if(!a||(!a.c&&!a.poly)){h+=`<div class="note">Drop a pin, search an address, center on a store or draw an area. Each pin gets 1, 3 and 5 mile rings; add 10 miles or a custom radius. Up to three areas can be compared.</div>`;P.innerHTML=h;bindTA();return}
   if(a.kind==='ring')h+=`<div class="mrow">${[1,3,5,10].map(r=>`<label><input type="checkbox" data-r="${r}" ${a.radii.includes(r)?'checked':''}>${r} mi</label>`).join('')}<label>Custom <input type="number" id="tacus" min="0.25" max="25" step="0.25" style="width:70px" value="${a.radii.find(r=>![1,3,5,10].includes(r))||''}"> mi</label></div>`;
   const radii=a.kind==='poly'?[null]:[...a.radii].sort((p,q)=>p-q);const S=radii.map(r=>({r,s:areaStats(a,r)}));
-  h+=`<h2><i class="sw" style="background:${TACOL[st.ta.act]}"></i>${esc(a.name||'Area')}, FY${y} vs FY${c}</h2><div class="scroll"><table><tr><th></th>${S.map(o=>`<th>${o.r?o.r+' mi':'Custom'}</th>`).join('')}</tr>
+  h+=`<h2><i class="sw" style="background:${TACOL[st.ta.act]}"></i>${esc(a.name||'Area')}, FY${y} vs FY${c}</h2><div class="scroll stk"><table class="stk tat"><tr><th></th>${S.map(o=>`<th>${o.r?o.r+' mi':'Custom'}</th>`).join('')}</tr>
    ${[['Gross sales',o=>money(o.s.T)],[`Total vs FY${c}`,o=>pct(c<y&&o.s.Tc?o.s.T/o.s.Tc-1:null)],['Same-store growth',o=>`${pct(o.s.cg)} <span class="mut">(${o.s.cn})</span>`],['Stores',o=>o.s.n],['Average store',o=>money(o.s.avg)],['Median store',o=>money(o.s.med)],
      ['Area, sq mi',o=>o.s.sq.toFixed(1)],['Sales per sq mi',o=>money(o.s.dens)],['Stores per sq mi',o=>o.s.sden.toFixed(2)],['5-yr CAGR (area total)',o=>pct(o.s.cagr5)],['Top store',o=>o.s.top?`#${o.s.top.s.id} ${money(gross(o.s.top,y))}`:'-'],
-     ['Nearest other store to center',o=>o.s.near?`#${o.s.near.e.s.id}, ${o.s.near.d.toFixed(2)} mi`:'-'],['Opened / closed / relocated',o=>`${o.s.op} / ${o.s.cl} / ${o.s.rl}`]].map(([l,fn])=>`<tr><td class="mut">${l}</td>${S.map(o=>`<td class="n">${fn(o)}</td>`).join('')}</tr>`).join('')}</table></div>
+     ['Nearest other store to center',o=>o.s.near?`#${o.s.near.e.s.id}, ${o.s.near.d.toFixed(2)} mi`:'-'],[`Opened / closed / relocated, ${c+1===y?'in FY'+y:`FY${c+1} to FY${y}`}`,o=>`${o.s.wop} / ${o.s.wcl} / ${o.s.wrl}`],[`Opened / closed / relocated, all years to FY${y}`,o=>`${o.s.op} / ${o.s.cl} / ${o.s.rl}`]].map(([l,fn])=>`<tr><td class="mut">${l}</td>${S.map(o=>`<td class="n">${fn(o)}</td>`).join('')}</tr>`).join('')}</table></div>
   <div class="note">Store counts and sales follow each store's location in that FY. Same-store growth counts only stores inside the area in both years with full years at one location. <b>ABC store sales include licensee (restaurant and bar) purchases</b>, so they are not purely neighborhood consumer spending.</div>`;
   const big=S[S.length-1];
   h+=`<h3>Stores in ${big.r?big.r+'-mile ring':'area'}</h3><div class="scroll"><table><tr><th class="t">Store</th><th>mi</th><th>FY${y}</th><th>vs FY${c}</th></tr>${big.s.m.map(e=>{const L=locAt(e,y),ctr=a.c||[0,0];return{e,d:a.kind==='ring'?hav(ctr[1],ctr[0],L.lat,L.lng):null}}).sort((p,q)=>gross(q.e,y)-gross(p.e,y)).map(o=>{const g=gross(o.e,y),b=gross(o.e,c);return`<tr class="clk" data-k="${o.e.key}"><td class="t">${sname(o.e)}</td><td class="n">${o.d!=null?o.d.toFixed(1):''}</td><td class="n">${money(g)}</td><td class="n ${cls(g>0&&b>0?g/b-1:null)}">${pct(g>0&&b>0&&c<y?g/b-1:null)}</td></tr>`}).join('')}</table></div>
-  <details><summary>Open, close and relocation history in area (${big.s.evs.length})</summary><div class="note">${big.s.evs.map(esc).join('<br>')||'None recorded.'}</div></details>`;
+  <details><summary>Open, close and relocation history in area, FY2004 to FY${y} (${big.s.evs.length})</summary><div class="note">${big.s.evs.map(esc).join('<br>')||'None recorded.'}</div></details>`;
   if(st.ta.areas.length>1){const cs=st.ta.areas.map((x,i)=>({x,i,r:x.kind==='poly'?null:Math.max(...x.radii),s:(x.c||x.poly)?areaStats(x,x.kind==='poly'?null:Math.max(...x.radii)):null})).filter(o=>o.s);
     h+=`<h2>Side by side (largest ring of each)</h2><div class="scroll"><table><tr><th></th>${cs.map(o=>`<th class="t"><i class="sw" style="background:${TACOL[o.i]}"></i>${esc(o.x.name||'Area')}${o.r?' '+o.r+' mi':''}</th>`).join('')}</tr>${[['Gross sales',o=>money(o.s.T)],['Same-store growth',o=>pct(o.s.cg)],['Stores',o=>o.s.n],['Median store',o=>money(o.s.med)],['Sales per sq mi',o=>money(o.s.dens)],['5-yr CAGR',o=>pct(o.s.cagr5)],['Top store',o=>o.s.top?'#'+o.s.top.s.id:'-']].map(([l,fn])=>`<tr><td class="mut">${l}</td>${cs.map(o=>`<td class="n">${fn(o)}</td>`).join('')}</tr>`).join('')}</table></div>`}
   h+=`<div class="btns"><button class="btn s" id="tapdf">PDF</button></div>`;
@@ -820,9 +982,15 @@ function startPoly(){st.ta.mode='poly';st.ta.draft=[];$('#polyseg').classList.re
 function finishPoly(){const d=st.ta.draft;$('#polyseg').classList.add('hide');st.ta.mode=null;if(d.length<3){note('An area needs at least three points.');paintTA();return}
   let a=actA();if(!a){a={};st.ta.areas.push(a);st.ta.act=st.ta.areas.length-1}Object.assign(a,{kind:'poly',poly:d.slice(),c:null,radii:[],name:'Custom area'});st.ta.draft=[];paintTA();paintTrade();saveHash()}
 /* ================= insights ================= */
+// same-store growth of each same-store store vs the combined same-store growth of other same-store stores within 3 miles
+const _ng={};
+function nearbyGap(es,y,c){const k=[y,c,st.geo,st.view,es.length,es.map(e=>e.key).join()].join('|');if(_ng[k])return _ng[k];
+  const pool=ENT().filter(x=>compOK(x,y,c)&&inGeo(x,y));
+  const a=es.filter(e=>compOK(e,y,c)).map(e=>{const g=gross(e,y)/gross(e,c)-1;const L=locAt(e,y);if(!L||L.lat==null)return null;const nb=pool.filter(x=>x!==e&&x.s!==e.s).filter(x=>{const q=locAt(x,y);return q&&q.lat!=null&&hav(L.lat,L.lng,q.lat,q.lng)<=3});if(nb.length<2)return null;const ng=sum(nb.map(x=>gross(x,y)))/sum(nb.map(x=>gross(x,c)))-1;return{e,g,ng,gap:g-ng,n:nb.length}}).filter(Boolean).sort((p,q)=>p.gap-q.gap);
+  return _ng[k]=a}
 const INS={top:'Top and bottom performers',fast:'Fastest-growing established stores',decl:'Largest dollar declines',peak:'Sales vs historical peak',cons:'Consistent five-year outperformers',under:'Underperformers vs nearby stores',ramp:'New store ramp-up',relo:'Pre- and post-relocation performance',roll:'Lease records and rollover',scat:'Scatter: sales vs same-store growth'};
 function paintInsights(){const P=$('#p-insights');const y=st.y,c=st.c,v=st.ins;const es=scope(y);
-  let h=`<h2>Market intelligence</h2><select id="inssel">${Object.entries(INS).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  let h=`<h2>Market intelligence</h2><select id="inssel" aria-label="Insight view">${Object.entries(INS).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const T=(head,rows)=>`<div class="scroll"><table><tr>${head.map((x,i)=>`<th class="${i?'':'t'}">${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
   const R=(e,cells)=>`<tr class="clk ${e.key===st.sel?'on':''}" data-k="${e.key}"><td class="t">${sname(e)}${tags(e)}</td>${cells.map(x=>`<td class="n">${x}</td>`).join('')}</tr>`;
   if(v==='top'){const m=M();if(m.cat){h+='<div class="note">Pick a numeric metric.</div>'}else{const a=es.map(e=>({e,v:m.get(e,y)})).filter(o=>ok(o.v)).sort((p,q)=>m.rev?p.v-q.v:q.v-p.v);
@@ -835,8 +1003,9 @@ function paintInsights(){const P=$('#p-insights');const y=st.y,c=st.c,v=st.ins;c
     h+=`<div class="note">FY${y} sales vs each store's best year up to FY${y}.</div>`+T(['Store','vs peak','Peak FY','Peak'],a.slice(0,20).map(o=>R(o.e,[`<span class="${cls(o.v)}">${pct(o.v)}</span>`,o.p.py,money(o.p.p)])))}
   if(v==='cons'){const ch=compChain();const a=es.filter(e=>{for(let t=y-4;t<=y;t++){if(!compOK(e,t,t-1)||!ok(ch.g[t]))return false;if(gross(e,t)/gross(e,t-1)-1<=ch.g[t])return false}return true}).map(e=>({e,v:Math.pow(gross(e,y)/gross(e,y-5),1/5)-1})).sort((p,q)=>q.v-p.v);
     h+=`<div class="note">Same-store growth above the market's same-store growth in each of FY${y-4} to FY${y} (${a.length} stores).</div>`+T(['Store','5-yr CAGR',`FY${y}`],a.map(o=>R(o.e,[pct(o.v),money(gross(o.e,y))])))}
-  if(v==='under'){const a=es.filter(e=>compOK(e,y,c)).map(e=>{const g=gross(e,y)/gross(e,c)-1;const L=locAt(e,y);const nb=ENT().filter(x=>x!==e&&compOK(x,y,c)&&inGeo(x,y)).filter(x=>{const q=locAt(x,y);return hav(L.lat,L.lng,q.lat,q.lng)<=3});if(nb.length<2)return null;const ng=sum(nb.map(x=>gross(x,y)))/sum(nb.map(x=>gross(x,c)))-1;return{e,g,ng,gap:g-ng,n:nb.length}}).filter(Boolean).sort((p,q)=>p.gap-q.gap);
-    h+=`<div class="note">Same-store growth FY${c} to FY${y} vs the combined same-store growth of other same-store stores within 3 miles (at least two neighbors).</div>`+T(['Store','Store','Nearby','Gap'],a.slice(0,15).map(o=>R(o.e,[pct(o.g),`${pct(o.ng)} <span class="mut">(${o.n})</span>`,`<span class="${cls(o.gap)}">${(o.gap*100).toFixed(1)} pts</span>`])))}
+  if(v==='under'){const a=nearbyGap(es,y,c);
+    h+=`<div class="note">Same-store growth FY${c} to FY${y} vs the combined same-store growth of other same-store stores within 3 miles (at least two neighbors). ${a.length} stores qualify.</div><h3>Underperforming nearby stores</h3>`+T(['Store','Store','Nearby','Gap'],a.slice(0,15).map(o=>R(o.e,[pct(o.g),`${pct(o.ng)} <span class="mut">(${o.n})</span>`,`<span class="${cls(o.gap)}">${(o.gap*100).toFixed(1)} pts</span>`])))+
+    `<h3>Outperforming nearby stores</h3>`+T(['Store','Store','Nearby','Gap'],a.slice(-15).reverse().map(o=>R(o.e,[pct(o.g),`${pct(o.ng)} <span class="mut">(${o.n})</span>`,`<span class="${cls(o.gap)}">+${(o.gap*100).toFixed(1)} pts</span>`])))}
   if(v==='ramp'){const a=STO.filter(e=>e.s.opened&&e.s.opened.date&&e.s.opened.fy>=2008&&e.s.status!=='popup').sort((p,q)=>q.s.opened.fy-p.s.opened.fy);
     h+=`<div class="note">Gross sales by year since opening. Year 1 is partial (opening date shown). Stores later relocated are marked.</div>`+T(['Store','Opened','Yr1','Yr2','Yr3','Yr4','Yr5'],a.map(e=>{const f=e.s.opened.fy;return`<tr class="clk" data-k="${e.key}"><td class="t">${e.s.id} · ${esc(locAt(e,f).a)}${tags(e)}</td><td class="n">${fmtDate(e.s.opened.date)}</td>${[0,1,2,3,4].map(i=>`<td class="n">${f+i<=Y[Y.length-1]?money(gross(e,f+i)):''}</td>`).join('')}</tr>`}))}
   if(v==='relo'){const a=[];for(const e of STO)for(const m of e.s.moves){if(m.basis!=='abc')continue;const pre=[m.fy-2,m.fy-1],post=[m.fy+1,m.fy+2];const fine=t=>gross(e,t)>0&&!NONFULL.test(flags(e,t));if(![...pre,...post].every(fine)){a.push({e,m,na:1});continue}
@@ -846,7 +1015,7 @@ function paintInsights(){const P=$('#p-insights');const y=st.y,c=st.c,v=st.ins;c
   if(v==='scat'){h+=`<div class="note">X: FY${y} gross sales. Y: same-store growth FY${c} to FY${y} (same-store stores only). Size: lease SF where on record, else a fixed small dot. Color: jurisdiction. Click a dot to open the store.</div><div class="chart" id="c-scat" style="height:300px"></div><div class="note">${JUR.filter(j=>es.some(e=>jurAt(e,y)===j)).map(j=>`<span style="margin-right:8px"><i class="sw" style="background:${JCOL[j]}"></i>${SHORT[j]}</span>`).join('')}</div>`}
   P.innerHTML=h;$('#inssel').onchange=e=>{st.ins=e.target.value;paintInsights();saveHash()};
   if(v==='scat')drawScatter(es)}
-function drawScatter(es){const box=$('#c-scat');const y=st.y,c=st.c;const pts=es.filter(e=>compOK(e,y,c)).map(e=>({e,x:gross(e,y),y:gross(e,y)/gross(e,c)-1,sf:(leaseSF(e)||{}).sf}));
+function drawScatter(es){const box=$('#c-scat');const y=st.y,c=st.c;const pts=es.filter(e=>compOK(e,y,c)).map(e=>({e,x:gross(e,y),y:gross(e,y)/gross(e,c)-1,sf:(leaseSF(e,y)||{}).sf}));
   box.innerHTML='';const W=box.clientWidth||360,H=300,cv=document.createElement('canvas'),dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';box.appendChild(cv);const ro=document.createElement('div');ro.className='ro';box.appendChild(ro);
   if(!pts.length){ro.textContent='No same-store stores in scope';return}
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);const pad={l:52,r:10,t:10,b:26};const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const x0=0,x1=Math.max(...xs)*1.05,ya=Math.max(Math.abs(Math.min(...ys)),Math.abs(Math.max(...ys)))*1.1||0.1;
@@ -857,43 +1026,65 @@ function drawScatter(es){const box=$('#c-scat');const y=st.y,c=st.c;const pts=es
   const hit=ev=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;let best=null,bd=12;for(const p of pts){const d=Math.hypot(p.px-mx,p.py-my);if(d<Math.max(bd,p.r+2)){bd=d;best=p}}return best};
   cv.onmousemove=ev=>{const p=hit(ev);ro.textContent=p?`#${p.e.s.id}: ${money(p.x)}, ${pct(p.y)}`:'';cv.style.cursor=p?'pointer':''};cv.onclick=ev=>{const p=hit(ev);if(p)selectEnt(p.e.key,true)}}
 /* ================= leases tab ================= */
-function paintLeases(){const P=$('#p-leases');const open=STO.filter(e=>e.s.status==='open');const ids=new Set(D.leases.filter(l=>l.space==='retail').map(l=>l.store));const withRec=open.filter(e=>ids.has(e.s.id)),withSF=open.filter(e=>leaseSF(e));
+function paintLeases(){const P=$('#p-leases');const open=STO.filter(e=>e.s.status==='open');const ids=new Set(D.leases.filter(l=>l.space==='retail').map(l=>l.store));const withRec=open.filter(e=>ids.has(e.s.id)),withSF=open.filter(e=>leaseRec(e));
   let h=`<h2>Lease economics database</h2><div class="kpis">${kpi('Open stores with a lease record',`${withRec.length} of ${open.length}`,upct(withRec.length/open.length,0)+' coverage')}${kpi('With verified retail SF',`${withSF.length} of ${open.length}`,upct(withSF.length/open.length,0)+' coverage')}</div>
   <div class="note">Values are taken from Virginia ABC Board documents. Nothing is estimated: blank means the document did not state it. Status separates Real Estate Committee recommendations, Board approvals and executed (signed) leases. Approval dates are never used as lease dates. Warehouse space is kept separate from retail space.</div>
   <h3>Documents read</h3><ol class="src">${D.meta.lease_docs.map(d=>`<li><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.doc)}</a>: ${esc(d.read)}</li>`).join('')}</ol>
-  <div class="scroll"><table><tr><th class="t">Store</th><th class="t">Status</th><th>SF</th><th>$/SF</th><th>Annual base</th><th class="t">Escalation</th><th>Term</th><th>Sales/SF</th><th>Rent % sales</th><th>Source</th></tr>`+
-   D.leases.map(l=>{const e=STO.find(x=>x.s.id===l.store&&x.s.status==='open');const g=e?gross(e,st.y):null;const use=e&&l.space==='retail'&&/Renewal|Option/.test(l.type);
-     return`<tr class="clk" ${e?`data-k="${e.key}"`:''}><td class="t">#${l.store} ${esc(l.center||l.address||'')}${l.space==='warehouse'?' <span class="tag a">WAREHOUSE</span>':''}${/CONFLICT|Disputed/.test(l.esc||'')?' <span class="tag c">CONFLICT</span>':''}</td><td class="t">${esc(l.status)}<br><span class="mut">${esc(l.type)}</span></td><td class="n">${num(l.sf)}</td><td class="n">${usd(l.rate)}</td><td class="n">${money(l.baseRent)}</td><td class="t">${esc(l.esc)}</td><td class="n">${esc(l.term||'')}</td><td class="n">${use&&g>0?usd(g/l.sf,0):'-'}</td><td class="n">${use&&g>0?upct(l.baseRent/g,2):'-'}</td><td><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.pageLabel)}</a></td></tr>`}).join('')+`</table></div>
-  <div class="note">Sales/SF and rent % use FY${st.y} ABC gross sales (which include state taxes) and year-1 base rent. Only renewals and options of the existing premises are used; the #94 relocation and the #397 warehouse are excluded. Statewide benchmark: ABC reports average sales of ${usd(D.meta.state_sf.salesPerSf)} per SF across all stores in FY${D.meta.state_sf.fy} (<a href="${esc(D.meta.state_sf.src)}#page=${D.meta.state_sf.page}" target="_blank" rel="noopener">FY${D.meta.state_sf.fy} annual report p.${D.meta.state_sf.page}</a>).</div>
-  <h3>Adding more lease records</h3><div class="note">Records live in <span class="mono">data.json → leases</span>, built by <span class="mono">pipeline/build_v2.py</span>. Each record carries its document, page and status. See the repo README for the procedure.</div>`;
+  <h3>Lease records, dated reference</h3>
+  <div class="scroll stk"><table class="stk"><tr><th class="t">Store</th><th>Record FY</th><th class="t">Status</th><th>SF</th><th>$/SF</th><th>Annual base</th><th class="t">Escalation</th><th>Term</th><th>Sales/SF*</th><th>Rent % sales*</th><th>Source</th></tr>`+
+   D.leases.map(l=>{const e=STO.find(x=>x.s.id===l.store&&x.s.status==='open');const fy=leaseFY(l);const use=e&&fy&&leaseSF(e,fy)===l;const g=use?gross(e,fy):null;
+     return`<tr class="clk" ${e?`data-k="${e.key}"`:''}><td class="t">#${l.store} ${esc(l.center||l.address||'')}${l.space==='warehouse'?' <span class="tag a">WAREHOUSE</span>':''}${/CONFLICT|Disputed/.test(l.esc||'')?' <span class="tag c">CONFLICT</span>':''}</td><td class="n">${fy?'FY'+fy:'-'}</td><td class="t">${esc(l.status)}<br><span class="mut">${esc(l.type)}</span></td><td class="n">${num(l.sf)}</td><td class="n">${usd(l.rate)}</td><td class="n">${money(l.baseRent)}</td><td class="t">${esc(l.esc)}</td><td class="n">${esc(l.term||'')}</td><td class="n">${g>0?usd(g/l.sf,0):'N/A'}</td><td class="n">${g>0?upct(l.baseRent/g,2):'N/A'}</td><td><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.pageLabel)}</a></td></tr>`}).join('')+`</table></div>
+  <div class="note">* Indicative, not historical occupancy cost: the store's gross sales in the record's own fiscal year (FY2025, which includes state taxes) against the record's year-1 base rent and SF. ABC did not publish lease start dates, so the new rent may not have applied during that year. Rent and SF for earlier years are not on record, so historical occupancy metrics show N/A everywhere in the explorer. Only renewals and options of the premises the store already occupied are used; the #94 relocation and the #397 warehouse are excluded. Statewide benchmark: ABC reports average sales of ${usd(D.meta.state_sf.salesPerSf)} per SF across all stores in FY${D.meta.state_sf.fy} (<a href="${esc(D.meta.state_sf.src)}#page=${D.meta.state_sf.page}" target="_blank" rel="noopener">FY${D.meta.state_sf.fy} annual report p.${D.meta.state_sf.page}</a>).</div>
+  <div class="note">More records will be added as further ABC Board documents are reviewed. Each record carries its document, page and status.</div>`;
   P.innerHTML=h}
 /* ================= full table ================= */
 const COLS=[
  {k:'id',l:'Store',t:1,v:e=>e.s.id,f:(x,e)=>`${x}${tags(e)}`},{k:'addr',l:'Address (FY)',t:1,v:e=>locAt(e,st.y).a},{k:'jur',l:'Jurisdiction',t:1,v:e=>SHORT[jurAt(e,st.y)]||''},{k:'stat',l:'Status',t:1,v:e=>e.s.status},
- {k:'g',l:'Gross sales',v:e=>gross(e,st.y),f:x=>money(x)},{k:'chg',l:'vs compare',v:e=>METRICS[1].get(e,st.y),f:x=>pct(x),cf:1},{k:'dchg',l:'$ change',v:e=>METRICS[2].get(e,st.y),f:x=>smoney(x),cf:1},{k:'comp',l:'Same-store',v:e=>METRICS[3].get(e,st.y),f:x=>pct(x),cf:1},
+ {k:'g',l:'Gross sales',v:e=>gross(e,st.y),f:x=>money(x)},{k:'chg',l:'vs compare',v:e=>METRICS[1].get(e,st.y),f:x=>pct(x),cf:1},{k:'dchg',l:'$ change',v:e=>METRICS[2].get(e,st.y),f:x=>smoney(x),cf:1},{k:'comp',l:'Same-store',v:e=>METRICS[3].get(e,st.y),f:(x,e)=>ok(x)?pct(x):`<span class="tag g" title="${esc(whyNot(e,st.y,st.c))}">${exShort(e,st.y,st.c)}</span>`,cf:1},
  {k:'cagr',l:'CAGR',v:e=>METRICS[4].get(e,st.y),f:x=>pct(x),cf:1},{k:'gal',l:'Gallons',v:e=>oper(e,st.y)?val(e,st.y,'gal'):null,f:x=>num(x)},{k:'ppg',l:'$/gal',v:e=>METRICS[6].get(e,st.y),f:x=>usd(x)},{k:'nsp',l:'Net profit',v:e=>oper(e,st.y)?val(e,st.y,'nsp'):null,f:x=>money(x)},
  {k:'mgn',l:'Margin',v:e=>METRICS[8].get(e,st.y),f:x=>upct(x)},{k:'rr',l:'Rank region',v:e=>rankOf(e,st.y).r,f:x=>ok(x)?'#'+x:'-'},{k:'rl',l:'Rank local',v:e=>rankOf(e,st.y).jr,f:x=>ok(x)?'#'+x:'-'},{k:'peak',l:'vs peak',v:e=>METRICS[12].get(e,st.y),f:x=>pct(x),cf:1},
  {k:'sf',l:'Sales/SF',v:e=>METRICS[13].get(e,st.y),f:x=>usd(x,0)},{k:'rent',l:'Rent/SF',v:e=>METRICS[14].get(e,st.y),f:x=>usd(x)},{k:'first',l:'First FY',v:e=>Math.min(...Object.keys(e.y).map(Number))},{k:'last',l:'Last FY',v:e=>Math.max(...Object.keys(e.y).map(Number))},
  {k:'moves',l:'Relocations',v:e=>e.s.moves.length},{k:'fl',l:'FY flags',t:1,v:e=>[...flags(e,st.y)].map(x=>FLAGTXT[x]).join(', ')},{k:'spk',l:'FY2004-25',t:1,nosort:1,v:()=>null,f:(x,e)=>spark(Y.map(t=>gross(e,t)>0?gross(e,t):null),110,20,'#F7931A',Y.indexOf(st.y))}];
 let tsort=[{k:'g',d:-1}],tcols=new Set(['id','addr','jur','stat','g','chg','comp','cagr','gal','ppg','nsp','rr','rl','peak','sf','spk']);
-function tblRows(){const es=ENT().filter(e=>inGeo(e,st.y)&&(!st.j.size||st.j.has(jurAt(e,st.y)))&&passStatus(e,st.y));
+function tblRows(){const es=scope(st.y);
   return es.map(e=>({e,c:Object.fromEntries(COLS.map(c=>[c.k,c.v(e)]))})).sort((a,b)=>{for(const s of tsort){const x=a.c[s.k],y=b.c[s.k];if(x===y)continue;if(x==null||x==='')return 1;if(y==null||y==='')return-1;return(x<y?-1:1)*s.d}return 0})}
 function paintTable(){const cols=COLS.filter(c=>tcols.has(c.k));const rows=tblRows();
-  $('#tbln').textContent=`${rows.length} stores · FY${st.y} vs FY${st.c} · ${st.geo==='n'?'ABC NoVA district':'NoVA + Stafford'}${st.j.size?' · '+[...st.j].map(j=>SHORT[j]).join(', '):''} · status: ${$('#statseg [data-v="'+st.stat+'"]').textContent}`;
+  $('#tbln').textContent=`${rows.length} of ${population(st.y).length} stores · FY${st.y} vs FY${st.c} · ${st.geo==='n'?'ABC NoVA district':'NoVA + Stafford'}${st.j.size?' · '+[...st.j].map(j=>SHORT[j]).join(', '):''} · status: ${$('#statseg [data-v="'+st.stat+'"]').textContent}${st.gl!=='all'?' · '+(st.gl==='gain'?'gaining':'losing')+' by '+growthName():''} · same filters as the map`;
   const cf=(c,x)=>c.cf&&ok(x)?`background:${x>0?`rgba(61,220,151,${Math.min(.35,Math.abs(x)*1.5)})`:`rgba(240,97,109,${Math.min(.35,Math.abs(x)*1.5)})`}`:'';
-  $('#tbl').innerHTML=`<thead><tr>${cols.map(c=>{const si=tsort.findIndex(s=>s.k===c.k);return`<th class="${c.t?'t':''} ${si>=0?'sorted':''}" data-k="${c.k}">${c.l}${si>=0?(tsort[si].d>0?' ▲':' ▼')+(tsort.length>1?si+1:''):''}</th>`}).join('')}</tr></thead><tbody>`+
-    rows.map(r=>`<tr class="clk ${r.e.key===st.sel?'on':''}" data-k="${r.e.key}">${cols.map(c=>{const x=r.c[c.k];return`<td class="${c.t?'t':'n'}" style="${cf(c,x)}">${c.f?c.f(x,r.e):esc(x??'-')}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+  $('#tbl').innerHTML=`<thead><tr>${cols.map(c=>{const si=tsort.findIndex(s=>s.k===c.k);return`<th class="${c.t?'t':''} ${si>=0?'sorted':''}" data-k="${c.k}" ${c.nosort?'':`tabindex="0" aria-sort="${si===0?(tsort[0].d>0?'ascending':'descending'):'none'}"`} scope="col">${c.l}${si>=0?(tsort[si].d>0?' ▲':' ▼')+(tsort.length>1?si+1:''):''}</th>`}).join('')}</tr></thead><tbody>`+
+    (rows.length?rows.map(r=>`<tr class="clk ${r.e.key===st.sel?'on':''}" data-k="${r.e.key}" tabindex="0">${cols.map(c=>{const x=r.c[c.k];return`<td class="${c.t?'t':'n'}" style="${cf(c,x)}">${c.f?c.f(x,r.e):esc(x??'-')}</td>`}).join('')}</tr>`).join(''):`<tr><td class="t" colspan="${cols.length}"><div class="note">No stores match these filters. Use Reset filters or Market view.</div></td></tr>`)+'</tbody>';
   $('#cols').innerHTML=COLS.map(c=>`<label><input type="checkbox" data-c="${c.k}" ${tcols.has(c.k)?'checked':''}>${c.l}</label>`).join('')}
-function tableData(){const cols=COLS.filter(c=>tcols.has(c.k)&&c.k!=='spk');return{cols,rows:tblRows().map(r=>cols.map(c=>{const x=r.c[c.k];return x==null?'':x}))}}
+function tableData(){const cols=COLS.filter(c=>tcols.has(c.k)&&c.k!=='spk');return{cols,rows:tblRows().map(r=>cols.map(c=>{const x=r.c[c.k];if(x==null&&c.k==='comp'&&oper(r.e,st.y))return'excluded: '+exShort(r.e,st.y,st.c);return x==null?'':x}))}}
 function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const csvEsc=x=>{x=String(x??'');return/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
 const srcLine=()=>`Source: Virginia ABC annual reports FY2004-FY2025, Analysis of Store Performance (rga.lis.virginia.gov). Filters: FY${st.y} vs FY${st.c}; ${st.geo==='n'?'ABC NoVA district':'NoVA + Stafford'}; ${st.j.size?[...st.j].map(j=>SHORT[j]).join('/'):'all jurisdictions'}; status ${st.stat}; view ${st.view}. Exported ${new Date().toISOString().slice(0,10)} from kgretail.com/abc-nova.`;
 function csvTable(){const {cols,rows}=tableData();dl(`abc-nova-stores-FY${st.y}.csv`,new Blob([[cols.map(c=>c.l),...rows].map(r=>r.map(csvEsc).join(',')).join('\n')+'\n\n'+csvEsc(srcLine())],{type:'text/csv'}))}
-function xlsTable(){const {cols,rows}=tableData();const x=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="FY${st.y}"><Table>`+
-   `<Row>${cols.map(c=>`<Cell><Data ss:Type="String">${x(c.l)}</Data></Cell>`).join('')}</Row>`+rows.map(r=>`<Row>${r.map(v=>typeof v==='number'&&isFinite(v)?`<Cell><Data ss:Type="Number">${v}</Data></Cell>`:`<Cell><Data ss:Type="String">${x(v)}</Data></Cell>`).join('')}</Row>`).join('')+
-   `<Row></Row><Row><Cell><Data ss:Type="String">${x(srcLine())}</Data></Cell></Row></Table></Worksheet></Workbook>`;
-  dl(`abc-nova-stores-FY${st.y}.xls`,new Blob([xml],{type:'application/vnd.ms-excel'}))}
+/* genuine .xlsx (Office Open XML) written in the browser: stored zip, inline strings, number formats */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;const now=new Date();const dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  for(const [name,txt] of files){const nb=enc.encode(name),db=enc.encode(txt),cr=crc32(db);const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,cr,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nb,db);const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,cr,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
+  const cs=cen.reduce((t,a)=>t+a.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const XFMT={g:1,dchg:1,nsp:1,chg:2,comp:2,cagr:2,peak:2,mgn:2,gal:3,first:3,last:3,moves:3,rr:3,rl:3,ppg:4,rent:4,sf:1};
+function xlsTable(){const {cols,rows}=tableData();const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const cell=(r,i,v,hdr)=>{const ref=colL(i)+r;if(hdr)return`<c r="${ref}" t="inlineStr" s="5"><is><t>${x(v)}</t></is></c>`;if(typeof v==='number'&&isFinite(v))return`<c r="${ref}" s="${XFMT[cols[i].k]||0}"><v>${v}</v></c>`;return v===''?'':`<c r="${ref}" t="inlineStr"><is><t>${x(v)}</t></is></c>`};
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.k==='addr'?34:c.t?16:13}" customWidth="1"/>`).join('')}</cols><sheetData>`+
+    `<row r="1">${cols.map((c,i)=>cell(1,i,c.l,1)).join('')}</row>`+rows.map((r,ri)=>`<row r="${ri+2}">${r.map((v,i)=>cell(ri+2,i,v)).join('')}</row>`).join('')+`</sheetData><autoFilter ref="A1:${colL(cols.length-1)}${rows.length+1}"/></worksheet>`;
+  const info=[['NoVA ABC Store Sales Explorer, kgretail.com/abc-nova'],[srcLine()],['Gross sales include state spirits and wine taxes, exclude the 5% sales tax, and include licensee purchases.'],['Same-store growth: only stores with full years at one location in every FY from the compare year to the selected year; others are marked excluded with the reason.']];
+  const sheet2=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="140" customWidth="1"/></cols><sheetData>${info.map((r,i)=>`<row r="${i+1}"><c r="A${i+1}" t="inlineStr"${i?'':' s="5"'}><is><t>${x(r[0])}</t></is></c></row>`).join('')}</sheetData></worksheet>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0;-&quot;$&quot;#,##0"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="&quot;$&quot;#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf numFmtId="3" applyNumberFormat="1"/><xf numFmtId="166" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const blob=zip([['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Stores FY${st.y}" sheetId="1" r:id="rId1"/><sheet name="Sources and filters" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Stores FY${st.y}'!$A$1:$${colL(cols.length-1)}$${rows.length+1}</definedName></definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml',sheet],['xl/worksheets/sheet2.xml',sheet2],['xl/styles.xml',styles]]);
+  dl(`abc-nova-stores-FY${st.y}.xlsx`,blob)}
 function csvStore(e){const h=['FY','Address','Jurisdiction','Gross sales','Gallons','State taxes','Net sales','Net store profit','Adjusted net profit','Store expenses','Rate of return %','Flags','Source'];
   const rows=Object.keys(e.y).map(Number).sort((a,b)=>a-b).map(t=>{const r=e.y[t],L=locAt(e,t);return[t,e.kind==='store'&&e.s.L[t]===-1?'split year: '+D.locs[e.s.S[t][0]].a+' -> '+D.locs[e.s.S[t][1]].a:L.a,SHORT[L.j]||'',r[0],r[1],r[2],r[3],r[4]??'',r[5]??'',r[6]??'',r[7]??'',[...flags(e,t)].map(x=>FLAGTXT[x]).join('; '),`${D.meta.src[t]}#page=${r[8]}`]});
   dl(`abc-store-${e.s.id}-history.csv`,new Blob([[h,...rows].map(r=>r.map(csvEsc).join(',')).join('\n')+'\n\n'+csvEsc(srcLine())],{type:'text/csv'}))}
@@ -901,7 +1092,53 @@ function csvSelection(){const es=scope(st.y);const h=['Store','Address','Jurisdi
   dl(`abc-nova-selection-FY${st.y}.csv`,new Blob([[h,...es.map(e=>[e.s.id,locAt(e,st.y).a,SHORT[jurAt(e,st.y)],gross(e,st.y)??'',gross(e,st.c)??'',ok(METRICS[1].get(e,st.y))?(METRICS[1].get(e,st.y)*100).toFixed(2):'',compOK(e,st.y,st.c)?'yes':'no',val(e,st.y,'gal')??'',val(e,st.y,'nsp')??''])].map(r=>r.map(csvEsc).join(',')).join('\n')+'\n\n'+csvEsc(srcLine())],{type:'text/csv'}))}
 /* ================= exports: map image + PDF ================= */
 function mapImage(){if(!mapOK)return null;try{map.triggerRepaint();return map.getCanvas().toDataURL('image/png')}catch(e){return null}}
-function pngMap(){const u=mapImage();if(!u){note('The map image needs the map to be running.');return}fetch(u).then(r=>r.blob()).then(b=>dl(`abc-nova-map-FY${st.y}.png`,b))}
+function pngMap(){exportImage('li')}
+/* presentation-quality map images: the map is re-rendered off screen at the target pixel size, then composed with title, figures, legend, source and branding */
+const IMGF={li:{w:1200,h:630,s:1,n:'linkedin-1200x630'},pr:{w:1920,h:1080,s:1.6,n:'slide-1920x1080'},hr:{w:2400,h:1600,s:2,n:'map-2400x1600'}};
+let exporting=false;
+async function exportImage(f){const F=IMGF[f]||IMGF.li;if(exporting)return;if(!mapOK){note('The map image needs the map to be running.');return}exporting=true;note(`Rendering ${F.w}×${F.h} image…`);
+  try{const s=F.s,W=F.w,H=F.h,P=Math.round(W*0.31),FT=Math.round(38*s),MW=W-P,MH=H-FT;
+    const div=document.createElement('div');div.style.cssText=`position:fixed;left:-20000px;top:0;width:${MW/s}px;height:${MH/s}px`;document.body.appendChild(div);
+    const b=map.getBounds();const m2=new maplibregl.Map({container:div,style:(()=>{const s=map.getStyle();s.layers=s.layers.filter(l=>l.id!=='cty-lbl');return s})(),bounds:[[b.getWest(),b.getSouth()],[b.getEast(),b.getNorth()]],fitBoundsOptions:{padding:8},pixelRatio:s,interactive:false,preserveDrawingBuffer:true,fadeDuration:0,attributionControl:false});
+    m2.on('error',()=>{});
+    await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};m2.once('idle',fin);setTimeout(fin,15000)});
+    // jurisdiction names drawn on the image (independent of map label tiles)
+    const clabs=(_cty&&_cty.features||[]).map(f=>{const ring=(f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.slice().sort((a,b)=>b[0].length-a[0].length)[0])[0];const pts=ring.map(q=>m2.project(q));const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+      const ll=ring.reduce((t,q)=>[t[0]+q[0]/ring.length,t[1]+q[1]/ring.length],[0,0]);const p=m2.project(ll);return{n:f.properties.name,x:p.x*s,y:p.y*s,big:w*h>9000}}).filter(o=>o.big&&o.x>0&&o.y>0&&o.x<MW&&o.y<MH);
+    await (document.fonts?document.fonts.ready:Promise.resolve());
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    x.fillStyle='#0E0F11';x.fillRect(0,0,W,H);x.drawImage(m2.getCanvas(),P,0,MW,MH);m2.remove();div.remove();
+    x.textAlign='center';for(const o of clabs){x.font=`600 ${Math.round(11*s)}px Inter,system-ui,sans-serif`;x.lineWidth=3*s;x.strokeStyle='rgba(14,15,17,.85)';const t=o.n.toUpperCase();x.strokeText(t,P+o.x,o.y);x.fillStyle='rgba(255,197,122,.85)';x.fillText(t,P+o.x,o.y)}x.textAlign='left';
+    x.fillStyle='#131518';x.fillRect(0,0,P,H);x.fillStyle='#F7931A';x.fillRect(P-Math.max(1,2*s),0,Math.max(1,2*s),MH);
+    const pad=Math.round(26*s);let yy=pad;const font=(w,px,fam)=>`${w} ${Math.round(px*s)}px ${fam==='m'?'"JetBrains Mono",ui-monospace,monospace':'Inter,system-ui,sans-serif'}`;
+    const text=(t,px,col,w=400,fam,lh=1.25,maxW=P-2*pad)=>{x.font=font(w,px,fam);x.fillStyle=col;const words=String(t).split(' ');let line='';const lines=[];for(const wd of words){const tr=line?line+' '+wd:wd;if(x.measureText(tr).width>maxW&&line){lines.push(line);line=wd}else line=tr}if(line)lines.push(line);for(const l of lines){yy+=px*s*lh;x.fillText(l,pad,yy)}};
+    text('kgretail.com',13,'#F7931A',600,'m');yy+=4*s;
+    text('Northern Virginia ABC Store Sales',f==='li'?24:26,'#F2F2F0',700,null,1.15);yy+=4*s;
+    const geo=(st.geo==='n'?'ABC NoVA district':'NoVA + Stafford')+(st.j.size?': '+[...st.j].map(j=>SHORT[j]).join(', '):'');
+    text(`${geo} · FY${st.y} vs FY${st.c}`,13,'#A7ACB4',500);
+    const h=mktHead(),m=M();yy+=12*s;
+    text(money(h.T),34,'#F2F2F0',600,'m',1.1);yy+=4*s;text(`FY${st.y} gross sales, ${h.N} stores`,12,'#A7ACB4');yy+=6*s;
+    const kv=(k,v,col)=>{x.font=font(400,12.5);x.fillStyle='#A7ACB4';yy+=19*s;x.fillText(k,pad,yy);x.font=font(600,13,'m');x.fillStyle=col;x.textAlign='right';x.fillText(v,P-pad,yy);x.textAlign='left'};
+    const cc=v=>!ok(v)?'#F2F2F0':v>0?'#3DDC97':'#F0616D';
+    kv(`Change vs FY${st.c}`,pct(h.tg),cc(h.tg));kv(`Same-store growth (${h.nComp})`,pct(h.cg),cc(h.cg));
+    const top=[...mktSet(st.y)].sort((p,q)=>gross(q,st.y)-gross(p,st.y))[0];if(top&&!st.sel)kv(`Top store #${top.s.id}`,money(gross(top,st.y)),'#F2F2F0');
+    const sel=st.sel&&byKey(st.sel);if(sel){const g=gross(sel,st.y);kv(`Store #${sel.s.id}`,money(g),'#F2F2F0');yy+=2*s;text(locAt(sel,st.y).a,11,'#A7ACB4')}
+    const a=actA();if(a&&(a.c||a.poly)){const r=a.kind==='poly'?null:Math.max(...a.radii);const S=areaStats(a,r);kv(`${(a.name||'Area').slice(0,22)}${r?' '+r+' mi':''}`,money(S.T),TACOL[st.ta.act]||'#8FC1FF');kv('  stores / same-store',`${S.n} / ${pct(S.cg)}`,cc(S.cg))}
+    // legend
+    yy+=22*s;text(st.disp==='heat'?'Heatmap':'Color: '+m.l,12,'#F2F2F0',600);yy+=6*s;
+    if(!m.cat&&st.disp!=='heat'){const d=domainFor(m);const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const gr=x.createLinearGradient(pad,0,P-pad,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));x.fillStyle=gr;x.fillRect(pad,yy,P-2*pad,9*s);yy+=9*s;
+      const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));x.font=font(500,11,'m');x.fillStyle='#A7ACB4';yy+=15*s;x.fillText(m.f(m.div?-e:m.rev?d[1]:d[0]),pad,yy);x.textAlign='right';x.fillText(m.f(m.div?e:m.rev?d[0]:d[1]),P-pad,yy);if(m.div){x.textAlign='center';x.fillText('0',P/2,yy)}x.textAlign='left'}
+    else if(m.cat){for(const [k,l] of Object.entries({open:'Opened',close:'Closed',relo:'Relocated'})){yy+=17*s;x.fillStyle=EVTC[k];x.beginPath();x.arc(pad+5*s,yy-4*s,5*s,0,7);x.fill();x.font=font(400,12);x.fillStyle='#A7ACB4';x.fillText(l,pad+16*s,yy)}}
+    if(st.disp!=='heat'){yy+=18*s;const gm=gmaxNow(),zf=1;let cx=pad;const base=yy;let maxr=0;const steps=[1e6,5e6,1e7].filter(v=>v<=gm*1.02);
+      for(const v of steps){const r=(3+18*Math.sqrt(v/gm))*s;maxr=Math.max(maxr,r)}
+      for(const v of steps){const r=(3+18*Math.sqrt(v/gm))*s;x.beginPath();x.arc(cx+r,base+maxr*2-r,r,0,7);x.strokeStyle='#A7ACB4';x.lineWidth=Math.max(1,s);x.stroke();x.font=font(500,10.5,'m');x.fillStyle='#A7ACB4';x.fillText(money(v,0),cx,base+maxr*2+14*s);cx+=Math.max(2*r,44*s)+14*s}
+      yy=base+maxr*2+16*s;text('Bubble area = gross sales'+(st.lock?' (scale fixed FY2004 to FY2025)':''),11,'#A7ACB4');text('Ringed pins: approximate location.',11,'#A7ACB4');if(['comp','chg','cagr','dchg'].includes(m.k))text('Purple outline: excluded by the same-store rule (new, relocated, closed).',11,'#A7ACB4')}
+    // footer
+    x.fillStyle='#0E0F11';x.fillRect(0,MH,W,FT);x.fillStyle='#2C3036';x.fillRect(0,MH,W,Math.max(1,s));
+    x.font=font(400,11);x.fillStyle='#A7ACB4';x.fillText('Source: Virginia ABC annual reports, Analysis of Store Performance, FY2004 to FY2025 (rga.lis.virginia.gov). Map data: OpenStreetMap contributors, OpenFreeMap, Esri.',pad,MH+FT*0.62);
+    x.font=font(600,12,'m');x.fillStyle='#F7931A';x.textAlign='right';x.fillText('kgretail.com/abc-nova',W-pad,MH+FT*0.62);x.textAlign='left';
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));dl(`abc-nova-FY${st.y}-${F.n}.png`,blob);note(`Saved ${F.w}×${F.h} PNG.`)}
+  catch(e){console.error(e);note('The map image could not be rendered: '+e.message)}finally{exporting=false}}
 function chartImg(id){const u=charts[id];if(!u)return'';try{const c=document.createElement('canvas');const s=u.ctx.canvas;c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.fillStyle='#191C20';x.fillRect(0,0,c.width,c.height);x.drawImage(s,0,0);return`<img src="${c.toDataURL('image/png')}" alt="chart">`}catch(e){return''}}
 function exportPDF(kind){const y=st.y,c=st.c;const img=mapImage();let body='',title='';
   const tb=(rows)=>`<table>${rows.map(r=>`<tr>${r.map((x,i)=>`<${i?'td':'th'} style="text-align:${i?'right':'left'}">${x}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table>`;
@@ -910,7 +1147,7 @@ function exportPDF(kind){const y=st.y,c=st.c;const img=mapImage();let body='',ti
       `<h2>History</h2>${chartImg('c-store')}<h2>Comparable nearby stores</h2>`+tb([['Store','mi','FY'+y,'vs FY'+c],...nb.map(o=>[sname(o.e),o.d.toFixed(1),money(gross(o.e,y)),pct(gross(o.e,y)>0&&gross(o.e,c)>0?gross(o.e,y)/gross(o.e,c)-1:null)])])+
       (leaseOf(e).length?`<h2>Lease economics</h2>`+leaseOf(e).map(l=>tb([['Status',esc(l.status)],['SF / rate',`${num(l.sf)} SF at ${usd(l.rate)}/SF`],['Escalation',esc(l.esc)],['Term',esc(l.term)],['Source',`${esc(l.doc)}, ${esc(l.pageLabel)}`]])).join(''):'')}
   if(kind==='compare'){const es=st.cmp.map(byKey).filter(Boolean);title=`Store comparison: ${es.map(e=>'#'+e.s.id).join(', ')}`;
-    body=tb([['',...es.map(e=>'#'+e.s.id)],['Address',...es.map(e=>esc(locAt(e,y).a))],['FY'+y+' sales',...es.map(e=>money(gross(e,y)))],['vs FY'+c,...es.map(e=>pct(gross(e,y)>0&&gross(e,c)>0?gross(e,y)/gross(e,c)-1:null))],['Same-store',...es.map(e=>compOK(e,y,c)?'yes':'no')],['5-yr CAGR',...es.map(e=>pct(cagrN(e,y,5).v))],['Net store profit',...es.map(e=>money(val(e,y,'nsp')))],['Rent/SF',...es.map(e=>{const l=leaseSF(e);return l?usd(l.rate):'-'})]])+`<h2>Gross sales</h2>${chartImg('c-cmp1')}<h2>Sales per gallon</h2>${chartImg('c-cmp2')}`}
+    body=tb([['',...es.map(e=>'#'+e.s.id)],['Address',...es.map(e=>esc(locAt(e,y).a))],['FY'+y+' sales',...es.map(e=>money(gross(e,y)))],['vs FY'+c,...es.map(e=>pct(gross(e,y)>0&&gross(e,c)>0?gross(e,y)/gross(e,c)-1:null))],['Same-store',...es.map(e=>compOK(e,y,c)?'yes':'no')],['5-yr CAGR',...es.map(e=>pct(cagrN(e,y,5).v))],['Net store profit',...es.map(e=>money(val(e,y,'nsp')))],['Rent/SF (lease record)',...es.map(e=>{const l=leaseRec(e);return l?usd(l.rate)+' (FY'+leaseFY(l)+')':'-'})]])+`<h2>Gross sales</h2>${chartImg('c-cmp1')}<h2>Sales per gallon</h2>${chartImg('c-cmp2')}`}
   if(kind==='trade'){const a=actA();if(!a)return;title=`Trade area: ${a.name||'custom'}`;const radii=a.kind==='poly'?[null]:[...a.radii].sort((p,q)=>p-q);const S=radii.map(r=>({r,s:areaStats(a,r)}));
     body=tb([['',...S.map(o=>o.r?o.r+' mi':'Custom')],['Gross sales',...S.map(o=>money(o.s.T))],['Total vs FY'+c,...S.map(o=>pct(o.s.Tc?o.s.T/o.s.Tc-1:null))],['Same-store growth',...S.map(o=>pct(o.s.cg))],['Stores',...S.map(o=>o.s.n)],['Median store',...S.map(o=>money(o.s.med))],['Sales per sq mi',...S.map(o=>money(o.s.dens))],['5-yr CAGR',...S.map(o=>pct(o.s.cagr5))]])+
       `<h2>Stores in area</h2>`+tb([['Store','FY'+y,'vs FY'+c],...S[S.length-1].s.m.sort((p,q)=>gross(q,y)-gross(p,y)).map(e=>[sname(e),money(gross(e,y)),pct(gross(e,y)>0&&gross(e,c)>0?gross(e,y)/gross(e,c)-1:null)])])+`<p class="src">ABC store sales include licensee purchases and are not purely neighborhood consumer spending.</p>`}
@@ -930,33 +1167,47 @@ function paintMeth(){const gc={};D.locs.forEach(l=>gc[l.g]=(gc[l.g]||0)+1);
   <h2>Same-store (comparable) sales</h2><p>A store counts for FY A vs FY B only if every FY from A through B is a full operating year at the same location: no opening, closing, relocation, temporary closure or unrecorded address change in any of those years. Growth = total sales of qualifying stores in FY B over their total in FY A (not an average of percentages). The count of qualifying stores and every exclusion with its reason is shown under Market. Total market growth is shown separately and decomposed into same-store, new, closed and relocated contributions.</p>
   <h2>Fiscal-year flags</h2><ul>${Object.entries(D.meta.flags).map(([k,v])=>`<li><b>${esc(v)}</b></li>`).join('')}</ul>
   <h2>Pins</h2><p>${Object.entries(gc).map(([k,n])=>`${n} ${esc(GEO[k]||k)}`).join('; ')}. Approximate pins have a gold ring. Sites with no usable address (two pop-ups and four old addresses) have no pin but keep their sales in every total.</p>
-  <h2>Lease economics</h2><p>Records from Virginia ABC Board materials (Feb 19, 2025 meeting materials; Apr 30, 2025 Reports from Chiefs; Mar 26, 2025 materials for the approval record). Status distinguishes recommendation, Board approval and executed lease. Missing fields stay blank. The documents were read as text by an automated reader twice and the values agreed; store 248's escalation conflicts between the February slide and the April CEO report and is shown as a conflict.</p>
+  <h2>Lease economics</h2><p>Records from Virginia ABC Board materials (Feb 19, 2025 meeting materials; Apr 30, 2025 Reports from Chiefs; Mar 26, 2025 materials for the approval record). Status distinguishes recommendation, Board approval and executed lease. Missing fields stay blank. The documents were read as text by an automated reader twice and the values agreed; store 248's escalation conflicts between the February slide and the April CEO report and is shown as a conflict. Each record is dated by the fiscal year of its earliest Real Estate Committee or Board action (all current records: FY2025). Because ABC did not publish lease start dates, occupancy measures (sales per SF, rent as a share of sales) are shown only for that fiscal year, at the same premises, and labeled indicative. Earlier years show N/A: no rent or SF is on record for them.</p>
   <h2>Known limits</h2><ul><li>No FY2026 store data yet.</li><li>Profit and rate-of-return columns start in FY2009.</li><li>Lease coverage is ${D.leases.filter(l=>l.space==='retail').length} records for ${new Set(D.leases.filter(l=>l.space==='retail').map(l=>l.store)).size} stores; no commencement or expiration dates were published in the documents read.</li><li>ABC sales include licensee purchases, so a store's sales are not only neighborhood consumer spending.</li></ul>
   <h2>Annual reports</h2><ol class="src">${Y.map(y=>`<li><a href="${esc(D.meta.src[y])}" target="_blank" rel="noopener">FY${y} annual report (${esc(D.meta.rd[y])})</a></li>`).join('')}</ol>`;
-  $('#methx').onclick=()=>$('#meth').classList.remove('on')}
+  $('#methx').onclick=()=>closeDialog($('#meth'))}
 /* ================= state: URL hash ================= */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function saveHash(){if(!D)return;const p=new URLSearchParams();p.set('y',st.y);p.set('c',st.c);p.set('m',st.m);if(st.view!=='store')p.set('v',st.view);if(st.stat!=='op')p.set('s',st.stat);if(st.geo!=='x')p.set('g',st.geo);
   if(st.j.size)p.set('j',[...st.j].map(j=>JUR.indexOf(j)).join('.'));if(st.gl!=='all')p.set('gl',st.gl);if(st.lbl!=='none')p.set('lb',st.lbl);if(st.bm!=='dark')p.set('bm',st.bm);if(st.disp!=='bubbles')p.set('d',st.disp);
   if(st.sel)p.set('sel',st.sel);if(st.cmp.length)p.set('cmp',st.cmp.join('.'));if(st.tab!=='market')p.set('t',st.tab);if(st.base!==2015)p.set('b',st.base);if(st.ins!=='top')p.set('i',st.ins);if(!st.lock)p.set('lk','0');
-  if(mapOK){const cc=map.getCenter();p.set('z',map.getZoom().toFixed(2));p.set('ll',cc.lat.toFixed(4)+','+cc.lng.toFixed(4))}
-  const ta=st.ta.areas.filter(a=>a.c||a.poly).map(a=>a.kind==='poly'?'p'+a.poly.map(q=>q[0].toFixed(4)+'~'+q[1].toFixed(4)).join('~'):'r'+a.c[0].toFixed(4)+'~'+a.c[1].toFixed(4)+'~'+a.radii.join('~'));if(ta.length)p.set('ta',ta.join('|'));
+  if(st.ser!=='g')p.set('sr',st.ser);if(st.cmpIdx)p.set('ci','1');if(st.incPartial)p.set('ip','1');if(!st.bench.r||!st.bench.j)p.set('bn',''+st.bench.r+st.bench.j);
+  if(mapOK){const cc=map.getCenter();p.set('z',map.getZoom().toFixed(2));p.set('ll',cc.lat.toFixed(4)+','+cc.lng.toFixed(4))}else if(st._view){p.set('z',(+st._view.zoom).toFixed(2));p.set('ll',st._view.center[1].toFixed(4)+','+st._view.center[0].toFixed(4))}
+  const areas=st.ta.areas.filter(a=>(a.c&&a.kind==='ring')||(a.poly&&a.kind==='poly'));
+  if(areas.length){const act=Math.max(0,areas.indexOf(st.ta.areas[st.ta.act]));p.set('ta2',b64e(JSON.stringify({a:act,l:areas.map(a=>a.kind==='poly'?{p:a.poly.map(q=>[+q[0].toFixed(5),+q[1].toFixed(5)]),n:a.name||''}:{c:[+a.c[0].toFixed(5),+a.c[1].toFixed(5)],r:a.radii,n:a.name||''})})))}
   const h='#'+p.toString();if(location.hash!==h)history.replaceState(null,'',h);try{localStorage.setItem('abcnova2',p.toString())}catch(e){}}
+// an explicit link (#...) always wins; the browser's last view is used only when the URL carries no state
 function loadHash(){let s=location.hash.slice(1);if(!s){try{s=localStorage.getItem('abcnova2')||''}catch(e){}}if(!s)return;const p=new URLSearchParams(s);const n=k=>p.has(k)?+p.get(k):null;
+  if(SERIES[p.get('sr')])st.ser=p.get('sr');if(p.get('ci')==='1')st.cmpIdx=true;if(p.get('ip')==='1')st.incPartial=true;if(/^[01]{2}$/.test(p.get('bn')||''))st.bench={r:+p.get('bn')[0],j:+p.get('bn')[1]};
+  if(p.get('ta2')){try{const o=JSON.parse(b64d(p.get('ta2')));const ar=(o.l||[]).slice(0,3).map((a,i)=>a.p?{kind:'poly',poly:a.p.filter(q=>ok(q[0])&&ok(q[1])),c:null,radii:[],name:a.n||'Custom area'}:{kind:'ring',c:[+a.c[0],+a.c[1]],radii:(a.r||[]).map(Number).filter(x=>x>0&&x<=25),name:a.n||'Area '+(i+1),poly:null}).filter(a=>(a.poly&&a.poly.length>2)||(a.c&&ok(a.c[0])&&ok(a.c[1])&&a.radii.length));
+    st.ta.areas=ar;st.ta.act=Math.min(Math.max(0,+o.a||0),Math.max(0,ar.length-1))}catch(e){console.warn('trade-area link could not be read',e)}}
   if(Y.includes(n('y')))st.y=n('y');if(Y.includes(n('c')))st.c=n('c');if(METRICS.some(m=>m.k===p.get('m')))st.m=p.get('m');
   if(['store','loc'].includes(p.get('v')))st.view=p.get('v');if(['op','latest','closed','relo','new'].includes(p.get('s')))st.stat=p.get('s');if(p.get('g')==='n')st.geo='n';
-  if(p.get('j'))st.j=new Set(p.get('j').split('.').map(i=>JUR[+i]).filter(Boolean));if(['gain','loss'].includes(p.get('gl')))st.gl=p.get('gl');if(['id','sales','growth'].includes(p.get('lb')))st.lbl=p.get('lb');
+  if(p.get('j'))st.j=new Set(p.get('j').split('.').map(i=>JUR[+i]).filter(Boolean));if(['gain','loss'].includes(p.get('gl')))st.gl=p.get('gl');if(['id','sales','growth','metric'].includes(p.get('lb')))st.lbl=p.get('lb');
   if(['street','sat'].includes(p.get('bm')))st.bm=p.get('bm');if(p.get('d')==='heat')st.disp='heat';if(p.get('sel'))st.sel=p.get('sel');if(p.get('cmp'))st.cmp=p.get('cmp').split('.').slice(0,5);
   if(['market','store','compare','trade','insights','leases'].includes(p.get('t')))st.tab=p.get('t');if(Y.includes(n('b')))st.base=n('b');if(INS[p.get('i')])st.ins=p.get('i');if(p.get('lk')==='0')st.lock=false;
   if(p.get('ll')){const [a,b]=p.get('ll').split(',').map(Number);if(ok(a)&&ok(b))st._view={center:[b,a],zoom:n('z')||10}}
-  if(p.get('ta'))st.ta.areas=p.get('ta').split('|').slice(0,3).map((t,i)=>{const v=t.slice(1).split('~').map(Number);if(t[0]==='p'){const poly=[];for(let k=0;k+1<v.length;k+=2)poly.push([v[k],v[k+1]]);return{kind:'poly',poly,name:'Custom area'}}return{kind:'ring',c:[v[0],v[1]],radii:v.slice(2).filter(x=>x>0),name:'Area '+(i+1)}}).filter(a=>(a.poly&&a.poly.length>2)||(a.c&&ok(a.c[0])))}
+  if(p.get('ta')&&!p.get('ta2'))st.ta.areas=p.get('ta').split('|').slice(0,3).map((t,i)=>{const v=t.slice(1).split('~').map(Number);if(t[0]==='p'){const poly=[];for(let k=0;k+1<v.length;k+=2)poly.push([v[k],v[k+1]]);return{kind:'poly',poly,name:'Custom area'}}return{kind:'ring',c:[v[0],v[1]],radii:v.slice(2).filter(x=>x>0),name:'Area '+(i+1)}}).filter(a=>(a.poly&&a.poly.length>2)||(a.c&&ok(a.c[0])))}
 /* ================= render ================= */
 let toastT=null;function note(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22262B;border:1px solid #F7931A;padding:8px 12px;z-index:90;font-size:12px;max-width:90vw';document.body.appendChild(el)}el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',4200)}
 function setSeg(sel,attr,v){$$(sel+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(v))))}
-function setTab(t,quiet){st.tab=t;$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));paintTab();if(!quiet&&innerWidth<=860&&!$('#right').classList.contains('half')&&!$('#right').classList.contains('full'))$('#right').classList.add('half');saveHash()}
+function autoW(){if(innerWidth<=860||st.rwManual)return;const wide=['compare','leases','trade'].includes(st.tab);const lw=$('#left').offsetWidth||0;const avail=innerWidth-lw-6-520;
+  if(wide&&avail>440)document.documentElement.style.setProperty('--rw',Math.min(700,avail)+'px');else document.documentElement.style.removeProperty('--rw');setTimeout(()=>map&&map.resize(),60)}
+function setTab(t,quiet,noPaint){const was=st.tab;st.tab=t;if(was!==t||quiet)autoW();if(t==='compare'&&was!==t&&st.cmp.length)setTimeout(()=>fitKeys(st.cmp),80);$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(!noPaint)paintTab();if(!quiet&&innerWidth<=860&&!$('#right').classList.contains('half')&&!$('#right').classList.contains('full'))$('#right').classList.add('half');saveHash()}
 function paintTab(){const t=st.tab;try{({market:paintMarket,store:paintStore,compare:paintCompare,trade:paintTrade,insights:paintInsights,leases:paintLeases})[t]()}catch(e){console.error(e);$('#p-'+t).innerHTML=`<div class="note err">This panel hit an error: ${esc(e.message)}</div>`}}
 function render(){
   if(st.c>=st.y&&st.y>Y[0])st.c=st.y-1;
-  $('#ysel').value=st.y;$('#csel').value=st.c;$('#fy').value=st.y;$('#fyv').textContent='FY'+st.y;$('#msel').value=st.m;$('#mnote').textContent=MNOTE[st.m]||'';
+  $('#ysel').value=st.y;$('#csel').value=st.c;$('#msel').value=st.m;$('#mnote').textContent=MNOTE[st.m]||'';
+  $('#lblseg [data-v="growth"]').textContent=({comp:'Same-store',cagr:'CAGR',chg:'Change %'})[growthKey()];
+  $('#glnote').textContent=st.gl==='all'?`Gaining and Losing use ${growthName()} FY${st.c} to FY${st.y}, and filter the map, table, insights and exports together.`:`${scope(st.y).length} of ${population(st.y).length} stores are ${st.gl==='gain'?'gaining':'losing'} by ${growthName()}, FY${st.c} to FY${st.y}. Stores without a value (for example, not same-store) are left out.`;
+  {const pj=population(st.y).filter(e=>!st.j.size||st.j.has(jurAt(e,st.y))).length,pr=population(st.y).length;$('#cntline').textContent=`${scope(st.y).length} of ${pj} stores shown${st.j.size?` in ${[...st.j].map(j=>SHORT[j]).join(', ')} (${pr} region-wide)`:''} · FY${st.y}`}
+  paintMobHead();
   setSeg('#viewseg','v',st.view);setSeg('#statseg','v',st.stat);setSeg('#geoseg','v',st.geo);setSeg('#gl','v',st.gl);setSeg('#lblseg','v',st.lbl);setSeg('#bmseg','v',st.bm);setSeg('#dispseg','v',st.disp);
   $$('#juris button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.j==='all'?st.j.size===0:st.j.has(b.dataset.j))));
   $$('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(presetC(b.dataset.p)===st.c)));
@@ -970,8 +1221,8 @@ function selectEnt(k,fly){if(!byKey(k))return;
 function presetC(p){const y=st.y;if(p==='yoy')return y-1;if(p==='19')return 2019;if(p==='10')return y-10;if(p==='peak'){let best=null,bv=-1;for(const t of Y.filter(t=>t<y)){const v=sum(mktSet(t).map(e=>gross(e,t)));if(v>bv){bv=v;best=t}}return best}return null}
 /* ================= UI wiring ================= */
 let timer=null;
-function stopPlay(){if(timer){clearInterval(timer);timer=null;$('#play').textContent='▶'}}
-function togglePlay(){if(timer){stopPlay();return}$('#play').textContent='❚❚';if(st.y>=Y[Y.length-1]){st.y=Y[0]+1;st.c=Y[0]}
+function stopPlay(){if(timer){clearInterval(timer);timer=null;$('#play').textContent='▶ Play';$('#play').setAttribute('aria-label','Play years')}}
+function togglePlay(){if(timer){stopPlay();return}$('#play').textContent='❚❚ Pause';$('#play').setAttribute('aria-label','Pause playback');if(st.y>=Y[Y.length-1]){st.y=Y[0]+1;st.c=Y[0]}
   timer=setInterval(()=>{if(st.y>=Y[Y.length-1]){stopPlay();return}st.y++;st.c=st.y-1;render()},st.spd)}
 function search(q){q=q.trim().toLowerCase();if(!q)return[];const out=[];
   for(const e of STO){const hay=[String(e.s.id),...new Set(Object.values(e.s.L).filter(x=>x>=0).map(i=>D.locs[i].a.toLowerCase())),...leaseOf(e).map(l=>(l.center||'').toLowerCase())].join(' | ');
@@ -983,18 +1234,19 @@ function initUI(){
   $('#juris').innerHTML=`<button data-j="all">All</button>`+JUR.filter(j=>D.locs.some(l=>l.j===j)).map(j=>`<button data-j="${esc(j)}">${esc(SHORT[j])}</button>`).join('');
   const seg=(id,key,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){fn(b.dataset[key]);render()}};
   seg('#viewseg','v',v=>{const cur=st.sel&&byKey(st.sel);st.view=v;if(cur){if(v==='loc'){const L=cur.kind==='store'?(cur.s.L[st.y]>=0?cur.s.L[st.y]:(cur.s.S?.[st.y]||[])[1]):cur.li;st.sel=L!=null?'L'+L:null}else st.sel=cur.s.key}st.cmp=[];GMAX=calcGmax()});
-  seg('#statseg','v',v=>st.stat=v);seg('#geoseg','v',v=>st.geo=v);seg('#gl','v',v=>st.gl=v);seg('#lblseg','v',v=>st.lbl=v);seg('#dispseg','v',v=>st.disp=v);
+  seg('#statseg','v',v=>st.stat=v);seg('#geoseg','v',v=>{st.geo=v;setTimeout(fitScope,0)});seg('#gl','v',v=>st.gl=v);seg('#lblseg','v',v=>st.lbl=v);seg('#dispseg','v',v=>st.disp=v);
   seg('#bmseg','v',v=>{st.bm=v;applyBasemap()});
   seg('#presets','p',p=>{const c=presetC(p);if(c!=null&&c>=Y[0])st.c=c});
-  $('#juris').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=b.dataset.j;if(j==='all')st.j.clear();else st.j.has(j)?st.j.delete(j):st.j.add(j);render()};
+  $('#juris').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=b.dataset.j;if(j==='all')st.j.clear();else st.j.has(j)?st.j.delete(j):st.j.add(j);render();fitScope()};
+  $('#mktview').onclick=marketView;$('#memptyb').onclick=marketView;
   $('#msel').onchange=e=>{st.m=e.target.value;render()};
   $('#ysel').onchange=e=>{st.y=+e.target.value;render()};$('#csel').onchange=e=>{st.c=+e.target.value;if(st.c>=st.y)note('Compare year must be earlier than the selected year.');render()};
-  $('#fy').oninput=e=>{const keep=st.y-st.c;st.y=+e.target.value;st.c=Math.max(Y[0],st.y-Math.max(1,keep));render()};
+  $('#right').addEventListener('click',e=>{if(e.target.closest('a,button,input,select,label'))return;const r=e.target.closest('tr[data-k]');if(r){selectEnt(r.dataset.k,true);return}const j=e.target.closest('tr[data-j]');if(j){const k=j.dataset.j;st.j.has(k)&&st.j.size===1?st.j.clear():(st.j.clear(),st.j.add(k));render();fitScope()}});
+  $('#mhd').onclick=()=>{setTab('market');$('#right').classList.remove('full');$('#right').classList.add('half')};
   $('#play').onclick=togglePlay;$('#spd').onchange=e=>{st.spd=+e.target.value;if(timer){stopPlay();togglePlay()}};$('#lock').onchange=e=>{st.lock=e.target.checked;render()};
   $('#taseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='ta'){st.ta.mode=st.ta.mode==='pin'?null:'pin';if(st.ta.mode){note('Click the map to drop a trade-area pin.');if(!actA()||actA().c||actA().poly){}}setSeg('#taseg','v',st.ta.mode?'ta':'');setTab('trade')}else startPoly()};
   $('#polyseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='finish')finishPoly();else{st.ta.mode=null;st.ta.draft=[];$('#polyseg').classList.add('hide');paintTA();paintTrade()}};
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
-  $('#right').addEventListener('click',e=>{if(e.target.closest('a,button,input,select,label'))return;const r=e.target.closest('tr[data-k]');if(r){selectEnt(r.dataset.k,true);return}const j=e.target.closest('tr[data-j]');if(j){const k=j.dataset.j;st.j.has(k)&&st.j.size===1?st.j.clear():(st.j.clear(),st.j.add(k));render()}});
   // search with suggestions (fixes stale detail panel: every pick re-renders the store pane)
   let sg=[],hi=0;const q=$('#q'),box=$('#sugg');
   const showS=()=>{sg=search(q.value);hi=0;box.innerHTML=sg.map((e,i)=>`<div data-i="${i}" class="${i===0?'hi':''}"><b class="mono">#${e.s.id}</b> ${esc(e.s.addr)} <span class="mut">${esc(SHORT[e.s.juris]||'')}${e.s.status!=='open'?' · '+e.s.status:''}</span></div>`).join('')||(q.value.trim()?'<div class="mut">No store matches</div>':'');box.classList.toggle('on',!!q.value.trim())};
@@ -1003,23 +1255,26 @@ function initUI(){
   box.onmousedown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(+d.dataset.i)}};q.onblur=()=>setTimeout(()=>box.classList.remove('on'),150);
   // header
   $('#lt').onclick=()=>{$('#app').classList.toggle('lc');setTimeout(()=>map&&map.resize(),50)};
-  $('#mf').onclick=()=>$('#app').classList.add('fm');$('#mfclose').onclick=()=>$('#app').classList.remove('fm');
-  $('#tblb').onclick=()=>{$('#tblo').classList.add('on');paintTable()};$('#tblx').onclick=()=>$('#tblo').classList.remove('on');
+  $('#mf').onclick=()=>{$('#app').classList.add('fm');openDialog($('#left'),$('#mf'),true)};$('#mfclose').onclick=()=>{$('#app').classList.remove('fm');closeDialog($('#left'),true)};
+  $('#tblb').onclick=()=>{paintTable();openDialog($('#tblo'),$('#tblb'))};$('#tblx').onclick=()=>closeDialog($('#tblo'));
   $('#colb').onclick=()=>$('#cols').classList.toggle('hide');$('#cols').onchange=e=>{const c=e.target.dataset.c;if(!c)return;e.target.checked?tcols.add(c):tcols.delete(c);paintTable()};
-  $('#tbl').onclick=e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;if(COLS.find(c=>c.k===k).nosort)return;const i=tsort.findIndex(s=>s.k===k);if(e.shiftKey){if(i>=0)tsort[i].d*=-1;else tsort.push({k,d:-1})}else tsort=[{k,d:i===0&&tsort.length===1?-tsort[0].d:-1}];paintTable();return}
-    const r=e.target.closest('tr[data-k]');if(r){$('#tblo').classList.remove('on');selectEnt(r.dataset.k,true)}};
+  const sortBy=(k,shift)=>{if(COLS.find(c=>c.k===k).nosort)return;const i=tsort.findIndex(s=>s.k===k);if(shift){if(i>=0)tsort[i].d*=-1;else tsort.push({k,d:-1})}else tsort=[{k,d:i===0&&tsort.length===1?-tsort[0].d:-1}];paintTable();const th=$(`#tbl th[data-k="${k}"]`);th&&th.focus()};
+  $('#tbl').onclick=e=>{const th=e.target.closest('th[data-k]');if(th){sortBy(th.dataset.k,e.shiftKey);return}
+    const r=e.target.closest('tr[data-k]');if(r){closeDialog($('#tblo'));selectEnt(r.dataset.k,true)}};
+  $('#tbl').onkeydown=e=>{const th=e.target.closest('th[data-k]');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sortBy(th.dataset.k,e.shiftKey);return}const r=e.target.closest('tr[data-k]');if(r&&e.key==='Enter'){closeDialog($('#tblo'));selectEnt(r.dataset.k,true)}};
   $('#csvb').onclick=csvTable;$('#xlsb').onclick=xlsTable;
-  const meth=()=>{paintMeth();$('#meth').classList.add('on')};$('#methb').onclick=meth;$('#methl').onclick=e=>{e.preventDefault();meth()};
+  const meth=()=>openMeth($('#methb'));$('#methb').onclick=meth;$('#methl').onclick=e=>{e.preventDefault();openMeth($('#methl'))};
   $('#cmpb').onclick=()=>setTab('compare');
   $('#fsb').onclick=()=>{const el=$('#map');if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>note('Full screen is not available here.'));else note('Full screen is not available here.')};
   $('#linkb').onclick=()=>{saveHash();const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>note('Link copied. It opens this exact view.')).catch(()=>{prompt('Copy this link:',u)})};
   $('#moreb').onclick=()=>{const m=$('#moremenu');if(m){m.remove();return}const d=document.createElement('div');d.id='moremenu';d.style.cssText='position:fixed;top:50px;right:6px;z-index:80;background:#131518;border:1px solid #2C3036;display:grid;min-width:200px';
-    d.innerHTML=['Compare','Data & Methodology','Copy link','Map image (PNG)','Selection CSV'].map((t,i)=>`<button class="hb" style="border:0;border-bottom:1px solid #2C3036;text-align:left;border-radius:0" data-i="${i}">${t}</button>`).join('');document.body.appendChild(d);
-    d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.remove();[()=>setTab('compare'),meth,()=>$('#linkb').onclick(),pngMap,csvSelection][+b.dataset.i]()}};
-  $('#resetb').onclick=()=>{Object.assign(st,{view:'store',stat:'op',geo:'x',gl:'all',lbl:'none',disp:'bubbles',m:'g',lock:true});st.j.clear();GMAX=calcGmax();render()};
-  $('#pngb').onclick=pngMap;$('#legend').onclick=()=>$('#legend').classList.toggle('x');
+    d.innerHTML=['Compare','Data & Methodology','Copy link','LinkedIn image 1200×630','Slide image 1920×1080','Selection CSV','Market view (clear filters)'].map((t,i)=>`<button class="hb" style="border:0;border-bottom:1px solid #2C3036;text-align:left;border-radius:0" data-i="${i}">${t}</button>`).join('');document.body.appendChild(d);
+    d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.remove();[()=>setTab('compare'),meth,()=>$('#linkb').onclick(),()=>exportImage('li'),()=>exportImage('pr'),csvSelection,marketView][+b.dataset.i]()}};
+  $('#resetb').onclick=()=>{Object.assign(st,{view:'store',stat:'op',geo:'x',gl:'all',lbl:'none',disp:'bubbles',m:'g',lock:true});st.j.clear();GMAX=calcGmax();render();fitScope()};
+  $$('#pngm button').forEach(b=>b.onclick=()=>exportImage(b.dataset.f));
+  $('#legend').onclick=()=>$('#legend').classList.toggle('x');$('#legend').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#legend').classList.toggle('x')}};
   // panel resize (desktop)
-  const rs=$('#rs');rs.onpointerdown=e=>{rs.setPointerCapture(e.pointerId);rs.classList.add('drag');const mv=ev=>{const w=Math.min(Math.max(300,innerWidth-ev.clientX-3),Math.min(820,innerWidth-420));document.documentElement.style.setProperty('--rw',w+'px')};
+  const rs=$('#rs');rs.onpointerdown=e=>{rs.setPointerCapture(e.pointerId);rs.classList.add('drag');st.rwManual=true;const mv=ev=>{const w=Math.min(Math.max(300,innerWidth-ev.clientX-3),Math.min(820,innerWidth-420));document.documentElement.style.setProperty('--rw',w+'px')};
     rs.onpointermove=mv;rs.onpointerup=()=>{rs.onpointermove=null;rs.classList.remove('drag');map&&map.resize();Object.values(charts).forEach(()=>{});paintTab()}};
   // mobile bottom sheet
   const R=$('#right');let sy=null,sh=0;$('#grab').onclick=()=>{R.classList.contains('full')?(R.classList.remove('full'),R.classList.add('half')):R.classList.contains('half')?R.classList.remove('half'):R.classList.add('half')};
@@ -1031,9 +1286,22 @@ function initUI(){
   $('#p-store').addEventListener('touchend',e=>{if(tx==null||!st.sel)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx))return;
     const m=M();const list=scope(st.y).map(e2=>({e:e2,v:m.cat?gross(e2,st.y):m.get(e2,st.y)})).filter(o=>ok(o.v)).sort((p,q)=>m.rev?p.v-q.v:q.v-p.v).map(o=>o.e.key);const i=list.indexOf(st.sel);if(i<0)return;const n=list[(i+(dx<0?1:-1)+list.length)%list.length];selectEnt(n,true);note(`#${byKey(n).s.id}: ${list.indexOf(n)+1} of ${list.length} by ${m.l.toLowerCase()}`)},{passive:true});
   document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(e.key===' '&&!['input','select','textarea','button'].includes(tag)){e.preventDefault();togglePlay();return}
-    if(e.key==='Escape'){if($('#meth').classList.contains('on'))$('#meth').classList.remove('on');else if($('#tblo').classList.contains('on'))$('#tblo').classList.remove('on');else if(st.ta.mode){st.ta.mode=null;$('#polyseg').classList.add('hide');paintTrade()}else if(st.sel){st.sel=null;render()}}});
+    if(e.key==='Escape'){if($('#meth').classList.contains('on'))closeDialog($('#meth'));else if($('#tblo').classList.contains('on'))closeDialog($('#tblo'));else if($('#app').classList.contains('fm')){$('#app').classList.remove('fm');closeDialog($('#left'),true)}else if(st.ta.mode){st.ta.mode=null;$('#polyseg').classList.add('hide');paintTrade()}else if(st.sel){st.sel=null;render()}}});
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>paintTab(),200)});
 }
+/* dialogs: focus moves in, Tab stays inside, focus returns to the opener on close */
+let lastFocus=null;const FOC='button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
+function openDialog(el,opener,noClass){lastFocus=opener||document.activeElement;if(!noClass)el.classList.add('on');el.setAttribute('aria-modal','true');if(!el.getAttribute('role'))el.setAttribute('role','dialog');
+  setTimeout(()=>{const f=[...el.querySelectorAll(FOC)].find(x=>x.offsetParent!==null);(f||el).focus()},30);
+  el._trap=e=>{if(e.key!=='Tab')return;const fs=[...el.querySelectorAll(FOC)].filter(x=>x.offsetParent!==null);if(!fs.length)return;const a=fs[0],b=fs[fs.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}};el.addEventListener('keydown',el._trap)}
+function closeDialog(el,noClass){if(!noClass)el.classList.remove('on');el.removeAttribute('aria-modal');if(el._trap)el.removeEventListener('keydown',el._trap);if(lastFocus&&lastFocus.focus&&lastFocus.offsetParent!==null)lastFocus.focus();lastFocus=null}
+function openMeth(opener){paintMeth();openDialog($('#meth'),opener)}
+const NOVA_BOUNDS=[[-77.78,38.27],[-77.02,39.33]];
+function fitScope(){if(!mapOK)return;const pts=scope(st.y).map(e=>locAt(e,st.y)).filter(L=>L&&L.lat!=null);const mob=innerWidth<=860;const pad=mob?{top:60,bottom:120,left:24,right:24}:48;
+  if(!st.j.size&&st.geo==='x'){map.fitBounds(NOVA_BOUNDS,{padding:pad,duration:600});return}if(!pts.length)return;const xs=pts.map(p=>p.lng),ys=pts.map(p=>p.lat);
+  map.fitBounds([[Math.min(...xs)-0.01,Math.min(...ys)-0.01],[Math.max(...xs)+0.01,Math.max(...ys)+0.01]],{padding:pad,maxZoom:13,duration:600})}
+function marketView(){st.j.clear();st.gl='all';st.stat='op';st.geo='x';st.sel=null;if(innerWidth>860)setTab('market',true);render();if(mapOK)map.fitBounds(NOVA_BOUNDS,{padding:innerWidth<=860?{top:60,bottom:120,left:24,right:24}:24,duration:600})}
+function paintMobHead(){const el=$('#mhd');if(!el||!D)return;const h=mktHead();el.innerHTML=`<span class="mono">FY${st.y}</span> <b class="mono">${money(h.T)}</b> <span class="mono ${cls(h.tg)}">${pct(h.tg)}</span> <span class="mut">vs FY${st.c}</span> · same-store <span class="mono ${cls(h.cg)}">${pct(h.cg)}</span> · <span class="mono">${h.N}</span> stores`}
 function calcGmax(){let m=1;for(const e of ENT())for(const y of Y){const g=gross(e,y);if(g>m)m=g}return m}
 function buildEntities(){
   STO=D.stores.map(s=>({kind:'store',key:s.key,s,y:s.y,F:s.F}));
@@ -1046,16 +1314,24 @@ async function boot(){
   $('#msin').innerHTML='<div class="mono mut">Loading store data…</div>';
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
-    const [d,c]=await Promise.all([fetch('data.json?v=2026121502',{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('data.json returned HTTP '+r.status);return r.json()}),fetch('counties.json',{signal:ctl.signal}).then(r=>r.ok?r.json():{type:'FeatureCollection',features:[]}).catch(()=>({type:'FeatureCollection',features:[]}))]);
+    const [d,c]=await Promise.all([fetch('data.json?v=2026121502',{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('the store data returned HTTP '+r.status);return r.json()}),fetch('counties.json',{signal:ctl.signal}).then(r=>r.ok?r.json():{type:'FeatureCollection',features:[]}).catch(()=>({type:'FeatureCollection',features:[]}))]);
     clearTimeout(to);
-    if(!d||!Array.isArray(d.stores)||!d.stores.length)throw new Error('data.json has no stores');
-    if(!d.locs)throw new Error('data.json is an older version without location history; reload the page');
+    if(!d||!Array.isArray(d.stores)||!d.stores.length)throw new Error('the store data file is empty');
+    if(!d.locs)throw new Error('an older copy of the store data was served; reload the page');
     D=d;Y=D.meta.years.map(Number);_cty=c;buildEntities();
   }catch(e){$('#msin').innerHTML=`<div class="err">Could not load the store data: ${esc(e.name==='AbortError'?'request timed out':e.message)}.</div><div class="btns" style="justify-content:center"><button class="btn" id="dretry">Retry</button></div>`;$('#dretry').onclick=boot;return}
-  loadHash();GMAX=calcGmax();initUI();setTab(st.tab,true);render();
+  loadHash();GMAX=calcGmax();initUI();setTab(st.tab,true,true);render();
   $('#msin').innerHTML='<div class="mono mut">Starting map…</div>';
-  try{initMap(_cty)}catch(e){showMapFallback(e.message)}
+  // the map library loads after the panels have rendered, so figures appear first
+  const go=()=>loadLib('maplibre').then(()=>{try{initMap(_cty)}catch(e){showMapFallback(e.message)}}).catch(()=>showMapFallback('the map library could not be downloaded'));
+  // start the map once the first screen has painted; charts below the fold load their library after the map
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,200));requestAnimationFrame(()=>setTimeout(()=>idle(go,{timeout:1200}),50));
 }
+const LIBS={maplibre:{js:'lib/maplibre-gl-4.7.1.js',css:'lib/maplibre-gl-4.7.1.css',g:'maplibregl'},uplot:{js:'lib/uPlot-1.6.32.iife.min.js',css:'lib/uPlot-1.6.32.min.css',g:'uPlot'}};const _lib={};
+function loadLib(k){const L=LIBS[k];if(window[L.g])return Promise.resolve();if(_lib[k])return _lib[k];
+  const c=document.createElement('link');c.rel='stylesheet';c.href=L.css;document.head.appendChild(c);
+  return _lib[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.js;s.async=true;s.onload=res;s.onerror=()=>{_lib[k]=null;rej(new Error(k+' did not load'))};document.head.appendChild(s)})}
+if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable};
 boot();
 }
 </script>

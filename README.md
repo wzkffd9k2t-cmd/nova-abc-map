@@ -13,6 +13,8 @@ Map and analysis of all 114 Virginia ABC store entities (100 open, 10 closed, 4 
   - `dist[FY]` = N (ABC Northern Virginia district) or F (Fredericksburg district, Stafford rows)
 - `web-src/`: page source split into parts; `build.sh` concatenates them into `public/abc-nova/index.html`
 - `public/abc-nova/counties.json`: jurisdiction outlines
+- `public/abc-nova/lib/`: self-hosted MapLibre GL 4.7.1 and uPlot 1.6.32 (with licenses); `fonts/`: Inter and JetBrains Mono latin subsets (OFL); `og-1200x630.png`: social preview image (regenerate with the page's LinkedIn image export and replace the file)
+- `public/_headers`: security headers, no-cache HTML, long cache for versioned lib/ and fonts/
 - `pipeline/`: scripts that built data.json from the ABC annual report PDFs
 
 ## Data
@@ -26,3 +28,9 @@ Push to `main` (anything under `public/`) runs `.github/workflows/deploy.yml`, w
 
 ## Annual update
 When ABC publishes the FY2026 annual report, download it into `pipeline/raw/` and rerun the pipeline (parse2.py, build.py, events.py, final.py, geocode steps, data.py), then copy the new data.json into `public/abc-nova/`. For v2: add the year's store-activity events to `pipeline/v2/curated.py` (moves, closures) and `OPEN` in `build_v2.py`, run `geo_old.py` for any new addresses, then `build_v2.py`.
+
+## Lease metrics rule
+Lease records are dated by the fiscal year of their earliest REC or Board action. Sales/SF and rent % of sales are computed only for that FY or later, only while the store is at the same premises, and are labeled indicative (start dates not published). Earlier years show N/A.
+
+## QA hook
+Appending `?qa=1` exposes `window.__qa` (state and render functions) for automated browser tests. It changes nothing else.
