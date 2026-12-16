@@ -43,7 +43,16 @@ function render(){
   $('#geonote2').textContent=st.geo==='n'?'ABC\'s Northern Virginia district only. Ties to ABC\'s published district subtotal.':'ABC NoVA district plus Stafford County stores from ABC\'s Fredericksburg district.';
   $('#lock').checked=st.lock;$('#cmpn').textContent=st.cmp.length;
   paintMap();paintTab();if($('#tblo').classList.contains('on'))paintTable();saveHash()}
-function selectEnt(k,fly){if(!byKey(k))return;
+/* back navigation: opening a store from a map pin, card, table row or chart remembers where you were.
+   The on-screen Back button, Escape, the store's close button and the phone or browser back gesture all return there. */
+const NAV=[];
+function navPush(){NAV.push({t:st.tab,sel:st.sel,sc:($('#p-'+st.tab)||{}).scrollTop||0});if(NAV.length>40)NAV.shift();try{history.pushState({abcnav:NAV.length},'',location.href)}catch(e){}}
+function navLabel(){const p=NAV[NAV.length-1];if(!p)return'Market';if(p.sel&&p.t==='store'){const e=byKey(p.sel);return e?'Store #'+e.s.id:'Store'}return({market:'Market',compare:'Compare',trade:'Trade area',insights:'Insights',leases:'Leases',store:'Store detail'})[p.t]||'Market'}
+function navBack(){if(NAV.length){history.back();return}st.sel=null;setTab('market');render()}
+function navRestore(){const p=NAV.pop();if(!p)return;st.sel=p.sel;setTab(p.t);render();setTimeout(()=>{const P=$('#p-'+p.t);if(P)P.scrollTop=p.sc},60)}
+addEventListener('popstate',()=>{if(hexPopup)hexPopup.remove();if(NAV.length)navRestore()});
+function selectEnt(k,fly,noPush){if(!byKey(k))return;
+  if(!noPush&&st.sel!==k)navPush();
   st.sel=k;setTab('store');render();const e=byKey(k),L=e&&locAt(e,st.y);if(fly&&L&&L.lat!=null&&mapOK){const mob=innerWidth<=860;map.easeTo({center:[L.lng,L.lat],zoom:Math.max(map.getZoom(),12),padding:mob?{bottom:Math.max(0,(innerHeight-$('#foot').offsetHeight-64)-innerHeight*0.45),top:50,left:0,right:0}:{top:0,bottom:0,left:0,right:0}})}$('#p-store').scrollTop=0}
 function presetC(p){const y=st.y;if(p==='yoy')return y-1;if(p==='19')return 2019;if(p==='10')return y-10;if(p==='peak'){let best=null,bv=-1;for(const t of Y.filter(t=>t<y)){const v=sum(mktSet(t).map(e=>gross(e,t)));if(v>bv){bv=v;best=t}}return best}return null}
 /* ================= UI wiring ================= */
@@ -111,9 +120,9 @@ function initUI(){
   // swipe between stores in the store pane
   let tx=null,ty=null;$('#p-store').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   $('#p-store').addEventListener('touchend',e=>{if(tx==null||!st.sel)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx))return;
-    const m=M();const list=scope(st.y).map(e2=>({e:e2,v:m.cat?gross(e2,st.y):m.get(e2,st.y)})).filter(o=>ok(o.v)).sort((p,q)=>m.rev?p.v-q.v:q.v-p.v).map(o=>o.e.key);const i=list.indexOf(st.sel);if(i<0)return;const n=list[(i+(dx<0?1:-1)+list.length)%list.length];selectEnt(n,true);note(`#${byKey(n).s.id}: ${list.indexOf(n)+1} of ${list.length} by ${m.l.toLowerCase()}`)},{passive:true});
+    const m=M();const list=scope(st.y).map(e2=>({e:e2,v:m.cat?gross(e2,st.y):m.get(e2,st.y)})).filter(o=>ok(o.v)).sort((p,q)=>m.rev?p.v-q.v:q.v-p.v).map(o=>o.e.key);const i=list.indexOf(st.sel);if(i<0)return;const n=list[(i+(dx<0?1:-1)+list.length)%list.length];selectEnt(n,true,true);note(`#${byKey(n).s.id}: ${list.indexOf(n)+1} of ${list.length} by ${m.l.toLowerCase()}`)},{passive:true});
   document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(e.key===' '&&!['input','select','textarea','button'].includes(tag)){e.preventDefault();togglePlay();return}
-    if(e.key==='Escape'){if($('#meth').classList.contains('on'))closeDialog($('#meth'));else if($('#tblo').classList.contains('on'))closeDialog($('#tblo'));else if($('#app').classList.contains('fm')){$('#app').classList.remove('fm');closeDialog($('#left'),true)}else if(st.ta.mode){st.ta.mode=null;$('#polyseg').classList.add('hide');paintTrade()}else if(st.sel){st.sel=null;render()}}});
+    if(e.key==='Escape'){if($('#meth').classList.contains('on'))closeDialog($('#meth'));else if($('#tblo').classList.contains('on'))closeDialog($('#tblo'));else if($('#app').classList.contains('fm')){$('#app').classList.remove('fm');closeDialog($('#left'),true)}else if(st.ta.mode){st.ta.mode=null;$('#polyseg').classList.add('hide');paintTrade()}else if(st.sel){navBack()}}});
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>paintTab(),200)});
 }
 /* dialogs: focus moves in, Tab stays inside, focus returns to the opener on close */
@@ -158,7 +167,7 @@ const LIBS={maplibre:{js:'lib/maplibre-gl-4.7.1.js',css:'lib/maplibre-gl-4.7.1.c
 function loadLib(k){const L=LIBS[k];if(window[L.g])return Promise.resolve();if(_lib[k])return _lib[k];
   const c=document.createElement('link');c.rel='stylesheet';c.href=L.css;document.head.appendChild(c);
   return _lib[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.js;s.async=true;s.onload=res;s.onerror=()=>{_lib[k]=null;rej(new Error(k+' did not load'))};document.head.appendChild(s)})}
-if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable};
+if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,selectEnt,navBack,NAV,hex:()=>HEX};
 boot();
 }
 </script>

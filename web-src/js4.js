@@ -8,7 +8,7 @@ const SERIES={g:{l:'Gross sales',f:money,y:v=>'$'+shortM(v),get:(e,t)=>gross(e,t
 function benchSeries(e,k,kind){return Y.map(t=>{const j=jurAt(e,t);const pool=ENT().filter(x=>oper(x,t)&&inGeo(x,t)&&(kind==='r'||jurAt(x,t)===j)&&!/[ocrutzip]/.test(flags(x,t)));return median(pool.map(x=>SERIES[k].get(x,t)))})}
 function paintStore(){
   const P=$('#p-store');const e=st.sel?byKey(st.sel):null;
-  if(!e){P.innerHTML=`<h2>Store detail</h2><div class="note">Click a pin, a table row or search for a store. On a phone, swipe left or right on an open store to move through the ranking.</div>`;return}
+  if(!e){P.innerHTML=`<button class="btn s" id="sback">← Back to ${esc(navLabel())}</button><h2>Store detail</h2><div class="note">Click a pin, a table row or search for a store. On a phone, swipe left or right on an open store to move through the ranking.</div>`;$('#sback').onclick=()=>navBack();return}
   const s=e.s,y=st.y,c=st.c,L=locAt(e,y),f=flags(e,y),g=gross(e,y),gb=gross(e,c),rk=rankOf(e,y);
   const leases=leaseOf(e),lsf=leaseSF(e,y),lrec=leaseRec(e);const pk=peakOf(e,y);
   const center=(leases.find(l=>l.center)||{}).center;
@@ -16,7 +16,7 @@ function paintStore(){
   const cg3=cagrN(e,y,3),cg5=cagrN(e,y,5),cg10=cagrN(e,y,10);
   const nsp=val(e,y,'nsp');
   const pctile=rk.r?Math.max(1,Math.round((1-(rk.r-1)/Math.max(1,rk.n-1))*100)):null;
-  let h=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:4px 0 2px">${e.kind==='loc'?'Location · store':'ABC store'} ${s.id}${center?' · '+esc(center):''}</h2>
+  let h=`<button class="btn s" id="sback">← Back to ${esc(navLabel())}</button><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:4px 0 2px">${e.kind==='loc'?'Location · store':'ABC store'} ${s.id}${center?' · '+esc(center):''}</h2>
    <div style="font:600 15px/20px Inter">${esc(L.a)}</div><div class="note" style="margin-top:2px">${esc(SHORT[L.j]||L.j||'')} · address shown is the FY${y} location${tags(e)}</div></div><button class="btn s" id="sclose" aria-label="Close store">✕</button></div>
   <div class="btns"><button class="btn s" id="sring">3-mi ring</button><button class="btn s" id="scmp">${st.cmp.includes(e.key)?'In compare':'Add to compare'}</button><button class="btn s" id="snear">Compare nearby</button><button class="btn s" id="spdf">PDF</button><button class="btn s" id="scsv">CSV</button></div>
   ${f?`<div class="note err">FY${y} is a partial or changed year: ${esc([...f].map(x=>FLAGTXT[x]).join(', '))}. Excluded from same-store growth.</div>`:''}
@@ -61,7 +61,7 @@ function paintStore(){
   chart('c-store',{series,data,fmt:S.f,yfmt:S.y,hi:y,marks,height:180,xr:X.length===1?[X[0]-1,X[0]+1]:undefined});
   $('#serseg').onclick=ev=>{const b=ev.target.closest('button');if(b&&!b.disabled){st.ser=b.dataset.v;paintStore()}};
   $('#bR').onchange=ev=>{st.bench.r=ev.target.checked?1:0;paintStore()};$('#bJ').onchange=ev=>{st.bench.j=ev.target.checked?1:0;paintStore()};
-  $('#sclose').onclick=()=>{st.sel=null;render()};
+  $('#sclose').onclick=()=>navBack();$('#sback').onclick=()=>navBack();
   $('#sring').onclick=()=>{if(L.lat==null)return;taSetCenter([L.lng,L.lat],`Store ${s.id}`,[3]);setTab('trade')};
   $('#scmp').onclick=()=>{toggleCmp(e.key)};
   $('#snear').onclick=()=>{st.cmp=[e.key,...nb.slice(0,4).map(o=>o.e.key)];setTab('compare');render();fitKeys(st.cmp)};

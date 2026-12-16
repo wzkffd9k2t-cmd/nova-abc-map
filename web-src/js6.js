@@ -86,7 +86,8 @@ async function exportImage(f){const F=IMGF[f]||IMGF.li;if(exporting)return;if(!m
     const sel=st.sel&&byKey(st.sel);if(sel){const g=gross(sel,st.y);kv(`Store #${sel.s.id}`,money(g),'#F2F2F0');yy+=2*s;text(locAt(sel,st.y).a,11,'#A7ACB4')}
     const a=actA();if(a&&(a.c||a.poly)){const r=a.kind==='poly'?null:Math.max(...a.radii);const S=areaStats(a,r);kv(`${(a.name||'Area').slice(0,22)}${r?' '+r+' mi':''}`,money(S.T),TACOL[st.ta.act]||'#8FC1FF');kv('  stores / same-store',`${S.n} / ${pct(S.cg)}`,cc(S.cg))}
     // legend
-    yy+=22*s;text(st.disp==='heat'?'Heatmap':'Color: '+m.l,12,'#F2F2F0',600);yy+=6*s;
+    yy+=22*s;text(st.disp==='heat'?({g:'Gross sales',gal:'Gallons',nsp:'Net store profit'})[HEX.hk]+' per hexagon':'Color: '+m.l,12,'#F2F2F0',600);yy+=6*s;
+    if(st.disp==='heat'){const fm=hexFmt(HEX.hk),edges=[HEX.min,...HEX.br,HEX.max];HEX.cls.forEach((c,i)=>{yy+=17*s;x.fillStyle=c;x.fillRect(pad,yy-10*s,12*s,12*s);x.font=font(500,11,'m');x.fillStyle='#A7ACB4';x.fillText(fm(edges[i])+(i<HEX.cls.length-1?' to '+fm(edges[i+1]):'+'),pad+20*s,yy)})}
     if(!m.cat&&st.disp!=='heat'){const d=domainFor(m);const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const gr=x.createLinearGradient(pad,0,P-pad,0);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));x.fillStyle=gr;x.fillRect(pad,yy,P-2*pad,9*s);yy+=9*s;
       const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));x.font=font(500,11,'m');x.fillStyle='#A7ACB4';yy+=15*s;x.fillText(m.f(m.div?-e:m.rev?d[1]:d[0]),pad,yy);x.textAlign='right';x.fillText(m.f(m.div?e:m.rev?d[0]:d[1]),P-pad,yy);if(m.div){x.textAlign='center';x.fillText('0',P/2,yy)}x.textAlign='left'}
     else if(m.cat){for(const [k,l] of Object.entries({open:'Opened',close:'Closed',relo:'Relocated'})){yy+=17*s;x.fillStyle=EVTC[k];x.beginPath();x.arc(pad+5*s,yy-4*s,5*s,0,7);x.fill();x.font=font(400,12);x.fillStyle='#A7ACB4';x.fillText(l,pad+16*s,yy)}}

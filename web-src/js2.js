@@ -89,8 +89,10 @@ function initMap(counties){
     map.addLayer({id:'ta-p',type:'circle',source:'ta',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':5,'circle-color':['get','col'],'circle-stroke-color':'#000','circle-stroke-width':1}});
     map.addLayer({id:'ta-lbl',type:'symbol',source:'ta',filter:['all',['==',['geometry-type'],'Polygon'],['has','r']],layout:{'symbol-placement':'line','text-field':['concat',['to-string',['get','r']],' mi'],'text-font':['Noto Sans Regular'],'text-size':10.5,'symbol-spacing':400},paint:{'text-color':['get','col'],'text-halo-color':'#0E0F11','text-halo-width':1.5}});
     map.addSource('st',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-    map.addLayer({id:'heat',type:'heatmap',source:'st',layout:{visibility:'none'},paint:{'heatmap-weight':['*',['get','hw'],1.6],'heatmap-radius':['interpolate',['linear'],['zoom'],8,25,13,60],'heatmap-intensity':0.9,
-      'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',0.2,'#3a2a14',0.45,'#6b4410',0.7,'#F7931A',1,'#FFE9C9'],'heatmap-opacity':0.85}});
+    // hex heat map: sums of the heat measure per hexagon, 7 quantile classes, drawn under the rings and pins
+    map.addSource('hex',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'hex-f',type:'fill',source:'hex',layout:{visibility:'none'},paint:{'fill-color':['get','col'],'fill-opacity':0.78}},'ta-f');
+    map.addLayer({id:'hex-l',type:'line',source:'hex',layout:{visibility:'none'},paint:{'line-color':'#0E0F11','line-width':1,'line-opacity':0.85}},'ta-f');
     map.addLayer({id:'st-c',type:'circle',source:'st',layout:{'circle-sort-key':['get','pri']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
       'circle-color':['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)'],'circle-opacity':['case',['>',['get','pri'],0],1,0.88],
       'circle-stroke-color':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','ex'],1],1.5,['==',['get','op'],1],1,1.5]}});
@@ -109,9 +111,12 @@ function initMap(counties){
       if(st.ta.mode==='pin'){taSetCenter([e.lngLat.lng,e.lngLat.lat],'Dropped pin');return}
       if(st.ta.mode==='poly'){st.ta.draft.push([e.lngLat.lng,e.lngLat.lat]);paintTA();return}
       const f=map.queryRenderedFeatures(e.point,{layers:['st-c']});if(f.length){selectEnt(f[0].properties.key,false);return}
+      if(st.disp==='heat'){const h=map.queryRenderedFeatures(e.point,{layers:['hex-f']});if(h.length){hexPop(h[0],e.lngLat,true);return}}
       taClick(e)});
+    map.on('mousemove','hex-f',e=>{if(map.queryRenderedFeatures(e.point,{layers:['st-c']}).length)return;map.getCanvas().style.cursor='pointer';hexPop(e.features[0],e.lngLat,false)});
+    map.on('mouseleave','hex-f',()=>{map.getCanvas().style.cursor='';if(!hexPopup||!hexPopup._pin)hexPopup&&hexPopup.remove()});
     map.on('mousemove',e=>{if(st.ta.mode||!st.ta.areas.length)return;const p=e.point;const h=map.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['ta-l','ta-p']});if(h.length&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor='pointer';else if(map.getCanvas().style.cursor==='pointer'&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor=''});
-    map.on('moveend',()=>saveHash());map.on('zoomend',()=>paintLegend());
+    map.on('moveend',()=>saveHash());map.on('zoomend',()=>{if(st.disp==='heat'&&hexKm()!==HEX.km)paintHex();paintLegend()});
     try{const at=document.querySelector('.maplibregl-ctrl-attrib');if(at){at.classList.remove('maplibregl-compact-show');at.removeAttribute('open')}}catch(e){}
     try{map.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet'});for(const l of window._baseLayers)map.addLayer(l,'cty-f')}catch(err){basemapErr=true;note('Basemap tiles did not load. Pins and boundaries still work.')}
     mapOK=true;$('#mstate').classList.add('hide');applyBasemap();
@@ -137,16 +142,54 @@ function paintMap(){
   map.setFilter('st-sel',['==',['get','key'],st.sel||'']);
   $('#mempty').classList.toggle('hide',fc.features.length>0);
   const heat=st.disp==='heat';
-  map.setLayoutProperty('heat','visibility',heat?'visible':'none');
-  map.setPaintProperty('st-c','circle-opacity',heat?0.25:0.9);
+  for(const l of ['hex-f','hex-l'])map.setLayoutProperty(l,'visibility',heat?'visible':'none');
+  if(heat){paintHex();paintLegend()}else if(hexPopup)hexPopup.remove();
+  // in hex mode pins shrink to small white dots so the hexagon colors read cleanly; click and hover still work
+  if(!window._stR)window._stR=map.getPaintProperty('st-c','circle-radius');
+  map.setPaintProperty('st-c','circle-radius',heat?['interpolate',['linear'],['zoom'],8,2,13,4]:window._stR);
+  map.setPaintProperty('st-c','circle-color',heat?['case',['==',['get','op'],1],'#F2F2F0','rgba(0,0,0,0)']:['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)']);
+  map.setPaintProperty('st-c','circle-opacity',heat?0.85:['case',['>',['get','pri'],0],1,0.88]);
+  for(const l of ['st-cmp','st-ap','st-sel'])map.setLayoutProperty(l,'visibility',heat&&l==='st-ap'?'none':'visible');
   paintTA()}
+/* hex heat map. Hex size follows zoom; classes are quantiles of the hexes that hold at least one operating store. */
+const HEXC=['#3D4FB8','#2F86C9','#22AFA3','#7DC35B','#E9D24B','#F7931A','#E0452C'];
+const HEXZ=[[9.5,4],[10.5,2.6],[11.5,1.6],[12.5,0.9],[99,0.5]];
+let HEX={km:0,br:[],cls:[],hk:'g',n:0,tot:0},hexPopup=null;
+const hexKm=()=>{const z=mapOK?map.getZoom():10;return HEXZ.find(([zz])=>z<zz)[1]};
+const hexKey=m=>['g','gal','nsp'].includes(m.k)?m.k:'g';
+const hexFmt=hk=>hk==='gal'?(v=>shortM(v)+' gal'):(v=>'$'+shortM(v));
+function hexBins(){
+  const y=st.y,m=M(),hk=hexKey(m),km=hexKm(),R=6378137,D2R=Math.PI/180,S=km*1000/Math.cos(38.8*D2R),s3=Math.sqrt(3);
+  const bins=new Map();
+  for(const e of scope(y)){if(!oper(e,y))continue;const L=locAt(e,y);if(!L||L.lat==null)continue;const v=hk==='g'?gross(e,y):val(e,y,hk);if(!(ok(v)&&v>0))continue;
+    const x=R*L.lng*D2R,yy=R*Math.log(Math.tan(Math.PI/4+L.lat*D2R/2));
+    const q=(s3/3*x-yy/3)/S,r=(2/3*yy)/S;let rx=Math.round(q),rz=Math.round(r),ry=Math.round(-q-r);const dx=Math.abs(rx-q),dz=Math.abs(rz-r),dy=Math.abs(ry+q+r);
+    if(dx>dy&&dx>dz)rx=-ry-rz;else if(dz>=dy)rz=-rx-ry;
+    const k=rx+','+rz;let b=bins.get(k);if(!b){b={q:rx,r:rz,v:0,n:0,top:null,tv:-1,keys:[]};bins.set(k,b)}b.v+=v;b.n++;b.keys.push(e.key);if(v>b.tv){b.tv=v;b.top=e}}
+  const arr=[...bins.values()];const vs=arr.map(b=>b.v).sort((a,b)=>a-b);const K=Math.min(HEXC.length,vs.length);
+  const br=[];for(let i=1;i<K;i++){const t=vs[Math.floor(i*vs.length/K)];if(!br.includes(t)&&t>vs[0])br.push(t)}
+  const toLL=(mx,my)=>[mx/R/D2R,(2*Math.atan(Math.exp(my/R))-Math.PI/2)/D2R];
+  const pal=br.length+1<=1?[HEXC[5]]:Array.from({length:br.length+1},(_,i)=>HEXC[Math.round(i*(HEXC.length-1)/br.length)]);
+  const tot=arr.reduce((a,b)=>a+b.v,0);
+  const fs=arr.map((b,i)=>{const cx=S*s3*(b.q+b.r/2),cy=S*1.5*b.r;const ring=[];for(let j=0;j<=6;j++){const a=(60*(j%6)-30)*D2R;ring.push(toLL(cx+S*Math.cos(a),cy+S*Math.sin(a)))}
+    const cl=br.filter(t=>b.v>=t).length;
+    return{type:'Feature',id:i,geometry:{type:'Polygon',coordinates:[ring]},properties:{v:b.v,n:b.n,cl,col:pal[cl],top:b.top?b.top.key:'',tv:b.tv,keys:b.keys.join('|')}}});
+  HEX={km,br,cls:pal,hk,n:arr.length,tot,min:vs[0]||0,max:vs[vs.length-1]||0};
+  return{type:'FeatureCollection',features:fs}}
+function paintHex(){if(!mapOK)return;map.getSource('hex').setData(hexBins());if(hexPopup)hexPopup.remove()}
+function hexPop(f,ll,pin){const p=f.properties,hk=HEX.hk,fm=hexFmt(hk);const top=p.top&&byKey(p.top);const mi=(HEX.km*Math.sqrt(3)/1.609).toFixed(1);
+  if(!hexPopup)hexPopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,offset:6,className:'hexpop'});hexPopup._pin=pin;
+  hexPopup.setLngLat(ll).setHTML(`<div class="pop"><b>Hexagon, about ${mi} mi across</b><br>${p.n} operating store${p.n>1?'s':''} · FY${st.y} ${hk==='g'?'gross sales':hk==='gal'?'gallons':'net store profit'}: <span class="m">${esc(hk==='gal'?num(p.v):money(p.v))}</span><br><span class="mut">${HEX.tot>0?pct(p.v/HEX.tot,1)+' of the total shown':''}</span>${top?`<br>Top: <button class="lnk" data-hk="${esc(top.key)}">#${top.s.id} ${esc(locAt(top,st.y).a)}</button>`:''}</div>`).addTo(map);
+  const b=hexPopup.getElement().querySelector('[data-hk]');if(b)b.onclick=()=>{hexPopup.remove();selectEnt(b.dataset.hk,true)}}
 function paintLegend(){
   const m=M(),d=domainFor(m),gm=gmaxNow();
   let h='';
   const shown=scope(st.y).length,pop=population(st.y).length;
   h+=`<div class="cnt mono">${shown} of ${pop} stores shown${st.j.size||st.gl!=='all'||st.stat!=='op'?' (filtered)':''}</div>`;
-  if(st.disp==='heat'){const hk=['g','gal','nsp'].includes(m.k)?m.k:'g';const hl={g:'gross sales',gal:'gallons',nsp:'net store profit'}[hk];
-    h+=`<div><b>${hk==='g'?'Gross sales':hl[0].toUpperCase()+hl.slice(1)} heatmap</b>, FY${st.y}</div>${hk!==m.k?`<div class="note" style="margin:2px 0">"${esc(m.l)}" is not additive, so heat shows gross sales. Bubble colors still follow the selected metric.</div>`:''}<div class="bar" style="background:linear-gradient(90deg,#1b1e23,#6b4410,#F7931A,#FFE9C9)"></div><div class="ends"><span>lower</span><span>higher</span></div>`}
+  if(st.disp==='heat'){const hk=hexKey(m);const hl={g:'Gross sales',gal:'Gallons',nsp:'Net store profit'}[hk];const fm=hexFmt(hk);const mi=((HEX.km||hexKm())*Math.sqrt(3)/1.609).toFixed(1);
+    const edges=[HEX.min,...HEX.br,HEX.max];
+    h+=`<div><b>${hl} per hexagon</b>, FY${st.y}</div><div class="note" style="margin:2px 0">Hexagons about ${mi} mi across; size changes with zoom. ${HEX.n} hexagons hold a store. Classes are quantiles, so each color holds about the same number of hexagons.${hk!==m.k?` "${esc(m.l)}" is not additive, so hexagons show gross sales.`:''}</div>`+
+      `<div class="hexk">${HEX.cls.map((c,i)=>`<span><i style="background:${c}"></i>${esc(fm(edges[i]))}${i<HEX.cls.length-1?' to '+esc(fm(edges[i+1])):'+'}</span>`).join('')}</div>`}
   else if(m.cat)h+=`<div>${esc(m.l)}, FY${st.c+1} to FY${st.y}</div><div style="display:flex;gap:10px;margin-top:4px">${Object.entries({open:'Opened',close:'Closed',relo:'Relocated'}).map(([k,l])=>`<span><i class="sw" style="background:${EVTC[k]}"></i>${l}</span>`).join('')}<span><i class="sw" style="background:#4a4e56"></i>None</span></div>`;
   else{const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));
     h+=`<div>${esc(m.l)}, FY${st.y}${m.div?' vs FY'+st.c:''}${st.lock&&!m.div?' · scale locked FY2004 to FY2025':''}</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div>`+
