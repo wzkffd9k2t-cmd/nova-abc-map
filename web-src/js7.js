@@ -169,7 +169,7 @@ const LIBS={maplibre:{js:'lib/maplibre-gl-4.7.1.js',css:'lib/maplibre-gl-4.7.1.c
 function loadLib(k){const L=LIBS[k];if(window[L.g])return Promise.resolve();if(_lib[k])return _lib[k];
   const c=document.createElement('link');c.rel='stylesheet';c.href=L.css;document.head.appendChild(c);
   return _lib[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.js;s.async=true;s.onload=res;s.onerror=()=>{_lib[k]=null;rej(new Error(k+' did not load'))};document.head.appendChild(s)})}
-if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,hexSelect,hexClear,hexsel:()=>HEXSEL,selectEnt,navBack,NAV,hex:()=>HEX};
+if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,hexSelect,hexClear,hexsel:()=>HEXSEL,selectEnt,navBack,NAV,hex:()=>HEX,mktSet,gross,jurAt,oper,val};
 boot();
 }
 </script>
