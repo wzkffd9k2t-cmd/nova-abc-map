@@ -76,11 +76,11 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11.5px;line-hei
     <div class="note">
       <p><b>Sales per capita = ABC gross sales in the jurisdiction's stores ÷ the jurisdiction's resident population.</b> It measures where liquor is bought, not where buyers live. A small independent city with a busy store on a commuter or retail corridor (Fairfax City, Falls Church, Manassas) shows a high figure because people from the surrounding county shop there. Manassas Park had no ABC store in the data, so its residents' purchases appear in neighbors' totals. "Cities merged into counties" combines Fairfax County, Fairfax City and Falls Church, and Prince William, Manassas and Manassas Park, which removes most of that border effect.</p>
       <p><b>Population for a fiscal year</b> is the average of the two Census July 1 estimates that bracket it. ABC fiscal years run July 1 to June 30, so FY2025 uses the average of July 1, 2024 and July 1, 2025. Dollars are nominal, not adjusted for inflation. Gross sales include state spirits and wine taxes and exclude the 5% sales tax, as in the explorer.</p>
-      <p><b>Series breaks.</b> Census estimates come from three releases (2000s and 2010s intercensal series, then the Vintage 2025 series built on the 2020 Census), so small jumps at 2010 and 2020 can come from the estimate base, not from real change. FY2019 includes $142,381 in sales from 2 store records without a jurisdiction (split relocation years); they count in the region total only.</p>
+      <p><b>Series breaks.</b> Census estimates come from three releases (2000s and 2010s intercensal series, then the Vintage 2025 series built on the 2020 Census), so a small jump at 2020 can come from the estimate base, not from real change. FY2019 includes $142,381 in sales from 2 store records without a jurisdiction (split relocation years); they count in the region total only.</p>
     </div>
     <h2 style="margin-top:14px">Sources</h2>
     <ol class="src">
-      <li>Virginia ABC annual reports, "Analysis of Store Performance," FY2004 to FY2025, via the Virginia General Assembly's Reports to the General Assembly site (rga.lis.virginia.gov). Store-level figures and jurisdiction assignment are the same ones the <a href="../">explorer</a> uses.</li>
+      <li>Virginia ABC annual reports, "Analysis of Store Performance," FY2018 to FY2025, via the Virginia General Assembly's Reports to the General Assembly site (rga.lis.virginia.gov). Store-level figures and jurisdiction assignment are the same ones the <a href="../">explorer</a> uses.</li>
       <li>U.S. Census Bureau, Population Estimates Program. Intercensal Estimates of the Resident Population for Counties, 2000 to 2010 (co-est00int-tot.csv): <a href="https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv">www2.census.gov/…/2000-2010/intercensal/county/co-est00int-tot.csv</a>. Used for July 1, 2003 to 2009.</li>
       <li>U.S. Census Bureau, Intercensal county estimates 2010 to 2020, Virginia (cc-est2020int-alldata-51.csv, total population rows, YEAR codes 2 to 11 = July 1, 2010 to 2019): <a href="https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/intercensal/county/asrh/cc-est2020int-alldata-51.csv">www2.census.gov/…/2010-2020/intercensal/county/asrh/cc-est2020int-alldata-51.csv</a>.</li>
       <li>U.S. Census Bureau, Vintage 2025 county population totals, 2020 to 2025 (co-est2025-alldata.csv): <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv">www2.census.gov/…/2020-2025/counties/totals/co-est2025-alldata.csv</a>. Used for July 1, 2020 to 2025.</li>
@@ -112,11 +112,11 @@ function region(y){const all=Object.keys(P.jur);const u=P.unassigned[y]||{g:0,ga
 function color(v,lo,hi){if(v==null)return'#1B1E22';const t=hi>lo?(st.m==='rps'?(hi-v)/(hi-lo):(v-lo)/(hi-lo)):1;const x=Math.max(0,Math.min(1,t))*(PAL.length-1),i=Math.min(PAL.length-2,Math.floor(x)),f=x-i;
   const h=s=>[1,3,5].map(k=>parseInt(s.substr(k,2),16));const a=h(PAL[i]),b=h(PAL[i+1]);return'rgb('+a.map((c,k)=>Math.round(c+(b[k]-c)*f)).join(',')+')'}
 function render(){const y=st.y,m=st.m;
-  const R=region(y),R0=P.years.includes(y-1)?region(y-1):null,RB=region(2004);
+  const R=region(y),R0=P.years.includes(y-1)?region(y-1):null,RB=region(FY0);
   $('#kpis').innerHTML=[
     [`Region ${MLAB[m].toLowerCase()}, FY${y}`,fmtV(R.v),m==='rps'?`${num(R.pop)} residents ÷ ${num(R.n)} stores`:m==='gal'?`${num(R.gal)} gal ÷ ${num(R.pop)} residents`:`${big(R.g)} ÷ ${num(R.pop)} residents`],
     [`vs FY${y-1}`,R0?pct(R.v/R0.v-1):'-',R0?`FY${y-1}: ${fmtV(R0.v)}`:'first year in the data',R0?(R.v>=R0.v?(m==='rps'?'down':'up'):(m==='rps'?'up':'down')):''],
-    [`vs FY2004`,y>2004?pct(R.v/RB.v-1):'-',`FY2004: ${fmtV(RB.v)}${m==='g'?' (nominal)':''}`,y>2004?(R.v>=RB.v?(m==='rps'?'down':'up'):(m==='rps'?'up':'down')):''],
+    [`vs FY${FY0}`,y>FY0?pct(R.v/RB.v-1):'-',`FY${FY0}: ${fmtV(RB.v)}${m==='g'?' (nominal)':''}`,y>FY0?(R.v>=RB.v?(m==='rps'?'down':'up'):(m==='rps'?'up':'down')):''],
     [`Residents, FY${y} average`,num(R.pop),`${num(R.n)} operating stores · ${num(R.pop/R.n)} per store`]
   ].map(([l,v,s,c])=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v ${c||''}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
   const A=areas().map(a=>({...a,...measure(a,y),prev:P.years.includes(y-1)?measure(a,y-1).v:null}));
@@ -161,7 +161,8 @@ function paintChart(){const el=$('#chart');const A=areas();const ys=P.years.slic
   const opts={width:el.clientWidth||900,height:320,scales:{x:{time:false}},axes:[{stroke:'#9CA3AF',grid:{stroke:'#202328'},ticks:{stroke:'#2A2D33'},values:(u,v)=>v.map(x=>'FY'+String(x).slice(2))},{stroke:'#9CA3AF',grid:{stroke:'#202328'},ticks:{stroke:'#2A2D33'},size:64,values:(u,v)=>v.map(x=>st.m==='g'?'$'+num(x):num(x))}],
     series:[{label:'FY',value:(u,v)=>v==null?'':'FY'+v},{label:'Region',stroke:'#F7931A',width:3,value:(u,v)=>fmt(v)},...A.map((a,i)=>({label:a.name,stroke:LC[(i+1)%LC.length],width:1.4,value:(u,v)=>fmt(v)}))],legend:{live:true},cursor:{points:{size:6}}};
   if(chart)chart.destroy();chart=new uPlot(opts,data,el)}
-fetch('percap.json').then(r=>r.json()).then(p=>{P=p;return fetch('../counties.json').then(r=>r.json())}).then(c=>{CTY=c;
+const FY0=2018; // KG: show FY2018 on
+fetch('percap.json').then(r=>r.json()).then(p=>{P=p;P.years=P.years.filter(y=>y>=FY0);return fetch('../counties.json').then(r=>r.json())}).then(c=>{CTY=c;
   $('#fy').innerHTML=P.years.map(y=>`<option ${y===st.y?'selected':''}>${y}</option>`).join('');$('#fy').onchange=e=>{st.y=+e.target.value;render()};
   const seg=(sel,k)=>$$(sel+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});seg('#meas','m');seg('#geo','geo');
   render();addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(paintChart,200)})}).catch(e=>{$('main').insertAdjacentHTML('afterbegin',`<div class="card" style="color:#F0616D">Data did not load: ${esc(e.message)}</div>`)});

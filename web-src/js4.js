@@ -13,7 +13,7 @@ function paintStore(){
   const leases=leaseOf(e),lsf=leaseSF(e,y),lrec=leaseRec(e);const pk=peakOf(e,y);
   const center=(leases.find(l=>l.center)||{}).center;
   const yrs=Object.keys(e.y).map(Number).sort((a,b)=>a-b);const fY=yrs[0],lY=yrs[yrs.length-1];
-  const cg3=cagrN(e,y,3),cg5=cagrN(e,y,5),cg10=cagrN(e,y,10);
+  const cg3=cagrN(e,y,3),cg5=cagrN(e,y,5),cg7=cagrN(e,y,7);
   const nsp=val(e,y,'nsp');
   const pctile=rk.r?Math.max(1,Math.round((1-(rk.r-1)/Math.max(1,rk.n-1))*100)):null;
   let h=`<button class="btn s" id="sback">← Back to ${esc(navLabel())}</button><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:4px 0 2px">${e.kind==='loc'?'Location · store':'ABC store'} ${s.id}${center?' · '+esc(center):''}</h2>
@@ -25,10 +25,11 @@ function paintStore(){
    ${kpi('Rank in region',rk.r?'#'+rk.r:'-',rk.r?`of ${rk.n} · ${ord(pctile)} percentile`:'')}
    ${kpi('Rank in jurisdiction',rk.jr?'#'+rk.jr:'-',rk.jr?`of ${rk.jn} in ${esc(SHORT[L.j]||'')}`:'')}
    ${kpi('Peak sales',money(pk.p),pk.py?`FY${pk.py} · now ${pct(g>0&&pk.p?g/pk.p-1:null)} vs peak`:'')}
-   ${kpi('CAGR 3 / 5 / 10 yr',`<span style="font-size:13px">${[cg3,cg5,cg10].map(x=>`<span class="${cls(x.v)}">${pct(x.v)}${x.part?'*':''}</span>`).join(' / ')}</span>`,`to FY${y}${[cg3,cg5,cg10].some(x=>x.part)?' · * window has a partial year':''}`)}
+   ${kpi('CAGR 3 / 5 / 7 yr',`<span style="font-size:13px">${[cg3,cg5,cg7].map(x=>`<span class="${cls(x.v)}">${pct(x.v)}${x.part?'*':''}</span>`).join(' / ')}</span>`,`to FY${y}${[cg3,cg5,cg7].some(x=>x.part)?' · * window has a partial year':''}`)}
    ${kpi('Gallons',num(val(e,y,'gal')),g>0&&val(e,y,'gal')?usd(g/val(e,y,'gal'))+' per gallon':'')}
    ${kpi('Net store profit',money(nsp),ok(nsp)&&g>0?`margin ${upct(nsp/g)} · RoR ${ok(val(e,y,'ror'))?val(e,y,'ror').toFixed(1)+'%':'-'}`:'not published before FY2009')}
    ${kpi('Sales per SF',lsf&&g>0?usd(g/lsf.sf,0):'N/A',lsf?`indicative: ${num(lsf.sf)} SF, FY${leaseFY(lsf)} record`:lrec?`no lease on record for FY${y} (record is FY${leaseFY(lrec)})`:'no lease record with SF')}
+   ${kpi('Occupancy ratio',lsf&&lsf.baseRent&&g>0?upct(lsf.baseRent/g,2):'N/A',lsf&&lsf.baseRent?`year-1 base rent ${money(lsf.baseRent)} / FY${y} gross sales`:lrec?`no lease on record for FY${y} (record is FY${leaseFY(lrec)})`:'no lease record with rent')}
   </div>`;
   // lease
   if(leases.length)h+=`<h2>Lease records (ABC Board, dated reference)</h2><div class="note">These records are from FY${leaseFY(leases[0])}. They describe that lease action, not the rent in earlier years. Occupancy metrics are shown only for FY${leaseFY(leases[0])} and are indicative because lease start dates were not published.</div>`+leases.map(l=>leaseCard(l,e)).join('');
@@ -74,7 +75,7 @@ function leaseCard(l,e){const y=st.y,g=e?gross(e,y):null;const retail=l.space===
   const lfy=leaseFY(l);rows.unshift(['Record fiscal year',lfy?`FY${lfy} (earliest REC or Board date)`:'not dated']);
   if(retail&&l.sf&&/Renewal|Option/.test(l.type)&&e&&e.s.status==='open'){
     if(leaseSF(e,y)===l&&g>0){const nsp=val(e,y,'nsp');const cg5=cagrN(e,y,5).v;
-    rows.push(['Indicative, FY'+y,'<span class="tag a">INDICATIVE</span> FY'+y+' sales against this record\'s year-1 rent. Lease start date not published.'],['Sales / SF',`${usd(g/l.sf,0)} (FY${y})`],['Rent % of gross sales',upct(rent/g,2)],['Net store profit / SF',ok(nsp)?usd(nsp/l.sf,0):'-'],['Sales growth vs escalation',`5-yr sales CAGR ${pct(cg5)} vs escalation ${esc(l.esc||'?')}`],['Remaining term','not computable: commencement date not published'])}
+    rows.push(['Indicative, FY'+y,'<span class="tag a">INDICATIVE</span> FY'+y+' sales against this record\'s year-1 rent. Lease start date not published.'],['Sales / SF',`${usd(g/l.sf,0)} (FY${y})`],['Occupancy ratio (base rent / gross sales)',upct(rent/g,2)],['Net store profit / SF',ok(nsp)?usd(nsp/l.sf,0):'-'],['Sales growth vs escalation',`5-yr sales CAGR ${pct(cg5)} vs escalation ${esc(l.esc||'?')}`],['Remaining term','not computable: commencement date not published'])}
     else rows.push(['Occupancy metrics, FY'+y,`N/A. ${lfy&&y<lfy?`This record is from FY${lfy}; no lease rent or SF is on record for FY${y}.`:'Premises in FY'+y+' differ from the premises in this record.'} Select FY${lfy||2025} to see indicative figures.`])}
   if(l.prior)rows.push(['Prior',esc(l.prior)]);if(l.note)rows.push(['Note',esc(l.note)]);
   rows.push(['Source',`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.doc)}</a>${l.page?`, ${l.pageLabel}`:''}${l.approvalSrc?`<br><a href="${esc(l.approvalUrl)}" target="_blank" rel="noopener">${esc(l.approvalSrc)}</a>`:''}`]);
@@ -89,7 +90,7 @@ function paintCompare(){const P=$('#p-compare');const es=st.cmp.map(byKey).filte
   $('#cmpn').textContent=es.length;
   if(!es.length){P.innerHTML='<h2>Store comparison</h2><div class="note">Add up to five stores with "Add to compare" in a store panel, or use "Compare nearby".</div>';return}
   const rowsDef=[['Address (FY'+y+')',e=>esc(locAt(e,y).a),1],['Jurisdiction',e=>esc(SHORT[jurAt(e,y)]||''),1],['Status',e=>e.s.status+(e.s.moves.length?', relocated':''),1],[`FY${y} sales`,e=>money(gross(e,y))],[`vs FY${c}`,e=>{const a=gross(e,y),b=gross(e,c);return pct(a>0&&b>0&&c<y?a/b-1:null)}],
-   ['Same-store',e=>compOK(e,y,c)?'yes':'no: '+esc(whyNot(e,y,c)),1],['5-yr CAGR',e=>pct(cagrN(e,y,5).v)],['10-yr CAGR',e=>pct(cagrN(e,y,10).v)],['Rank in region',e=>{const r=rankOf(e,y);return r.r?'#'+r.r+' of '+r.n:'-'}],['Gallons',e=>num(val(e,y,'gal'))],['Sales / gallon',e=>{const a=gross(e,y),b=val(e,y,'gal');return a>0&&b?usd(a/b):'-'}],
+   ['Same-store',e=>compOK(e,y,c)?'yes':'no: '+esc(whyNot(e,y,c)),1],['5-yr CAGR',e=>pct(cagrN(e,y,5).v)],['7-yr CAGR',e=>pct(cagrN(e,y,7).v)],['Rank in region',e=>{const r=rankOf(e,y);return r.r?'#'+r.r+' of '+r.n:'-'}],['Gallons',e=>num(val(e,y,'gal'))],['Sales / gallon',e=>{const a=gross(e,y),b=val(e,y,'gal');return a>0&&b?usd(a/b):'-'}],
    ['Net store profit',e=>money(val(e,y,'nsp'))],['Margin',e=>{const a=gross(e,y),b=val(e,y,'nsp');return a>0&&ok(b)?upct(b/a):'-'}],['Peak',e=>{const p=peakOf(e,y);return p.py?money(p.p)+' FY'+p.py:'-'}],
    ['Lease record SF',e=>{const l=leaseRec(e);return l?num(l.sf)+' <span class="mut">FY'+leaseFY(l)+'</span>':'-'}],['Rent / SF (record)',e=>{const l=leaseRec(e);return l?usd(l.rate)+' <span class="mut">FY'+leaseFY(l)+'</span>':'-'}],['Escalation',e=>{const l=leaseRec(e);return l?esc(l.esc):'-'}],['Lease status',e=>{const l=leaseOf(e)[0];return l?esc(l.status):'no record'}],[`Sales / SF, FY${y}`,e=>{const l=leaseSF(e,y),a=gross(e,y);return l&&a>0?usd(a/l.sf,0)+' <span class="mut">indicative</span>':leaseRec(e)?'N/A':'-'}]];
   let h=`<h2>Comparing ${es.length} store${es.length>1?'s':''}</h2><div class="cmpbar">${es.map((e,i)=>`<span class="chip"><i class="sw" style="background:${CCOL[i]}"></i>#${e.s.id}<button data-rm="${e.key}" aria-label="Remove">✕</button></span>`).join('')}<button class="btn s" id="cclear">Clear</button><button class="btn s" id="cpdf">PDF</button></div>

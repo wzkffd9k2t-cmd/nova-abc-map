@@ -1,5 +1,5 @@
 /* ================= colour / scales ================= */
-const SEQ=['#3a2a14','#6b4410','#a8620f','#F7931A','#FFC57A','#FFEBD0'];
+const SEQ=['#303E66','#48597C','#69738A','#908A87','#BD9F6B','#E9B64F','#FFE78B']; // same palette as the hex heat map
 const DIV=['#F0616D','#A8444D','#8A8F98','#2F8A66','#3DDC97'];
 const NODATA='#2a2d33',EXCL='#2a2d33';
 const lerp=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),z=p(b);return'#'+x.map((c,i)=>Math.round(c+(z[i]-c)*t).toString(16).padStart(2,'0')).join('')};
@@ -52,7 +52,7 @@ function applyBasemap(){if(!mapOK)return;const b=BM[st.bm],hx=st.disp==='heat'&&
   try{map.getLayer('place-lbl')&&map.setFilter('place-lbl',hxa?['any',PL,['match',cls,['city','town','suburb'],true,false]]:['match',cls,['city','town','suburb','village'],true,false])}catch(e){}
   sl('place-lbl','text-size',hxa?['interpolate',['linear'],['zoom'],8,['case',PL,11.5,10],13,['case',PL,14,12.5]]:['interpolate',['linear'],['zoom'],8,11,13,14]);
   sp('streets','line-color',b.road2);
-  sp('cty-l','line-color',b.cty);sp('cty-l2','line-color',st.bm==='street'?'#8A8F98':st.bm==='sat'?'rgba(255,255,255,.55)':'#5B616B');
+  sp('cty-l','line-color',b.cty);sp('cty-i','line-color',b.cty);{const g2=st.bm==='street'?'#8A8F98':st.bm==='sat'?'rgba(255,255,255,.55)':'#5B616B';sp('cty-l2','line-color',g2);sp('cty-i2','line-color',g2)}
   sp('cty-lbl','text-color',hxa?(st.bm==='street'?'#5B616B':'#8A9099'):'rgba(255,197,122,.75)');
   const dk=st.bm==='street'?'#ffffff':'#0E0F11';
   sp('st-c','circle-stroke-color',hxa?'#0E0F11':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],dk,'#A7ACB4']);
@@ -75,7 +75,7 @@ function initMap(counties){
   new ResizeObserver(()=>map&&map.resize()).observe($('#map'));
   const t0=setTimeout(()=>{if(!mapOK)showMapFallback('the map did not finish loading within 15 seconds')},15000);
   map.on('load',()=>{clearTimeout(t0);
-    map.addSource('cty',{type:'geojson',data:counties});
+    map.addSource('cty',{type:'geojson',data:counties});map.addSource('bord',{type:'geojson',data:window._BORD||{type:'FeatureCollection',features:[]}});
     window._baseLayers=[{id:'park',type:'fill',source:'ofm','source-layer':'park',paint:{'fill-color':'#12171a'}},
       {id:'water',type:'fill',source:'ofm','source-layer':'water',paint:{'fill-color':'#13202c'}},
       {id:'roads-case',type:'line',source:'ofm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary','secondary'],true,false],paint:{'line-color':'rgba(0,0,0,0)','line-width':['interpolate',['linear'],['zoom'],9,1.5,15,8]}},
@@ -90,7 +90,9 @@ function initMap(counties){
       {id:'place-lbl',type:'symbol',source:'ofm','source-layer':'place',filter:['match',['get','class'],['city','town','suburb','village'],true,false],
         layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],8,11,13,14]},paint:{'text-color':'#D7DBE0','text-halo-color':'#0E0F11','text-halo-width':1.8}}];
     map.addLayer({id:'cty-f',type:'fill',source:'cty',paint:{'fill-color':'#F7931A','fill-opacity':0.02}});
-    map.addLayer({id:'cty-l',type:'line',source:'cty',paint:{'line-color':'#F7931A','line-width':1.6,'line-opacity':0.75,'line-dasharray':[3,2]}});
+    // territory: solid orange outline; dotted lines between counties (small cities drawn inside their county)
+    map.addLayer({id:'cty-i',type:'line',source:'bord',filter:['==',['get','kind'],'inner'],layout:{'line-cap':'round'},paint:{'line-color':'#F7931A','line-width':1.3,'line-opacity':0.7,'line-dasharray':[0.1,2.2]}});
+    map.addLayer({id:'cty-l',type:'line',source:'bord',filter:['==',['get','kind'],'outer'],paint:{'line-color':'#F7931A','line-width':2,'line-opacity':0.9}});
     // labels on their own sources: if the label font fails to load, boundaries and bubbles still draw
     map.addSource('ctyp',{type:'geojson',data:{type:'FeatureCollection',features:(counties.features||[]).map(f=>{const g=f.geometry;const ring=(g.type==='Polygon'?g.coordinates:g.coordinates.slice().sort((a,b)=>b[0].length-a[0].length)[0])[0];const c=ring.reduce((t,q)=>[t[0]+q[0]/ring.length,t[1]+q[1]/ring.length],[0,0]);return{type:'Feature',properties:{name:f.properties.name},geometry:{type:'Point',coordinates:c}}})}});
     map.addLayer({id:'cty-lbl',type:'symbol',source:'ctyp',maxzoom:11,layout:{'text-field':['upcase',['get','name']],'text-font':['Noto Sans Regular'],'text-size':11,'text-letter-spacing':0.08,'symbol-placement':'point'},paint:{'text-color':'rgba(255,197,122,.75)','text-halo-color':'#0E0F11','text-halo-width':1.5}});
@@ -106,7 +108,8 @@ function initMap(counties){
     map.addLayer({id:'hex-l',type:'line',source:'hex',layout:{visibility:'none'},paint:{'line-color':'#0E0F11','line-width':0.8}},'ta-f');
     map.addLayer({id:'hex-sel',type:'line',source:'hex',layout:{visibility:'none','line-join':'miter'},filter:['==',['get','hk'],''],paint:{'line-color':'#FFFFFF','line-width':2}},'ta-f');
     // thin muted boundary used in hex mode, drawn above the hexagons
-    map.addLayer({id:'cty-l2',type:'line',source:'cty',layout:{visibility:'none'},paint:{'line-color':'#5B616B','line-width':0.8,'line-opacity':0.9}},'ta-f');
+    map.addLayer({id:'cty-l2',type:'line',source:'bord',filter:['==',['get','kind'],'outer'],layout:{visibility:'none'},paint:{'line-color':'#5B616B','line-width':1.2,'line-opacity':0.9}},'ta-f');
+    map.addLayer({id:'cty-i2',type:'line',source:'bord',filter:['==',['get','kind'],'inner'],layout:{visibility:'none','line-cap':'round'},paint:{'line-color':'#5B616B','line-width':1,'line-opacity':0.9,'line-dasharray':[0.1,2.2]}},'ta-f');
     map.addLayer({id:'st-c',type:'circle',source:'st',layout:{'circle-sort-key':['get','pri']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
       'circle-color':['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)'],'circle-opacity':['case',['>',['get','pri'],0],1,0.88],
       'circle-stroke-color':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','ex'],1],1.5,['==',['get','op'],1],1,1.5]}});
@@ -162,8 +165,8 @@ function paintMap(){
   $('#mempty').classList.toggle('hide',fc.features.length>0);
   map.setFilter('st-sel-o',['==',['get','key'],st.sel||'']);
   const heat=st.disp==='heat',lay=(l,v)=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',v?'visible':'none')},pp=(l,p,v)=>{if(map.getLayer(l))map.setPaintProperty(l,p,v)};
-  for(const l of ['hex-f','hex-l','hex-sel','cty-l2','st-sel-o','st-sel-tag'])lay(l,heat);
-  for(const l of ['cty-l','cty-f','st-lbl-pri','st-ap'])lay(l,!heat);
+  for(const l of ['hex-f','hex-l','hex-sel','cty-l2','cty-i2','st-sel-o','st-sel-tag'])lay(l,heat);
+  for(const l of ['cty-l','cty-i','cty-f','st-lbl-pri','st-ap'])lay(l,!heat);
   if(heat){paintHex();paintLegend()}else hexClear(true);
   applyBasemap();
   // hex mode: pins hidden at regional zoom, small white dots with a dark outline from zoom ~10; selected and compared stores always show
@@ -248,7 +251,7 @@ function paintLegend(){
     $('#legend').innerHTML=h;return}
   else if(m.cat)h+=`<div>${esc(m.l)}, FY${st.c+1} to FY${st.y}</div><div style="display:flex;gap:10px;margin-top:4px">${Object.entries({open:'Opened',close:'Closed',relo:'Relocated'}).map(([k,l])=>`<span><i class="sw" style="background:${EVTC[k]}"></i>${l}</span>`).join('')}<span><i class="sw" style="background:#4a4e56"></i>None</span></div>`;
   else{const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));
-    h+=`<div>${esc(m.l)}, FY${st.y}${m.div?' vs FY'+st.c:''}${st.lock&&!m.div?' · scale locked FY2004 to FY2025':''}</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div>`+
+    h+=`<div>${esc(m.l)}, FY${st.y}${m.div?' vs FY'+st.c:''}${st.lock&&!m.div?' · scale locked to FY2025':''}</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div>`+
       (m.div?`<div class="ends"><span>${esc(m.f(-e))}</span><span>0</span><span>${esc(m.f(e))}</span></div>`:`<div class="ends"><span>${esc(m.f(m.rev?d[1]:d[0]))}</span><span>${esc(m.f(m.rev?d[0]:d[1]))}</span></div>`)}
   if(st.disp!=='heat'){const cand=[2.5e5,5e5,1e6,2e6,5e6,1e7,1.5e7,2e7].filter(x=>x<=gm*1.02);const steps=cand.slice(-3);const z=mapOK?map.getZoom():10,zf=z<=8?0.6:z>=15?1.6:z<=11?0.6+(z-8)/3*0.4:1+(z-11)/4*0.6;
     const gm2=['comp','chg','dchg','cagr','sf','rent'].includes(m.k);

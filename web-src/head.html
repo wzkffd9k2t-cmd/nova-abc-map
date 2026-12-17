@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Northern Virginia ABC Store Sales Explorer | FY2004–2025</title>
+<title>Northern Virginia ABC Store Sales Explorer | FY2018–2025</title>
 <meta name="description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
 <link rel="canonical" href="https://kgretail.com/abc-nova/">
 <meta name="theme-color" content="#0E0F11">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="kgretail.com">
-<meta property="og:title" content="Northern Virginia ABC Store Sales Explorer | FY2004–2025">
+<meta property="og:title" content="Northern Virginia ABC Store Sales Explorer | FY2018–2025">
 <meta property="og:description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
 <meta property="og:url" content="https://kgretail.com/abc-nova/">
 <meta property="og:image" content="https://kgretail.com/abc-nova/og-1200x630.png">
@@ -17,10 +17,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Map of Virginia ABC store sales in Northern Virginia and Stafford, FY2025, with headline figures">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Northern Virginia ABC Store Sales Explorer | FY2004–2025">
+<meta name="twitter:title" content="Northern Virginia ABC Store Sales Explorer | FY2018–2025">
 <meta name="twitter:description" content="Explore 22 years of Virginia ABC store performance across Northern Virginia and Stafford. Compare individual stores, same-store growth, relocations, lease economics and custom trade areas.">
 <meta name="twitter:image" content="https://kgretail.com/abc-nova/og-1200x630.png">
-<meta name="claude:search" content="Interactive map and analysis of Virginia ABC liquor stores in Northern Virginia and Stafford, FY2004 to FY2025: store-level gross sales, gallons, profit, strict same-store growth, openings, closures and relocations, lease terms from ABC Board materials, trade areas, store comparison and exports. Every figure links to the Virginia ABC annual report page it came from.">
+<meta name="claude:search" content="Interactive map and analysis of Virginia ABC liquor stores in Northern Virginia and Stafford, FY2018 to FY2025: store-level gross sales, gallons, profit, strict same-store growth, openings, closures and relocations, lease terms from ABC Board materials, trade areas, store comparison and exports. Every figure links to the Virginia ABC annual report page it came from.">
 <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data.json?v=2026121502" as="fetch" crossorigin>
@@ -34,6 +34,10 @@ button,select,input{font:inherit;color:inherit}
 a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:2px}
 .app{display:grid;grid-template-columns:var(--lw) minmax(0,1fr) 6px var(--rw);grid-template-rows:44px minmax(0,1fr) auto;height:100vh;height:100dvh}
 .app.lc{--lw:0px}.app.lc #left{display:none}
+.cntrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.cntrow .cnt{margin:2px 0 4px}
+.lcol{background:transparent;border:1px solid var(--rule);color:var(--mut);width:24px;height:22px;padding:0;font:600 14px/1 Inter,sans-serif;cursor:pointer;flex:none}.lcol:hover{color:var(--acc);border-color:var(--acc)}
+#lopen{display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:6;width:18px;height:56px;padding:0;background:var(--s1);border:1px solid var(--rule);border-left:0;color:var(--mut);font:600 14px/1 Inter,sans-serif;cursor:pointer}#lopen:hover{color:var(--acc);border-color:var(--acc)}
+.app.lc #lopen{display:block}
 header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 10px;border-bottom:1px solid var(--rule);background:var(--s1)}
 header .k{font:600 12px var(--mono);color:var(--acc);text-decoration:none;white-space:nowrap}
 header h1{font:600 14px/1 Inter;margin:0;white-space:nowrap}

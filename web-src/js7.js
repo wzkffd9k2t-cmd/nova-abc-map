@@ -1,9 +1,9 @@
 /* ================= state: URL hash ================= */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function saveHash(){if(!D)return;const p=new URLSearchParams();p.set('y',st.y);p.set('c',st.c);p.set('m',st.m);if(st.view!=='store')p.set('v',st.view);if(st.stat!=='op')p.set('s',st.stat);if(st.geo!=='x')p.set('g',st.geo);
+function saveHash(){if(!D)return;const p=new URLSearchParams();p.set('y',st.y);p.set('c',st.c);p.set('m',st.m);if(st.view!=='store')p.set('v',st.view);if(st.stat!=='op')p.set('s',st.stat);
   if(st.j.size)p.set('j',[...st.j].map(j=>JUR.indexOf(j)).join('.'));if(st.gl!=='all')p.set('gl',st.gl);if(st.lbl!=='none')p.set('lb',st.lbl);if(st.bm!=='dark')p.set('bm',st.bm);if(st.disp!=='bubbles')p.set('d',st.disp);
-  if(st.sel)p.set('sel',st.sel);if(st.cmp.length)p.set('cmp',st.cmp.join('.'));if(st.tab!=='market')p.set('t',st.tab);if(st.base!==2015)p.set('b',st.base);if(st.ins!=='top')p.set('i',st.ins);if(!st.lock)p.set('lk','0');
+  if(st.sel)p.set('sel',st.sel);if(st.cmp.length)p.set('cmp',st.cmp.join('.'));if(st.tab!=='market')p.set('t',st.tab);if(st.base!==2019)p.set('b',st.base);if(st.ins!=='top')p.set('i',st.ins);if(!st.lock)p.set('lk','0');
   if(st.ser!=='g')p.set('sr',st.ser);if(st.cmpIdx)p.set('ci','1');if(st.incPartial)p.set('ip','1');if(!st.bench.r||!st.bench.j)p.set('bn',''+st.bench.r+st.bench.j);
   if(mapOK){const cc=map.getCenter();p.set('z',map.getZoom().toFixed(2));p.set('ll',cc.lat.toFixed(4)+','+cc.lng.toFixed(4))}else if(st._view){p.set('z',(+st._view.zoom).toFixed(2));p.set('ll',st._view.center[1].toFixed(4)+','+st._view.center[0].toFixed(4))}
   const areas=st.ta.areas.filter(a=>(a.c&&a.kind==='ring')||(a.poly&&a.kind==='poly'));
@@ -15,7 +15,7 @@ function loadHash(){let s=location.hash.slice(1);if(!s){try{s=localStorage.getIt
   if(p.get('ta2')){try{const o=JSON.parse(b64d(p.get('ta2')));const ar=(o.l||[]).slice(0,3).map((a,i)=>a.p?{kind:'poly',poly:a.p.filter(q=>ok(q[0])&&ok(q[1])),c:null,radii:[],name:a.n||'Custom area'}:{kind:'ring',c:[+a.c[0],+a.c[1]],radii:(a.r||[]).map(Number).filter(x=>x>0&&x<=25),name:a.n||'Area '+(i+1),poly:null}).filter(a=>(a.poly&&a.poly.length>2)||(a.c&&ok(a.c[0])&&ok(a.c[1])&&a.radii.length));
     st.ta.areas=ar;st.ta.act=Math.min(Math.max(0,+o.a||0),Math.max(0,ar.length-1))}catch(e){console.warn('trade-area link could not be read',e)}}
   if(Y.includes(n('y')))st.y=n('y');if(Y.includes(n('c')))st.c=n('c');if(METRICS.some(m=>m.k===p.get('m')))st.m=p.get('m');
-  if(['store','loc'].includes(p.get('v')))st.view=p.get('v');if(['op','latest','closed','relo','new'].includes(p.get('s')))st.stat=p.get('s');if(p.get('g')==='n')st.geo='n';
+  if(['store','loc'].includes(p.get('v')))st.view=p.get('v');if(['op','latest','closed','relo','new'].includes(p.get('s')))st.stat=p.get('s');
   if(p.get('j'))st.j=new Set(p.get('j').split('.').map(i=>JUR[+i]).filter(Boolean));if(['gain','loss'].includes(p.get('gl')))st.gl=p.get('gl');if(['id','sales','growth','metric'].includes(p.get('lb')))st.lbl=p.get('lb');
   if(['street','sat'].includes(p.get('bm')))st.bm=p.get('bm');if(p.get('d')==='heat')st.disp='heat';if(p.get('sel'))st.sel=p.get('sel');if(p.get('cmp'))st.cmp=p.get('cmp').split('.').slice(0,5);
   if(['market','store','compare','trade','insights','leases'].includes(p.get('t')))st.tab=p.get('t');if(Y.includes(n('b')))st.base=n('b');if(INS[p.get('i')])st.ins=p.get('i');if(p.get('lk')==='0')st.lock=false;
@@ -30,17 +30,13 @@ function setTab(t,quiet,noPaint){const was=st.tab;st.tab=t;if(was!==t||quiet)aut
 function paintTab(){const t=st.tab;try{({market:paintMarket,store:paintStore,compare:paintCompare,trade:paintTrade,insights:paintInsights,leases:paintLeases})[t]()}catch(e){console.error(e);$('#p-'+t).innerHTML=`<div class="note err">This panel hit an error: ${esc(e.message)}</div>`}}
 function render(){
   if(st.c>=st.y&&st.y>Y[0])st.c=st.y-1;
-  $('#ysel').value=st.y;$('#csel').value=st.c;$('#msel').value=st.m;$('#mnote').textContent=MNOTE[st.m]||'';
+  $('#ysel').value=st.y;$('#csel').value=st.c;$('#msel').value=st.m;
   $('#lblseg [data-v="growth"]').textContent=({comp:'Same-store',cagr:'CAGR',chg:'Change %'})[growthKey()];
-  $('#glnote').textContent=st.gl==='all'?`Gaining and Losing use ${growthName()} FY${st.c} to FY${st.y}, and filter the map, table, insights and exports together.`:`${scope(st.y).length} of ${population(st.y).length} stores are ${st.gl==='gain'?'gaining':'losing'} by ${growthName()}, FY${st.c} to FY${st.y}. Stores without a value (for example, not same-store) are left out.`;
   {const pj=population(st.y).filter(e=>!st.j.size||st.j.has(jurAt(e,st.y))).length,pr=population(st.y).length;$('#cntline').textContent=`${scope(st.y).length} of ${pj} stores shown${st.j.size?` in ${[...st.j].map(j=>SHORT[j]).join(', ')} (${pr} region-wide)`:''} · FY${st.y}`}
   paintMobHead();
-  setSeg('#viewseg','v',st.view);setSeg('#statseg','v',st.stat);setSeg('#geoseg','v',st.geo);setSeg('#gl','v',st.gl);setSeg('#lblseg','v',st.lbl);setSeg('#bmseg','v',st.bm);setSeg('#dispseg','v',st.disp);
+  setSeg('#viewseg','v',st.view);setSeg('#statseg','v',st.stat);setSeg('#gl','v',st.gl);setSeg('#lblseg','v',st.lbl);setSeg('#bmseg','v',st.bm);setSeg('#dispseg','v',st.disp);
   $$('#juris button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.j==='all'?st.j.size===0:st.j.has(b.dataset.j))));
   $$('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(presetC(b.dataset.p)===st.c)));
-  $('#statnote').textContent={op:'Every store operating in the selected FY, including stores that later closed. No survivor bias.',latest:'Only stores open in FY2025 (survivor view). Totals exclude stores that later closed.',closed:'Stores that closed or moved away. Hollow pins are not operating in the selected FY and sit at their last location.',relo:'Stores with a relocation or address change in their history, operating in the selected FY.',new:`Stores that opened after FY${st.c} and operate in FY${st.y}.`}[st.stat];
-  $('#viewnote').textContent=st.view==='store'?'One entity per ABC store number. Pins move with the store through relocations.':'One entity per physical address. Relocation years are not attributed to either site.';
-  $('#geonote2').textContent=st.geo==='n'?'ABC\'s Northern Virginia district only. Ties to ABC\'s published district subtotal.':'ABC NoVA district plus Stafford County stores from ABC\'s Fredericksburg district.';
   $('#lock').checked=st.lock;$('#cmpn').textContent=st.cmp.length;
   paintMap();paintTab();if($('#tblo').classList.contains('on'))paintTable();saveHash()}
 /* back navigation: opening a store from a map pin, card, table row or chart remembers where you were.
@@ -54,7 +50,7 @@ addEventListener('popstate',()=>{if(HEXSEL)hexClear();if(NAV.length)navRestore()
 function selectEnt(k,fly,noPush){if(!byKey(k))return;
   if(!noPush&&st.sel!==k)navPush();
   st.sel=k;setTab('store');render();const e=byKey(k),L=e&&locAt(e,st.y);if(fly&&L&&L.lat!=null&&mapOK){const mob=innerWidth<=860;map.easeTo({center:[L.lng,L.lat],zoom:Math.max(map.getZoom(),12),padding:mob?{bottom:Math.max(0,(innerHeight-$('#foot').offsetHeight-64)-innerHeight*0.45),top:50,left:0,right:0}:{top:0,bottom:0,left:0,right:0}})}$('#p-store').scrollTop=0}
-function presetC(p){const y=st.y;if(p==='yoy')return y-1;if(p==='19')return 2019;if(p==='10')return y-10;if(p==='peak'){let best=null,bv=-1;for(const t of Y.filter(t=>t<y)){const v=sum(mktSet(t).map(e=>gross(e,t)));if(v>bv){bv=v;best=t}}return best}return null}
+function presetC(p){const y=st.y;if(p==='yoy')return y-1;if(p==='19')return 2019;if(p==='5')return y-5;if(p==='peak'){let best=null,bv=-1;for(const t of Y.filter(t=>t<y)){const v=sum(mktSet(t).map(e=>gross(e,t)));if(v>bv){bv=v;best=t}}return best}return null}
 /* ================= UI wiring ================= */
 let timer=null;
 function stopPlay(){if(timer){clearInterval(timer);timer=null;$('#play').textContent='▶ Play';$('#play').setAttribute('aria-label','Play years')}}
@@ -70,7 +66,7 @@ function initUI(){
   $('#juris').innerHTML=`<button data-j="all">All</button>`+JUR.filter(j=>D.locs.some(l=>l.j===j)).map(j=>`<button data-j="${esc(j)}">${esc(SHORT[j])}</button>`).join('');
   const seg=(id,key,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){fn(b.dataset[key]);render()}};
   seg('#viewseg','v',v=>{const cur=st.sel&&byKey(st.sel);st.view=v;if(cur){if(v==='loc'){const L=cur.kind==='store'?(cur.s.L[st.y]>=0?cur.s.L[st.y]:(cur.s.S?.[st.y]||[])[1]):cur.li;st.sel=L!=null?'L'+L:null}else st.sel=cur.s.key}st.cmp=[];GMAX=calcGmax()});
-  seg('#statseg','v',v=>st.stat=v);seg('#geoseg','v',v=>{st.geo=v;setTimeout(fitScope,0)});seg('#gl','v',v=>st.gl=v);seg('#lblseg','v',v=>st.lbl=v);seg('#dispseg','v',v=>st.disp=v);
+  seg('#statseg','v',v=>st.stat=v);seg('#gl','v',v=>st.gl=v);seg('#lblseg','v',v=>st.lbl=v);seg('#dispseg','v',v=>st.disp=v);
   seg('#bmseg','v',v=>{st.bm=v;applyBasemap()});
   seg('#presets','p',p=>{const c=presetC(p);if(c!=null&&c>=Y[0])st.c=c});
   $('#juris').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=b.dataset.j;if(j==='all')st.j.clear();else st.j.has(j)?st.j.delete(j):st.j.add(j);render();fitScope()};
@@ -92,7 +88,9 @@ function initUI(){
   q.oninput=showS;q.onfocus=showS;q.onkeydown=e=>{if(e.key==='ArrowDown'){hi=Math.min(sg.length-1,hi+1)}else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1)}else if(e.key==='Enter'){pick(hi);return}else if(e.key==='Escape'){box.classList.remove('on');return}else return;e.preventDefault();$$('#sugg div').forEach((d,i)=>d.classList.toggle('hi',i===hi))};
   box.onmousedown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(+d.dataset.i)}};q.onblur=()=>setTimeout(()=>box.classList.remove('on'),150);
   // header
-  $('#lt').onclick=()=>{$('#app').classList.toggle('lc');setTimeout(()=>map&&map.resize(),50)};
+  const setLC=v=>{$('#app').classList.toggle('lc',v);try{localStorage.setItem('abcnova_lc',v?'1':'0')}catch(e){}autoW();setTimeout(()=>map&&map.resize(),50)};
+  $('#lt').onclick=()=>setLC(!$('#app').classList.contains('lc'));$('#lcol').onclick=()=>setLC(true);$('#lopen').onclick=()=>setLC(false);
+  try{if(localStorage.getItem('abcnova_lc')==='1'&&innerWidth>860)$('#app').classList.add('lc')}catch(e){}
   $('#mf').onclick=()=>{$('#app').classList.add('fm');openDialog($('#left'),$('#mf'),true)};$('#mfclose').onclick=()=>{$('#app').classList.remove('fm');closeDialog($('#left'),true)};
   $('#tblb').onclick=()=>{paintTable();openDialog($('#tblo'),$('#tblb'))};$('#tblx').onclick=()=>closeDialog($('#tblo'));
   $('#colb').onclick=()=>$('#cols').classList.toggle('hide');$('#cols').onchange=e=>{const c=e.target.dataset.c;if(!c)return;e.target.checked?tcols.add(c):tcols.delete(c);paintTable()};
@@ -101,7 +99,7 @@ function initUI(){
     const r=e.target.closest('tr[data-k]');if(r){closeDialog($('#tblo'));selectEnt(r.dataset.k,true)}};
   $('#tbl').onkeydown=e=>{const th=e.target.closest('th[data-k]');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sortBy(th.dataset.k,e.shiftKey);return}const r=e.target.closest('tr[data-k]');if(r&&e.key==='Enter'){closeDialog($('#tblo'));selectEnt(r.dataset.k,true)}};
   $('#csvb').onclick=csvTable;$('#xlsb').onclick=xlsTable;
-  const meth=()=>openMeth($('#methb'));$('#methb').onclick=meth;$('#methl').onclick=e=>{e.preventDefault();openMeth($('#methl'))};
+  const meth=()=>openMeth($('#methb'));$('#methb').onclick=meth;
   $('#cmpb').onclick=()=>setTab('compare');
   $('#fsb').onclick=()=>{const el=$('#map');if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>note('Full screen is not available here.'));else note('Full screen is not available here.')};
   $('#linkb').onclick=()=>{saveHash();const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>note('Link copied. It opens this exact view.')).catch(()=>{prompt('Copy this link:',u)})};
@@ -141,9 +139,17 @@ function fitScope(){if(!mapOK)return;const pts=scope(st.y).map(e=>locAt(e,st.y))
 function marketView(){st.j.clear();st.gl='all';st.stat='op';st.geo='x';st.sel=null;if(innerWidth>860)setTab('market',true);render();if(mapOK)map.fitBounds(NOVA_BOUNDS,{padding:innerWidth<=860?{top:60,bottom:120,left:24,right:24}:24,duration:600})}
 function paintMobHead(){const el=$('#mhd');if(!el||!D)return;const h=mktHead();el.innerHTML=`<span class="mono">FY${st.y}</span> <b class="mono">${money(h.T)}</b> <span class="mono ${cls(h.tg)}">${pct(h.tg)}</span> <span class="mut">vs FY${st.c}</span> · same-store <span class="mono ${cls(h.cg)}">${pct(h.cg)}</span> · <span class="mono">${h.N}</span> stores`}
 function calcGmax(){let m=1;for(const e of ENT())for(const y of Y){const g=gross(e,y);if(g>m)m=g}return m}
+// KG: data shown from FY2018 on. Years before FY0 are dropped at load, with the events, moves and flags in them;
+// stores that closed before FY0 drop out. The data file keeps every year.
+const FY0=2018;
+function trimFY(d,f0){const keep=o=>{const r={};for(const t in o||{})if(+t>=f0)r[t]=o[t];return r};
+  d.meta.years=d.meta.years.filter(t=>+t>=f0);
+  d.stores=d.stores.filter(s=>s.last>=f0).map(s=>{s.y=keep(s.y);s.L=keep(s.L);s.F=keep(s.F);s.dist=keep(s.dist);if(s.S)s.S=keep(s.S);
+    s.moves=(s.moves||[]).filter(m=>m.fy>=f0);s.events=(s.events||[]).filter(v=>v.fy>=f0);if(s.opened&&s.opened.fy<f0)delete s.opened;
+    s.first=Math.max(s.first,f0);s.relocated=s.moves.length>0;return s}).filter(s=>Object.keys(s.y).length)}
 function buildEntities(){
   STO=D.stores.map(s=>({kind:'store',key:s.key,s,y:s.y,F:s.F}));
-  LOC=D.locs.map((l,li)=>{const s=D.stores.find(x=>x.key===l.k);const y={},F={};for(const t in s.L)if(s.L[t]===li){y[t]=s.y[t];if(s.F[t])F[t]=s.F[t].replace(/[ru]/g,'')}return{kind:'loc',key:'L'+li,li,s,y,F}}).filter(e=>Object.keys(e.y).length);
+  LOC=D.locs.map((l,li)=>{const s=D.stores.find(x=>x.key===l.k);if(!s)return null;const y={},F={};for(const t in s.L)if(s.L[t]===li){y[t]=s.y[t];if(s.F[t])F[t]=s.F[t].replace(/[ru]/g,'')}return{kind:'loc',key:'L'+li,li,s,y,F}}).filter(e=>e&&Object.keys(e.y).length);
   for(const e of STO)for(const t in e.y)if(e.s.L[t]===-1){} // split years stay with the store only
   LEASE={};for(const l of D.leases){(LEASE[l.store]=LEASE[l.store]||[]).push(l)}
   // leases attach to the open store with that number
@@ -152,11 +158,11 @@ async function boot(){
   $('#msin').innerHTML='<div class="mono mut">Loading store data…</div>';
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
-    const [d,c]=await Promise.all([fetch('data.json?v=2026121502',{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('the store data returned HTTP '+r.status);return r.json()}),fetch('counties.json',{signal:ctl.signal}).then(r=>r.ok?r.json():{type:'FeatureCollection',features:[]}).catch(()=>({type:'FeatureCollection',features:[]}))]);
+    const [d,c]=await Promise.all([fetch('data.json?v=2026121502',{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('the store data returned HTTP '+r.status);return r.json()}),fetch('borders.json?v=2026121701',{signal:ctl.signal}).then(r=>r.ok?r.json():{type:'FeatureCollection',features:[]}).catch(()=>({type:'FeatureCollection',features:[]}))]);
     clearTimeout(to);
     if(!d||!Array.isArray(d.stores)||!d.stores.length)throw new Error('the store data file is empty');
     if(!d.locs)throw new Error('an older copy of the store data was served; reload the page');
-    D=d;Y=D.meta.years.map(Number);_cty=c;buildEntities();
+    D=d;trimFY(D,FY0);Y=D.meta.years.map(Number);window._BORD=c;_cty={type:'FeatureCollection',features:(c.features||[]).filter(f=>f.properties.kind==='unit')};buildEntities();
   }catch(e){$('#msin').innerHTML=`<div class="err">Could not load the store data: ${esc(e.name==='AbortError'?'request timed out':e.message)}.</div><div class="btns" style="justify-content:center"><button class="btn" id="dretry">Retry</button></div>`;$('#dretry').onclick=boot;return}
   loadHash();GMAX=calcGmax();initUI();setTab(st.tab,true,true);render();
   $('#msin').innerHTML='<div class="mono mut">Starting map…</div>';
