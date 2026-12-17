@@ -2,7 +2,7 @@
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function saveHash(){if(!D)return;const p=new URLSearchParams();p.set('y',st.y);p.set('c',st.c);p.set('m',st.m);if(st.view!=='store')p.set('v',st.view);if(st.stat!=='op')p.set('s',st.stat);
-  if(st.j.size)p.set('j',[...st.j].map(j=>JUR.indexOf(j)).join('.'));if(st.gl!=='all')p.set('gl',st.gl);if(st.lbl!=='none')p.set('lb',st.lbl);if(st.bm!=='dark')p.set('bm',st.bm);if(st.disp!=='bubbles')p.set('d',st.disp);
+  if(st.j.size)p.set('j',[...st.j].map(j=>JUR.indexOf(j)).join('.'));if(st.gl!=='all')p.set('gl',st.gl);if(st.lbl!=='none')p.set('lb',st.lbl);if(st.bm!=='dark')p.set('bm',st.bm);if(st.disp!=='bubbles')p.set('d',st.disp);if(st.pc.m!=='g')p.set('pm',st.pc.m);if(st.pc.geo!=='m')p.set('pg',st.pc.geo);if(st.pc.stores)p.set('ps','1');if(st.pc.sel)p.set('pa',st.pc.sel);if(st.mj)p.set('mj','1');
   if(st.sel)p.set('sel',st.sel);if(st.cmp.length)p.set('cmp',st.cmp.join('.'));if(st.tab!=='market')p.set('t',st.tab);if(st.base!==2019)p.set('b',st.base);if(st.ins!=='top')p.set('i',st.ins);if(!st.lock)p.set('lk','0');
   if(st.ser!=='g')p.set('sr',st.ser);if(st.cmpIdx)p.set('ci','1');if(st.incPartial)p.set('ip','1');if(!st.bench.r||!st.bench.j)p.set('bn',''+st.bench.r+st.bench.j);
   if(mapOK){const cc=map.getCenter();p.set('z',map.getZoom().toFixed(2));p.set('ll',cc.lat.toFixed(4)+','+cc.lng.toFixed(4))}else if(st._view){p.set('z',(+st._view.zoom).toFixed(2));p.set('ll',st._view.center[1].toFixed(4)+','+st._view.center[0].toFixed(4))}
@@ -17,24 +17,24 @@ function loadHash(){let s=location.hash.slice(1);if(!s){try{s=localStorage.getIt
   if(Y.includes(n('y')))st.y=n('y');if(Y.includes(n('c')))st.c=n('c');if(METRICS.some(m=>m.k===p.get('m')))st.m=p.get('m');
   if(['store','loc'].includes(p.get('v')))st.view=p.get('v');if(['op','latest','closed','relo','new'].includes(p.get('s')))st.stat=p.get('s');
   if(p.get('j'))st.j=new Set(p.get('j').split('.').map(i=>JUR[+i]).filter(Boolean));if(['gain','loss'].includes(p.get('gl')))st.gl=p.get('gl');if(['id','sales','growth','metric'].includes(p.get('lb')))st.lbl=p.get('lb');
-  if(['street','sat'].includes(p.get('bm')))st.bm=p.get('bm');if(p.get('d')==='heat')st.disp='heat';if(p.get('sel'))st.sel=p.get('sel');if(p.get('cmp'))st.cmp=p.get('cmp').split('.').slice(0,5);
-  if(['market','store','compare','trade','insights','leases'].includes(p.get('t')))st.tab=p.get('t');if(Y.includes(n('b')))st.base=n('b');if(INS[p.get('i')])st.ins=p.get('i');if(p.get('lk')==='0')st.lock=false;
+  if(['street','sat'].includes(p.get('bm')))st.bm=p.get('bm');if(['heat','pc'].includes(p.get('d')))st.disp=p.get('d');if(['gal','rps'].includes(p.get('pm')))st.pc.m=p.get('pm');if(p.get('pg')==='j')st.pc.geo='j';if(p.get('ps')==='1')st.pc.stores=true;if(/^(ffx|pw|arl|alx|lou|sta|j\d)$/.test(p.get('pa')||''))st.pc.sel=p.get('pa');if(p.get('mj')==='1')st.mj=true;if(p.get('sel'))st.sel=p.get('sel');if(p.get('cmp'))st.cmp=p.get('cmp').split('.').slice(0,5);
+  if(['market','store','compare','trade','percap','insights','leases'].includes(p.get('t')))st.tab=p.get('t');if(Y.includes(n('b')))st.base=n('b');if(INS[p.get('i')])st.ins=p.get('i');if(p.get('lk')==='0')st.lock=false;
   if(p.get('ll')){const [a,b]=p.get('ll').split(',').map(Number);if(ok(a)&&ok(b))st._view={center:[b,a],zoom:n('z')||10}}
   if(p.get('ta')&&!p.get('ta2'))st.ta.areas=p.get('ta').split('|').slice(0,3).map((t,i)=>{const v=t.slice(1).split('~').map(Number);if(t[0]==='p'){const poly=[];for(let k=0;k+1<v.length;k+=2)poly.push([v[k],v[k+1]]);return{kind:'poly',poly,name:'Custom area'}}return{kind:'ring',c:[v[0],v[1]],radii:v.slice(2).filter(x=>x>0),name:'Area '+(i+1)}}).filter(a=>(a.poly&&a.poly.length>2)||(a.c&&ok(a.c[0])))}
 /* ================= render ================= */
 let toastT=null;function note(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22262B;border:1px solid #F7931A;padding:8px 12px;z-index:90;font-size:12px;max-width:90vw';document.body.appendChild(el)}el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',4200)}
 function setSeg(sel,attr,v){$$(sel+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(v))))}
-function autoW(){if(innerWidth<=860||st.rwManual)return;const wide=['compare','leases','trade'].includes(st.tab);const lw=$('#left').offsetWidth||0;const avail=innerWidth-lw-6-520;
+function autoW(){if(innerWidth<=860||st.rwManual)return;const wide=['compare','leases','trade','percap'].includes(st.tab);const lw=$('#left').offsetWidth||0;const avail=innerWidth-lw-6-520;
   if(wide&&avail>440)document.documentElement.style.setProperty('--rw',Math.min(700,avail)+'px');else document.documentElement.style.removeProperty('--rw');setTimeout(()=>map&&map.resize(),60)}
 function setTab(t,quiet,noPaint){const was=st.tab;st.tab=t;if(was!==t||quiet)autoW();if(t==='compare'&&was!==t&&st.cmp.length)setTimeout(()=>fitKeys(st.cmp),80);$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(!noPaint)paintTab();if(!quiet&&innerWidth<=860&&!$('#right').classList.contains('half')&&!$('#right').classList.contains('full'))$('#right').classList.add('half');saveHash()}
-function paintTab(){const t=st.tab;try{({market:paintMarket,store:paintStore,compare:paintCompare,trade:paintTrade,insights:paintInsights,leases:paintLeases})[t]()}catch(e){console.error(e);$('#p-'+t).innerHTML=`<div class="note err">This panel hit an error: ${esc(e.message)}</div>`}}
+function paintTab(){const t=st.tab;try{({market:paintMarket,store:paintStore,compare:paintCompare,trade:paintTrade,percap:paintPercap,insights:paintInsights,leases:paintLeases})[t]()}catch(e){console.error(e);$('#p-'+t).innerHTML=`<div class="note err">This panel hit an error: ${esc(e.message)}</div>`}}
 function render(){
   if(st.c>=st.y&&st.y>Y[0])st.c=st.y-1;
   $('#ysel').value=st.y;$('#csel').value=st.c;$('#msel').value=st.m;
   $('#lblseg [data-v="growth"]').textContent=({comp:'Same-store',cagr:'CAGR',chg:'Change %'})[growthKey()];
   {const pj=population(st.y).filter(e=>!st.j.size||st.j.has(jurAt(e,st.y))).length,pr=population(st.y).length;$('#cntline').textContent=`${scope(st.y).length} of ${pj} stores shown${st.j.size?` in ${[...st.j].map(j=>SHORT[j]).join(', ')} (${pr} region-wide)`:''} · FY${st.y}`}
   paintMobHead();
-  setSeg('#viewseg','v',st.view);setSeg('#statseg','v',st.stat);setSeg('#gl','v',st.gl);setSeg('#lblseg','v',st.lbl);setSeg('#bmseg','v',st.bm);setSeg('#dispseg','v',st.disp);
+  setSeg('#viewseg','v',st.view);setSeg('#statseg','v',st.stat);setSeg('#gl','v',st.gl);setSeg('#lblseg','v',st.lbl);setSeg('#bmseg','v',st.bm);setSeg('#dispseg','v',st.disp);setSeg('#pcm','v',st.pc.m);setSeg('#pcg','v',st.pc.geo);$('#pcs').checked=st.pc.stores;$('#pcbar').classList.toggle('hide',st.disp!=='pc');$('#app').classList.toggle('pcm',st.disp==='pc');
   $$('#juris button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.j==='all'?st.j.size===0:st.j.has(b.dataset.j))));
   $$('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(presetC(b.dataset.p)===st.c)));
   $('#lock').checked=st.lock;$('#cmpn').textContent=st.cmp.length;
@@ -43,7 +43,7 @@ function render(){
    The on-screen Back button, Escape, the store's close button and the phone or browser back gesture all return there. */
 const NAV=[];
 function navPush(){NAV.push({t:st.tab,sel:st.sel,sc:($('#p-'+st.tab)||{}).scrollTop||0});if(NAV.length>40)NAV.shift();try{history.pushState({abcnav:NAV.length},'',location.href)}catch(e){}}
-function navLabel(){const p=NAV[NAV.length-1];if(!p)return'Market';if(p.sel&&p.t==='store'){const e=byKey(p.sel);return e?'Store #'+e.s.id:'Store'}return({market:'Market',compare:'Compare',trade:'Trade area',insights:'Insights',leases:'Leases',store:'Store detail'})[p.t]||'Market'}
+function navLabel(){const p=NAV[NAV.length-1];if(!p)return'Market';if(p.sel&&p.t==='store'){const e=byKey(p.sel);return e?'Store #'+e.s.id:'Store'}return({market:'Market',compare:'Compare',trade:'Trade area',percap:'Per capita',insights:'Insights',leases:'Leases',store:'Store detail'})[p.t]||'Market'}
 function navBack(){if(NAV.length){history.back();return}st.sel=null;setTab('market');render()}
 function navRestore(){const p=NAV.pop();if(!p)return;st.sel=p.sel;setTab(p.t);render();setTimeout(()=>{const P=$('#p-'+p.t);if(P)P.scrollTop=p.sc},60)}
 addEventListener('popstate',()=>{if(HEXSEL)hexClear();if(NAV.length)navRestore()});
@@ -66,21 +66,22 @@ function initUI(){
   $('#juris').innerHTML=`<button data-j="all">All</button>`+JUR.filter(j=>D.locs.some(l=>l.j===j)).map(j=>`<button data-j="${esc(j)}">${esc(SHORT[j])}</button>`).join('');
   const seg=(id,key,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){fn(b.dataset[key]);render()}};
   seg('#viewseg','v',v=>{const cur=st.sel&&byKey(st.sel);st.view=v;if(cur){if(v==='loc'){const L=cur.kind==='store'?(cur.s.L[st.y]>=0?cur.s.L[st.y]:(cur.s.S?.[st.y]||[])[1]):cur.li;st.sel=L!=null?'L'+L:null}else st.sel=cur.s.key}st.cmp=[];GMAX=calcGmax()});
-  seg('#statseg','v',v=>st.stat=v);seg('#gl','v',v=>st.gl=v);seg('#lblseg','v',v=>st.lbl=v);seg('#dispseg','v',v=>st.disp=v);
+  seg('#statseg','v',v=>st.stat=v);seg('#gl','v',v=>st.gl=v);seg('#lblseg','v',v=>st.lbl=v);seg('#dispseg','v',v=>{const was=st.disp;st.disp=v;if(v==='pc'&&was!=='pc')setTab('percap',isMob(),true);else if(v!=='pc'&&st.tab==='percap')setTab('market',isMob(),true)});
+  seg('#pcm','v',v=>st.pc.m=v);seg('#pcg','v',v=>{st.pc.geo=v;st.pc.sel=null;st.pc.off=[]});$('#pcs').onchange=e=>{st.pc.stores=e.target.checked;render()};
   seg('#bmseg','v',v=>{st.bm=v;applyBasemap()});
   seg('#presets','p',p=>{const c=presetC(p);if(c!=null&&c>=Y[0])st.c=c});
   $('#juris').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=b.dataset.j;if(j==='all')st.j.clear();else st.j.has(j)?st.j.delete(j):st.j.add(j);render();fitScope()};
   $('#mktview').onclick=marketView;$('#memptyb').onclick=marketView;
   $('#msel').onchange=e=>{st.m=e.target.value;render()};
   $('#ysel').onchange=e=>{st.y=+e.target.value;render()};$('#csel').onchange=e=>{st.c=+e.target.value;if(st.c>=st.y)note('Compare year must be earlier than the selected year.');render()};
-  $('#right').addEventListener('click',e=>{if(e.target.closest('a,button,input,select,label'))return;const r=e.target.closest('tr[data-k]');if(r){selectEnt(r.dataset.k,true);return}const j=e.target.closest('tr[data-j]');if(j){const k=j.dataset.j;st.j.has(k)&&st.j.size===1?st.j.clear():(st.j.clear(),st.j.add(k));render();fitScope()}});
+  $('#right').addEventListener('click',e=>{const ps=e.target.closest('.pcstrip');if(ps){st.disp='pc';st.pc.geo='m';st.pc.sel=ps.dataset.pa;setTab('percap',false,true);render();pcFit(ps.dataset.pa);return}if(e.target.closest('a,button,input,select,label'))return;const r=e.target.closest('tr[data-k]');if(r){selectEnt(r.dataset.k,true);return}const j=e.target.closest('tr[data-j]');if(j){const ks=j.dataset.j.split('|').filter(k=>D.locs.some(l=>l.j===k));const same=ks.length===st.j.size&&ks.every(k=>st.j.has(k));st.j.clear();if(!same)ks.forEach(k=>st.j.add(k));render();fitScope()}});
   $('#mhd').onclick=()=>{setTab('market');$('#right').classList.remove('full');$('#right').classList.add('half')};
   $('#play').onclick=togglePlay;$('#spd').onchange=e=>{st.spd=+e.target.value;if(timer){stopPlay();togglePlay()}};$('#lock').onchange=e=>{st.lock=e.target.checked;render()};
   $('#toolsb').onclick=e=>{e.stopPropagation();const o=!$('#mtools').classList.contains('to');$('#mtools').classList.toggle('to',o);$('#toolsb').setAttribute('aria-expanded',String(o))};
   document.addEventListener('click',e=>{if(!e.target.closest('#toolseg,#taseg')){$('#mtools').classList.remove('to');$('#toolsb').setAttribute('aria-expanded','false')}});
   $('#taseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#mtools').classList.remove('to');$('#toolsb').setAttribute('aria-expanded','false');if(b.dataset.v==='ta'){st.ta.mode=st.ta.mode==='pin'?null:'pin';if(st.ta.mode){note('Click the map to drop a trade-area pin.');if(!actA()||actA().c||actA().poly){}}setSeg('#taseg','v',st.ta.mode?'ta':'');setTab('trade')}else startPoly()};
   $('#polyseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='finish')finishPoly();else{st.ta.mode=null;st.ta.draft=[];$('#polyseg').classList.add('hide');paintTA();paintTrade()}};
-  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='percap'&&st.disp!=='pc'){st.disp='pc';setTab('percap',false,true);render();return}setTab(b.dataset.t)};
   // search with suggestions (fixes stale detail panel: every pick re-renders the store pane)
   let sg=[],hi=0;const q=$('#q'),box=$('#sugg');
   const showS=()=>{sg=search(q.value);hi=0;box.innerHTML=sg.map((e,i)=>`<div data-i="${i}" class="${i===0?'hi':''}"><b class="mono">#${e.s.id}</b> ${esc(e.s.addr)} <span class="mut">${esc(SHORT[e.s.juris]||'')}${e.s.status!=='open'?' · '+e.s.status:''}</span></div>`).join('')||(q.value.trim()?'<div class="mut">No store matches</div>':'');box.classList.toggle('on',!!q.value.trim())};
@@ -106,7 +107,7 @@ function initUI(){
   $('#moreb').onclick=()=>{const m=$('#moremenu');if(m){m.remove();return}const d=document.createElement('div');d.id='moremenu';d.style.cssText='position:fixed;top:50px;right:6px;z-index:80;background:#131518;border:1px solid #2C3036;display:grid;min-width:200px';
     d.innerHTML=['Compare','Data & Methodology','Copy link','LinkedIn image 1200×630','Slide image 1920×1080','Selection CSV','Market view (clear filters)'].map((t,i)=>`<button class="hb" style="border:0;border-bottom:1px solid #2C3036;text-align:left;border-radius:0" data-i="${i}">${t}</button>`).join('');document.body.appendChild(d);
     d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.remove();[()=>setTab('compare'),meth,()=>$('#linkb').onclick(),()=>exportImage('li'),()=>exportImage('pr'),csvSelection,marketView][+b.dataset.i]()}};
-  $('#resetb').onclick=()=>{Object.assign(st,{view:'store',stat:'op',geo:'x',gl:'all',lbl:'none',disp:'bubbles',m:'g',lock:true});st.j.clear();GMAX=calcGmax();render();fitScope()};
+  $('#resetb').onclick=()=>{Object.assign(st,{view:'store',stat:'op',geo:'x',gl:'all',lbl:'none',disp:'bubbles',m:'g',lock:true,mj:false});Object.assign(st.pc,{m:'g',geo:'m',stores:false,sel:null,off:[]});if(st.tab==='percap')setTab('market',true,true);st.j.clear();GMAX=calcGmax();render();fitScope()};
   $$('#pngm button').forEach(b=>b.onclick=()=>exportImage(b.dataset.f));
   $('#legend').onclick=()=>$('#legend').classList.toggle('x');$('#legend').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#legend').classList.toggle('x')}};
   // panel resize (desktop)
@@ -160,11 +161,12 @@ async function boot(){
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
     const [d,c]=await Promise.all([fetch('data.json?v=2026121502',{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('the store data returned HTTP '+r.status);return r.json()}),fetch('borders.json?v=2026121701',{signal:ctl.signal}).then(r=>r.ok?r.json():{type:'FeatureCollection',features:[]}).catch(()=>({type:'FeatureCollection',features:[]}))]);
     clearTimeout(to);
+    try{const [pc,c10]=await Promise.all([fetch('percap.json?v=2026121701').then(r=>r.ok?r.json():null),fetch('counties.json').then(r=>r.ok?r.json():null)]);if(pc&&pc.jur){pc.years=pc.years.filter(t=>t>=FY0);PC=pc}CTY10=c10}catch(e){console.warn('per capita data did not load',e)}
     if(!d||!Array.isArray(d.stores)||!d.stores.length)throw new Error('the store data file is empty');
     if(!d.locs)throw new Error('an older copy of the store data was served; reload the page');
     D=d;trimFY(D,FY0);Y=D.meta.years.map(Number);window._BORD=c;_cty={type:'FeatureCollection',features:(c.features||[]).filter(f=>f.properties.kind==='unit')};buildEntities();
   }catch(e){$('#msin').innerHTML=`<div class="err">Could not load the store data: ${esc(e.name==='AbortError'?'request timed out':e.message)}.</div><div class="btns" style="justify-content:center"><button class="btn" id="dretry">Retry</button></div>`;$('#dretry').onclick=boot;return}
-  loadHash();GMAX=calcGmax();initUI();setTab(st.tab,true,true);render();
+  loadHash();if(!PC){if(st.disp==='pc')st.disp='bubbles';if(st.tab==='percap')st.tab='market'}GMAX=calcGmax();initUI();if(!PC){const b=$('#dispseg [data-v="pc"]');if(b){b.disabled=true;b.title='Population data did not load'}const tb=$('#tabs [data-t="percap"]');if(tb)tb.classList.add('hide')}setTab(st.tab,true,true);render();
   $('#msin').innerHTML='<div class="mono mut">Starting map…</div>';
   // the map library loads after the panels have rendered, so figures appear first
   const go=()=>loadLib('maplibre').then(()=>{try{initMap(_cty)}catch(e){showMapFallback(e.message)}}).catch(()=>showMapFallback('the map library could not be downloaded'));
@@ -175,7 +177,7 @@ const LIBS={maplibre:{js:'lib/maplibre-gl-4.7.1.js',css:'lib/maplibre-gl-4.7.1.c
 function loadLib(k){const L=LIBS[k];if(window[L.g])return Promise.resolve();if(_lib[k])return _lib[k];
   const c=document.createElement('link');c.rel='stylesheet';c.href=L.css;document.head.appendChild(c);
   return _lib[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.js;s.async=true;s.onload=res;s.onerror=()=>{_lib[k]=null;rej(new Error(k+' did not load'))};document.head.appendChild(s)})}
-if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,hexSelect,hexClear,hexsel:()=>HEXSEL,selectEnt,navBack,NAV,hex:()=>HEX,mktSet,gross,jurAt,oper,val};
+if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,hexSelect,hexClear,hexsel:()=>HEXSEL,selectEnt,navBack,NAV,hex:()=>HEX,mktSet,gross,jurAt,oper,val,pc:{areas:pcAreas,row:pcRow,region:pcRegion,dom:pcDomain,ranks:pcRanks,data:()=>PC,select:pcSelect,filter:pcFilterStores},seq:seqC,colorOf,M,domainFor,setTab};
 boot();
 }
 </script>

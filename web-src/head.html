@@ -94,7 +94,7 @@ tr.on td{background:#2a1d0c}
 .tag{display:inline-block;font:600 10px/14px var(--mono);border-radius:2px;padding:0 4px;margin-left:4px;vertical-align:1px;white-space:nowrap}
 .tag.r{background:#1d3550;color:#BFDBFF}.tag.a{background:#4a2f0c;color:#FFD199}.tag.c{background:#4a1d22;color:#FFB3BA}.tag.n{background:#123b2b;color:#9FF0CB}.tag.g{background:var(--s3);color:var(--mut)}
 .tabs{display:flex;border-bottom:1px solid var(--rule);background:var(--s1);overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 10px 8px;cursor:pointer;color:var(--mut);font-weight:600;font-size:12px;white-space:nowrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 6px 8px;flex:1 0 auto;cursor:pointer;color:var(--mut);font-weight:600;font-size:12px;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .pane{display:none;overflow:auto;padding:8px 12px 28px;flex:1}
 .pane.on{display:block}
@@ -108,6 +108,16 @@ tr.on td{background:#2a1d0c}
 #legend.hx .ends3{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;margin-top:4px;font:500 10.5px/13px var(--mono);color:var(--mut)}#legend.hx .ends3 span:nth-child(2){text-align:center}#legend.hx .ends3 span:last-child{text-align:right}
 #legend.hx .hexk,#legend.hx .hn2{display:none}#legend.hx.x .hexk{display:grid}#legend.hx.x .hn2{display:block}
 #legend.hx .hexk{margin-top:7px;gap:3px}#legend.hx .hexk i{width:22px;height:10px;clip-path:none;border-radius:1px}#legend.hx .hexk span.on{color:var(--ink);font-weight:600}
+#pcbar{top:50px;left:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:none;border:0;max-width:calc(100% - 70px)}
+#pcbar .seg{background:rgba(14,15,17,.9);border:1px solid var(--rule);padding:2px;gap:2px;border-radius:6px;flex-wrap:nowrap}
+#pcbar .seg button{border:0;background:transparent;border-radius:4px;white-space:nowrap}#pcbar .seg button[aria-pressed=true]{background:rgba(247,147,26,.12);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#pcbar .pcs{display:flex;align-items:center;gap:6px;background:rgba(14,15,17,.9);border:1px solid var(--rule);border-radius:6px;padding:5px 9px;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.app.pcm #msel,.app.pcm #gl,.app.pcm #lblseg{opacity:.4;pointer-events:none}
+#legend.pcl{max-width:320px}#legend.pcl .ends span{max-width:48%}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.chip{display:inline-flex;align-items:center;gap:5px;font:500 11px Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--rule);border-radius:12px;padding:3px 8px;cursor:pointer}.chip i{width:10px;height:3px;border-radius:2px;display:inline-block}.chip[aria-pressed=false]{opacity:.45}.chip[aria-pressed=false] i{background:var(--mut)!important}
+table.pct th[data-pk]{cursor:pointer}table.pct tr.tot td{font-weight:600;border-top:1px solid var(--rule)}i.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+td.up{color:var(--up)}td.down{color:var(--down)}
+.pcstrip{display:block;width:100%;text-align:left;margin:6px 0 2px;padding:6px 9px;background:var(--s2);border:1px solid var(--rule);border-left:3px solid var(--acc);color:var(--ink);font:12px/17px Inter,sans-serif;border-radius:4px;cursor:pointer}.pcstrip:hover{border-color:var(--acc)}
 #hexcard{top:52px;left:8px;width:272px;border-radius:8px;padding:10px 12px 9px;background:rgba(14,15,17,.94);z-index:8}
 #hexcard .hh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px}#hexcard .hn{font:600 13px/17px Inter;color:var(--ink)}#hexcard .hs2{font-size:11px;line-height:15px;color:var(--mut);margin-top:1px}
 #hexcard .hx{background:none;border:0;color:var(--mut);font-size:15px;cursor:pointer;min-width:32px;min-height:32px;margin:-6px -8px 0 0}
@@ -257,6 +267,10 @@ table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
  #legend.hx{width:auto;right:auto;max-width:calc(100% - 64px);bottom:6px;left:6px;padding:7px 9px 6px}
  #legend.hx .hexk span{font-size:10.5px}
  #hexcard{top:auto;bottom:74px;left:6px;right:6px;width:auto}
+ #pcbar{top:78px;left:6px;right:6px;max-width:none;gap:4px}
+ #pcbar .seg button{min-height:34px;padding:5px 8px;font-size:11.5px}
+ #pcbar .pcs{padding:6px 8px;font-size:11.5px}
+ #legend.pcl{max-width:calc(100% - 64px)}
 }
 #grab{display:none}
 @media (max-width:600px){.cmpw{display:none}.cmpc{display:block}}

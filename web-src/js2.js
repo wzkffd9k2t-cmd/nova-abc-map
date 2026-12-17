@@ -1,5 +1,7 @@
 /* ================= colour / scales ================= */
-const SEQ=['#303E66','#48597C','#69738A','#908A87','#BD9F6B','#E9B64F','#FFE78B']; // same palette as the hex heat map
+// sequential bubble ramp (Gemini "Tuned Cividis"): low end lifted so small bubbles read on the dark basemap; deeper gold on light street tiles
+const SEQ_D=['#46639A','#5E7BA3','#8F959C','#C7A666','#EDB949','#FFF099'],SEQ_S=['#344E82','#4D6B96','#7B838D','#B69148','#D99E26','#F2C94C'];
+const seqC=()=>st.bm==='street'?SEQ_S:SEQ_D;
 const DIV=['#F0616D','#A8444D','#8A8F98','#2F8A66','#3DDC97'];
 const NODATA='#2a2d33',EXCL='#2a2d33';
 const lerp=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),z=p(b);return'#'+x.map((c,i)=>Math.round(c+(z[i]-c)*t).toString(16).padStart(2,'0')).join('')};
@@ -15,7 +17,7 @@ function domainFor(m){
   return _dom[key]=d}
 let GMAX=1;
 function gmaxNow(){if(st.lock)return GMAX;return Math.max(1,...ENT().filter(e=>inScope(e,st.y,{stat:1})).map(e=>gross(e,st.y)||0))}
-function colorOf(m,v,d){if(!ok(v))return NODATA;if(m.cat)return EVTC[v]||'#4a4e56';let t=(v-d[0])/((d[1]-d[0])||1);if(m.div)t=(v/(Math.max(Math.abs(d[0]),Math.abs(d[1]))||1)+1)/2;if(m.rev)t=1-t;return m.div?ramp(DIV,t):ramp(SEQ,t)}
+function colorOf(m,v,d){if(!ok(v))return NODATA;if(m.cat)return EVTC[v]||'#4a4e56';let t=(v-d[0])/((d[1]-d[0])||1);if(m.div)t=(v/(Math.max(Math.abs(d[0]),Math.abs(d[1]))||1)+1)/2;if(m.rev)t=1-t;return m.div?ramp(DIV,t):ramp(seqC(),t)}
 /* ================= features ================= */
 function features(){
   const m=M(),y=st.y,d=domainFor(m),gm=gmaxNow();st.dom=d;
@@ -24,14 +26,15 @@ function features(){
   const fs=[];
   for(const e of es){const L=locAt(e,y);if(!L||L.lat==null)continue;
     const g=gross(e,y)||0,v=m.get(e,y),op=oper(e,y),f=flags(e,y);
-    const ex=op&&!ok(v)&&(growthM||m.k==='sf'||m.k==='rent')?1:0; // operating but excluded by the metric's rule
+    const ex=op&&!ok(v)&&m.k==='comp'?1:0; // purple outline means excluded by the strict same-store rule, nothing else
+    const part=op&&['chg','dchg','cagr'].includes(m.k)&&ok(v)&&!compOK(e,y,st.c)?1:0; // growth window includes a partial year (opening, relocation, closure)
     const gv=gm2.get(e,y),why=gk==='comp'&&!ok(gv)&&op?exShort(e,y,st.c):'';
     let lb='';if(st.lbl==='id')lb=String(e.s.id);else if(st.lbl==='sales')lb=op?money(g):'';
-    else if(st.lbl==='growth')lb=op?(ok(gv)?pct(gv,gk==='cagr'?1:0):(why||'N/A')):'';
-    else if(st.lbl==='metric')lb=op?(m.cat?(v?({open:'NEW',close:'CLOSED',relo:'RELO'})[v]:''):ok(v)?m.f(v):(m.k==='comp'?exShort(e,y,st.c):'N/A')):'';
+    else if(st.lbl==='growth')lb=op?(ok(gv)?pct(gv,gk==='cagr'?1:0)+(gk!=='comp'&&!compOK(e,y,st.c)?'*':''):(why||'N/A')):'';
+    else if(st.lbl==='metric')lb=op?(m.cat?(v?({open:'NEW',close:'CLOSED',relo:'RELO'})[v]:''):ok(v)?m.f(v)+(part?'*':''):(m.k==='comp'?exShort(e,y,st.c):'N/A')):'';
     const ci=st.cmp.indexOf(e.key);const pri=e.key===st.sel?3:ci>=0?2:0;
     const hv=op?(hk==='g'?g:val(e,y,hk)):0;
-    fs.push({type:'Feature',id:fs.length,geometry:{type:'Point',coordinates:[L.lng,L.lat]},properties:{key:e.key,c:ex?EXCL:colorOf(m,v,d),r:op?3+18*Math.sqrt(g/gm):5,g,hw:ok(hv)&&hv>0?hv/hmax:0,op:op?1:0,ex,ap:/approx|nonexact|none/.test(L.g)?1:0,sp:/[ocrutzi]/.test(f)?1:0,lb,pri,lp:pri?-pri:1-g/gm,cc:ci>=0?CCOL[ci]:'',id:String(e.s.id)}})}
+    fs.push({type:'Feature',id:fs.length,geometry:{type:'Point',coordinates:[L.lng,L.lat]},properties:{key:e.key,part,c:ex?EXCL:colorOf(m,v,d),r:op?3+18*Math.sqrt(g/gm):5,g,hw:ok(hv)&&hv>0?hv/hmax:0,op:op?1:0,ex,ap:/approx|nonexact|none/.test(L.g)?1:0,sp:/[ocrutzi]/.test(f)?1:0,lb,pri,lp:pri?-pri:1-g/gm,cc:ci>=0?CCOL[ci]:'',id:String(e.s.id)}})}
   return{type:'FeatureCollection',features:fs}}
 /* ================= basemap ================= */
 const BM={
@@ -54,9 +57,14 @@ function applyBasemap(){if(!mapOK)return;const b=BM[st.bm],hx=st.disp==='heat'&&
   sp('streets','line-color',b.road2);
   sp('cty-l','line-color',b.cty);sp('cty-i','line-color',b.cty);{const g2=st.bm==='street'?'#8A8F98':st.bm==='sat'?'rgba(255,255,255,.55)':'#5B616B';sp('cty-l2','line-color',g2);sp('cty-i2','line-color',g2)}
   sp('cty-lbl','text-color',hxa?(st.bm==='street'?'#5B616B':'#8A9099'):'rgba(255,197,122,.75)');
-  const dk=st.bm==='street'?'#ffffff':'#0E0F11';
-  sp('st-c','circle-stroke-color',hxa?'#0E0F11':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],dk,'#A7ACB4']);
+  const dk=st.bm==='street'?'rgba(31,41,55,0.45)':'rgba(14,15,17,0.9)';
+  if(st.disp==='pc')sp('st-c','circle-stroke-color',st.bm==='street'?'#1F2937':'#F2F3F5');
+  else sp('st-c','circle-stroke-color',hxa?'#0E0F11':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],dk,'#A7ACB4']);
+  bordStyle();
   sp('st-lbl','text-color',st.bm==='street'?'#111':'#F2F2F0');sp('st-lbl','text-halo-color',st.bm==='street'?'#fff':'#0E0F11')}
+// territory outline stays solid orange (KG); dotted lines between counties in muted slate so they don't compete with gold bubbles
+function bordStyle(){if(!mapOK)return;const sp=(id,p,v)=>{try{map.getLayer(id)&&map.setPaintProperty(id,p,v)}catch(e){}};
+  sp('cty-i','line-color',st.bm==='street'?'rgba(71,85,105,0.40)':'rgba(156,163,175,0.34)');sp('cty-i','line-opacity',1)}
 function initMap(counties){
   mapErr=null;
   if(!window.maplibregl)throw new Error('the map library did not load');
@@ -107,12 +115,17 @@ function initMap(counties){
     map.addLayer({id:'hex-f',type:'fill',source:'hex',layout:{visibility:'none'},paint:{'fill-color':['get','col'],'fill-opacity':0.94,'fill-antialias':true}},'ta-f');
     map.addLayer({id:'hex-l',type:'line',source:'hex',layout:{visibility:'none'},paint:{'line-color':'#0E0F11','line-width':0.8}},'ta-f');
     map.addLayer({id:'hex-sel',type:'line',source:'hex',layout:{visibility:'none','line-join':'miter'},filter:['==',['get','hk'],''],paint:{'line-color':'#FFFFFF','line-width':2}},'ta-f');
+    // per capita choropleth (jurisdiction level)
+    map.addSource('pc',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addSource('pcp',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'pc-f',type:'fill',source:'pc',layout:{visibility:'none'},paint:{'fill-color':['get','col'],'fill-opacity':0.82}},'ta-f');
+    map.addLayer({id:'pc-l',type:'line',source:'pc',layout:{visibility:'none'},paint:{'line-color':'#0E0F11','line-width':1}},'ta-f');
+    map.addLayer({id:'pc-sel',type:'line',source:'pc',layout:{visibility:'none'},filter:['==',['get','id'],''],paint:{'line-color':'#FFFFFF','line-width':2.5}},'ta-f');
     // thin muted boundary used in hex mode, drawn above the hexagons
     map.addLayer({id:'cty-l2',type:'line',source:'bord',filter:['==',['get','kind'],'outer'],layout:{visibility:'none'},paint:{'line-color':'#5B616B','line-width':1.2,'line-opacity':0.9}},'ta-f');
     map.addLayer({id:'cty-i2',type:'line',source:'bord',filter:['==',['get','kind'],'inner'],layout:{visibility:'none','line-cap':'round'},paint:{'line-color':'#5B616B','line-width':1,'line-opacity':0.9,'line-dasharray':[0.1,2.2]}},'ta-f');
-    map.addLayer({id:'st-c',type:'circle',source:'st',layout:{'circle-sort-key':['get','pri']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
+    map.addLayer({id:'st-c',type:'circle',source:'st',layout:{'circle-sort-key':['-',['*',['get','pri'],1000],['get','r']]},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
       'circle-color':['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)'],'circle-opacity':['case',['>',['get','pri'],0],1,0.88],
-      'circle-stroke-color':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','ex'],1],1.5,['==',['get','op'],1],1,1.5]}});
+      'circle-stroke-color':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','ex'],1],1.5,['==',['get','op'],1],1.15,1.5]}});
     map.addLayer({id:'st-cmp',type:'circle',source:'st',filter:['!=',['get','cc'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],4],11,['+',['get','r'],4],15,['+',['*',['get','r'],1.6],4]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':['get','cc'],'circle-stroke-width':2.5}});
     map.addLayer({id:'st-ap',type:'circle',source:'st',filter:['==',['get','ap'],1],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],3],11,['+',['get','r'],3],15,['+',['*',['get','r'],1.6],3]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFD199','circle-stroke-width':1.2,'circle-stroke-opacity':0.9}});
     map.addLayer({id:'st-sel',type:'circle',source:'st',filter:['==',['get','key'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],5],11,['+',['get','r'],5],15,['+',['*',['get','r'],1.6],5]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFFFFF','circle-stroke-width':2.2}});
@@ -122,19 +135,24 @@ function initMap(counties){
     map.addLayer({id:'st-lbl',type:'symbol',source:'stl',filter:['all',['!=',['get','lb'],''],['==',['get','pri'],0]],layout:{'text-field':['get','lb'],'text-font':['Noto Sans Regular'],'text-size':11,'symbol-sort-key':['get','lp'],'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':1.05,'text-padding':3,'text-allow-overlap':false},paint:{'text-color':'#F2F2F0','text-halo-color':'#0E0F11','text-halo-width':1.6}});
     // selected and compared stores always labeled, above everything else
     map.addLayer({id:'st-lbl-pri',type:'symbol',source:'stl',filter:['>',['get','pri'],0],layout:{'text-field':['case',['!=',['get','lb'],''],['concat','#',['get','id'],'  ',['get','lb']],['concat','#',['get','id']]],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,1.4],'text-anchor':'top','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#FFFFFF','text-halo-color':'#0E0F11','text-halo-width':2}});
+    map.addLayer({id:'pc-lbl',type:'symbol',source:'pcp',layout:{visibility:'none','text-field':['format',['get','name'],{'font-scale':1},'\n',{},['get','lab'],{'font-scale':0.92}],'text-font':['Noto Sans Regular'],'text-size':['case',['==',['get','small'],1],10.5,12],'symbol-sort-key':['-',0,['get','ar']],'text-padding':2,'text-allow-overlap':false},paint:{'text-color':'#F2F3F5','text-halo-color':'#0E0F11','text-halo-width':1.8}});
     try{const cv=document.createElement('canvas');cv.width=cv.height=24;const cx=cv.getContext('2d');cx.fillStyle='rgba(14,15,17,0.94)';cx.strokeStyle='#4A4F57';cx.lineWidth=2;cx.beginPath();if(cx.roundRect)cx.roundRect(1,1,22,22,7);else cx.rect(1,1,22,22);cx.fill();cx.stroke();
       map.addImage('tagbg',{width:24,height:24,data:cx.getImageData(0,0,24,24).data},{pixelRatio:2,stretchX:[[9,15]],stretchY:[[9,15]],content:[7,5,17,19]});
       map.addLayer({id:'st-sel-tag',type:'symbol',source:'stl',filter:['>',['get','pri'],0],layout:{visibility:'none','text-field':['concat','#',['get','id']],'text-font':['Noto Sans Regular'],'text-size':11,'text-anchor':'bottom','text-offset':[0,-1.05],'icon-image':'tagbg','icon-text-fit':'both','icon-text-fit-padding':[2,6,1,6],'text-allow-overlap':true,'icon-allow-overlap':true,'symbol-sort-key':['-',0,['get','pri']]},paint:{'text-color':'#F2F3F5'}})}catch(e){}
     popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:10});
-    map.on('mousemove','st-c',e=>{const fh=stHit(e.point);if(!fh.length){popup.remove();return}map.getCanvas().style.cursor='pointer';const k=fh[0].properties.key,en=byKey(k);if(!en)return;const m=M(),L=locAt(en,st.y),f=flags(en,st.y);
+    map.on('mousemove','st-c',e=>{if(st.disp==='pc'&&!st.pc.stores)return;const fh=stHit(e.point);if(!fh.length){popup.remove();return}map.getCanvas().style.cursor='pointer';const k=fh[0].properties.key,en=byKey(k);if(!en)return;const m=M(),L=locAt(en,st.y),f=flags(en,st.y);
       popup.setLngLat(e.lngLat).setHTML(`<div class="pop"><b>Store ${en.s.id}</b> · ${esc(L.a)}<br><span class="mut">${esc(SHORT[L.j]||L.j||'')}${tagsTxt(en)}</span><br>FY${st.y}: <span class="m">${oper(en,st.y)?money(gross(en,st.y)):'not operating'}</span>${f?` <span class="mut">(${esc([...f].map(x=>FLAGTXT[x]).join(', '))})</span>`:''}${m.k!=='g'&&!m.cat?`<br>${esc(m.l)}: <span class="m">${ok(m.get(en,st.y))?esc(m.f(m.get(en,st.y))):m.k==='comp'&&oper(en,st.y)?'excluded ('+esc(whyNot(en,st.y,st.c))+')':(m.k==='sf'||m.k==='rent')?'N/A for FY'+st.y:'-'}</span>`:''}${st.lbl==='growth'&&growthKey()!==m.k?`<br>${esc(growthName())}: <span class="m">${ok(growthOf(en,st.y))?pct(growthOf(en,st.y)):'excluded ('+esc(whyNot(en,st.y,st.c))+')'}</span>`:''}${/approx|nonexact|none/.test(L.g)?'<br><span class="mut">Pin approximate</span>':''}</div>`).addTo(map)});
     map.on('mouseleave','st-c',()=>{map.getCanvas().style.cursor='';popup.remove()});
     map.on('click',e=>{
       if(st.ta.mode==='pin'){taSetCenter([e.lngLat.lng,e.lngLat.lat],'Dropped pin');return}
       if(st.ta.mode==='poly'){st.ta.draft.push([e.lngLat.lng,e.lngLat.lat]);paintTA();return}
       const f=stHit(e.point);if(f.length){selectEnt(f[0].properties.key,false);return}
+      if(st.disp==='pc'){const h=map.queryRenderedFeatures(e.point,{layers:['pc-f']});if(h.length){pcSelect(h[0].properties.id,false);if(st.tab!=='percap'&&!isMob())setTab('percap');return}if(st.pc.sel){pcSelect(st.pc.sel,false);return}}
       if(st.disp==='heat'){const h=map.queryRenderedFeatures(e.point,{layers:['hex-f']});if(h.length){if(h[0].properties.hk===HEXSEL)hexClear();else hexSelect(h[0].properties.hk);return}if(HEXSEL){hexClear();return}}
       taClick(e)});
+    map.on('mousemove','pc-f',e=>{if(st.disp!=='pc'||!PC)return;if(st.pc.stores&&stHit(e.point).length)return;const f=e.features&&e.features[0];if(!f)return;map.getCanvas().style.cursor='pointer';const a=pcArea(f.properties.id);if(!a)return;const r=pcRow(a,st.y),M0=PCM[st.pc.m];
+      popup.setLngLat(e.lngLat).setHTML(`<div class="pop"><b>${esc(a.name)}</b><br>${esc(M0.l)}, FY${st.y}: <span class="m">${ok(r.v)?esc(M0.f(r.v)):'no store'}</span><br><span class="mut">${num(r.pop)} residents · ${r.n} stores · ${money(r.g)} sales</span></div>`).addTo(map)});
+    map.on('mouseleave','pc-f',()=>{map.getCanvas().style.cursor='';popup.remove()});
     map.on('mousemove','hex-f',e=>{if(!stHit(e.point).length)map.getCanvas().style.cursor='pointer'});
     map.on('mouseleave','hex-f',()=>{map.getCanvas().style.cursor=''});
     map.on('mousemove',e=>{if(st.ta.mode||!st.ta.areas.length)return;const p=e.point;const h=map.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['ta-l','ta-p']});if(h.length&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor='pointer';else if(map.getCanvas().style.cursor==='pointer'&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor=''});
@@ -164,17 +182,21 @@ function paintMap(){
   map.setFilter('st-sel',['==',['get','key'],st.sel||'']);
   $('#mempty').classList.toggle('hide',fc.features.length>0);
   map.setFilter('st-sel-o',['==',['get','key'],st.sel||'']);
-  const heat=st.disp==='heat',lay=(l,v)=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',v?'visible':'none')},pp=(l,p,v)=>{if(map.getLayer(l))map.setPaintProperty(l,p,v)};
+  const heat=st.disp==='heat',pcm=st.disp==='pc',bub=!heat&&!pcm,lay=(l,v)=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',v?'visible':'none')},pp=(l,p,v)=>{if(map.getLayer(l))map.setPaintProperty(l,p,v)};
   for(const l of ['hex-f','hex-l','hex-sel','cty-l2','cty-i2','st-sel-o','st-sel-tag'])lay(l,heat);
-  for(const l of ['cty-l','cty-i','cty-f','st-lbl-pri','st-ap'])lay(l,!heat);
+  for(const l of ['cty-i','cty-f','st-lbl-pri','st-ap'])lay(l,bub);for(const l of ['cty-lbl','st-lbl','st-cmp','st-sel'])lay(l,!pcm);
+  lay('cty-l',!heat);for(const l of ['pc-f','pc-l','pc-sel','pc-lbl'])lay(l,pcm);lay('st-c',!pcm||st.pc.stores);
+  if(pcm){$('#mempty').classList.add('hide');paintPC();pp('pc-f','fill-opacity',st.bm==='sat'?0.62:0.82);pp('pc-l','line-color',st.bm==='street'?'#FFFFFF':'#0E0F11')}
   if(heat){paintHex();paintLegend()}else hexClear(true);
   applyBasemap();
+  if(pcm){// stores as small hollow dots over the choropleth, to show clustering and border effects
+    pp('st-c','circle-radius',['interpolate',['linear'],['zoom'],8,2.4,12,3.4,15,4.5]);pp('st-c','circle-color','rgba(0,0,0,0)');pp('st-c','circle-opacity',1);pp('st-c','circle-stroke-opacity',['case',['==',['get','op'],1],0.95,0]);pp('st-c','circle-stroke-width',1.1);paintTA();return}
   // hex mode: pins hidden at regional zoom, small white dots with a dark outline from zoom ~10; selected and compared stores always show
   const S0=window._ST0||{},vis=['interpolate',['linear'],['zoom'],HEX_PIN_Z-0.4,['case',['>',['get','pri'],0],1,0],HEX_PIN_Z+0.8,0.95];
   pp('st-c','circle-radius',heat?['interpolate',['linear'],['zoom'],9,1.6,13,2,16,2.6]:S0.r);
   pp('st-c','circle-color',heat?['case',['==',['get','op'],1],'#FFFFFF','rgba(0,0,0,0)']:['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)']);
   pp('st-c','circle-opacity',heat?vis:['case',['>',['get','pri'],0],1,0.88]);
-  pp('st-c','circle-stroke-opacity',heat?vis:1);
+  pp('st-c','circle-stroke-opacity',heat?vis:['case',['==',['get','op'],1],st.bm==='street'?1:0.9,1]);
   pp('st-c','circle-stroke-width',heat?1:S0.sw);
   pp('st-sel','circle-radius',heat?['interpolate',['linear'],['zoom'],8,5,16,6.5]:S0.sel);
   pp('st-sel','circle-stroke-width',heat?1.6:S0.selw);
@@ -187,7 +209,7 @@ const HEXC=['#303E66','#48597C','#69738A','#908A87','#BD9F6B','#E9B64F','#FFE78B
 const HEXKM=4,HEX_PIN_Z=10.4;
 let HEX={km:HEXKM,br:[],cls:[],hk:'g',n:0,tot:0,min:0,max:0,ref:2025,by:new Map()},HEXSEL='';
 // store hit test: a few pixels of slack so small pins are tappable; in hex mode, pins hidden at regional zoom are ignored unless selected or compared
-const stHit=pt=>{if(!mapOK)return[];const s=st.disp==='heat'?7:3;let f=map.queryRenderedFeatures([[pt.x-s,pt.y-s],[pt.x+s,pt.y+s]],{layers:['st-c']});
+const stHit=pt=>{if(!mapOK||(st.disp==='pc'&&!st.pc.stores))return[];const s=st.disp==='heat'?7:3;let f=map.queryRenderedFeatures([[pt.x-s,pt.y-s],[pt.x+s,pt.y+s]],{layers:['st-c']});
   if(st.disp==='heat'&&map.getZoom()<HEX_PIN_Z)f=f.filter(x=>x.properties.pri>0);
   if(st.disp!=='heat')f=f.filter(x=>{const c=map.project(x.geometry.coordinates),r=(x.properties.r||5)*(map.getZoom()<=8?0.6:map.getZoom()>=15?1.6:1)+3;return Math.hypot(c.x-pt.x,c.y-pt.y)<=Math.max(r,s+2)});
   return f.sort((a,b)=>{const A=map.project(a.geometry.coordinates),B=map.project(b.geometry.coordinates);return Math.hypot(A.x-pt.x,A.y-pt.y)-Math.hypot(B.x-pt.x,B.y-pt.y)})};
@@ -198,7 +220,7 @@ function hexOf(lat,lng){const x=HX_R*lng*HX_D,yy=HX_R*Math.log(Math.tan(Math.PI/
   const q=(HX_3/3*x-yy/3)/HX_S,r=(2/3*yy)/HX_S;let rx=Math.round(q),rz=Math.round(r),ry=Math.round(-q-r);const dx=Math.abs(rx-q),dz=Math.abs(rz-r),dy=Math.abs(ry+q+r);
   if(dx>dy&&dx>dz)rx=-ry-rz;else if(dz>=dy)rz=-rx-ry;return[rx,rz]}
 function hexAgg(y,hk){const bins=new Map();if(!Y.includes(y))return bins;
-  for(const e of scope(y)){if(!oper(e,y))continue;const L=locAt(e,y);if(!L||L.lat==null)continue;const v=hk==='g'?gross(e,y):val(e,y,hk);if(!(ok(v)&&v>0))continue;
+  for(const e of scope(y)){if(!oper(e,y))continue;const L=locAt(e,y);if(!L||L.lat==null)continue;const v=hk==='g'?gross(e,y):val(e,y,hk);if(!ok(v)||(v<=0&&hk!=='nsp'))continue; // a store's loss counts against its hexagon
     const [q,r]=hexOf(L.lat,L.lng),k=q+','+r;let b=bins.get(k);if(!b){b={k,q,r,v:0,n:0,top:null,tv:-1,es:[]};bins.set(k,b)}b.v+=v;b.n++;b.es.push(e);if(v>b.tv){b.tv=v;b.top=e}}
   return bins}
 function hexBreaks(vals){const vs=vals.slice().sort((a,b)=>a-b);const K=Math.min(HEXC.length,vs.length);const br=[];
@@ -240,6 +262,14 @@ function paintLegend(){
   const shown=scope(st.y).length,pop=population(st.y).length;
   h+=`<div class="cnt mono">${shown} of ${pop} stores shown${st.j.size||st.gl!=='all'||st.stat!=='op'?' (filtered)':''}</div>`;
   $('#legend').classList.toggle('hx',st.disp==='heat');
+  $('#legend').classList.toggle('pcl',st.disp==='pc');
+  if(st.disp==='pc'){if(!PC){$('#legend').innerHTML='<div class="note">Population data did not load.</div>';return}
+    const pm=st.pc.m,M0=PCM[pm],dd=pcDomain(),rp=pm==='rps',lo=rp?dd[1]:dd[0],hi=rp?dd[0]:dd[1];
+    const endL=rp?`${shortK(dd[1])} · fewer stores`:esc(M0.f(dd[0])),endR=rp?`${shortK(dd[0])} · denser stores`:esc(M0.f(dd[1]));
+    const noS=st.pc.geo==='j'&&pcAreas('j').some(a=>!ok(pcRow(a,st.y).v));
+    $('#legend').innerHTML=`<div class="lt"><span>${esc(M0.l)} · FY${st.y}${st.pc.geo==='m'?' · cities merged':''}</span></div><div class="bar" style="background:linear-gradient(90deg,${HEXC.join(',')})"></div><div class="ends"><span>${endL}</span><span>${endR}</span></div>`+
+      `<div class="keys">${noS?`<span><i class="k" style="background:${pcNull()};border-color:#4a4e56"></i>No ABC store</span>`:''}${st.pc.stores?'<span><i class="k" style="background:none;border-color:#F2F3F5"></i>ABC store</span>':''}</div>`+
+      `<div class="note hn2">${st.lock?`Scale fixed FY${Y[0]} to FY${Y[Y.length-1]} (Lock scale)`:`Scale: FY${st.y} only`}. ${rp?'Brighter = fewer residents per store.':'Brighter = higher.'}${pm==='g'?' Nominal $.':''}</div>`;return}
   if(st.disp==='heat'){const hk=hexKey(m),hl={g:'Gross sales',gal:'Gallons',nsp:'Net store profit'}[hk],fm=hexFmt(hk),K=HEX.cls.length,E=[HEX.min,...HEX.br,HEX.max];
     const sb=HEXSEL&&HEX.by.get(HEXSEL),sc=sb?sb.cl:-1,mi=(HEXKM*Math.sqrt(3)/1.609).toFixed(1),mid=Math.floor(K/2);
     const rng=i=>i<K-1?`${fm(E[i])}–${fm(E[i+1]).replace('$','')}`:`${fm(E[i])}+`;
@@ -250,12 +280,12 @@ function paintLegend(){
       `<div class="note hn2">${shown} of ${pop} stores shown${st.j.size||st.gl!=='all'||st.stat!=='op'?' (filtered)':''}. ${HEX.n} hexagons, each about ${mi} mi across, fixed at every zoom. Classes are quantiles${st.lock?` of FY${HEX.ref} hexagons (Lock scale on), so colors mean the same dollars in every year`:` of FY${st.y} hexagons`}.${HEX.curMax>HEX.max?` Some FY${st.y} hexagons exceed the FY${HEX.ref} top value.`:''}${hk!==m.k?` "${esc(m.l)}" is not additive, so hexagons show gross sales.`:''}</div>`;
     $('#legend').innerHTML=h;return}
   else if(m.cat)h+=`<div>${esc(m.l)}, FY${st.c+1} to FY${st.y}</div><div style="display:flex;gap:10px;margin-top:4px">${Object.entries({open:'Opened',close:'Closed',relo:'Relocated'}).map(([k,l])=>`<span><i class="sw" style="background:${EVTC[k]}"></i>${l}</span>`).join('')}<span><i class="sw" style="background:#4a4e56"></i>None</span></div>`;
-  else{const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));
+  else{const cols=m.div?DIV:(m.rev?[...seqC()].reverse():seqC());const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));
     h+=`<div>${esc(m.l)}, FY${st.y}${m.div?' vs FY'+st.c:''}${st.lock&&!m.div?' · scale locked to FY2025':''}</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div>`+
       (m.div?`<div class="ends"><span>${esc(m.f(-e))}</span><span>0</span><span>${esc(m.f(e))}</span></div>`:`<div class="ends"><span>${esc(m.f(m.rev?d[1]:d[0]))}</span><span>${esc(m.f(m.rev?d[0]:d[1]))}</span></div>`)}
   if(st.disp!=='heat'){const cand=[2.5e5,5e5,1e6,2e6,5e6,1e7,1.5e7,2e7].filter(x=>x<=gm*1.02);const steps=cand.slice(-3);const z=mapOK?map.getZoom():10,zf=z<=8?0.6:z>=15?1.6:z<=11?0.6+(z-8)/3*0.4:1+(z-11)/4*0.6;
-    const gm2=['comp','chg','dchg','cagr','sf','rent'].includes(m.k);
-    h+=`<div class="sz">${steps.map(s=>{const r=(3+18*Math.sqrt(s/gm))*zf;return`<span><i style="width:${2*r}px;height:${2*r}px"></i>${money(s,0)}</span>`}).join('')}<span style="align-self:center;max-width:90px">Bubble area = gross sales${st.lock?' (locked)':''}</span></div>
-    <div class="keys">${gm2?`<span><i class="k" style="background:${EXCL};border-color:#C39BFF"></i>Excluded by rule${m.k==='comp'?' (label: NEW, RELO, CLOSED, TEMP)':''}</span>`:`<span><i class="k" style="background:${NODATA};border-color:#4a4e56"></i>Not published</span>`}<span><i class="k" style="background:none;border-color:#A7ACB4"></i>Not operating</span><span><i class="k" style="background:none;border-color:#FFD199"></i>Approx. pin</span>${st.cmp.length?`<span><i class="k" style="background:none;border-color:${CCOL[0]};border-width:2px"></i>Compared</span>`:''}</div>`}
+    const gm2=m.k==='comp',na2=['chg','dchg','cagr','sf','rent','occ'].includes(m.k),pt2=['chg','dchg','cagr'].includes(m.k);
+    h+=`<div class="sz">${steps.map(s=>{const r=(3+18*Math.sqrt(s/gm))*zf;return`<span><i style="width:${2*r}px;height:${2*r}px"></i>${money(s,0)}</span>`}).join('')}<span style="align-self:center;max-width:90px">Bubble size = gross sales${st.lock?' (locked)':''}</span></div>
+    <div class="keys">${gm2?`<span><i class="k" style="background:${EXCL};border-color:#C39BFF"></i>Excluded by rule${m.k==='comp'?' (label: NEW, RELO, CLOSED, TEMP)':''}</span>`:`<span><i class="k" style="background:${NODATA};border-color:#4a4e56"></i>${na2?'Not available':'Not published'}</span>`}${pt2?'<span>* partial year in window</span>':''}<span><i class="k" style="background:none;border-color:#A7ACB4"></i>Not operating</span><span><i class="k" style="background:none;border-color:#FFD199"></i>Approx. pin</span>${st.cmp.length?`<span><i class="k" style="background:none;border-color:${CCOL[0]};border-width:2px"></i>Compared</span>`:''}</div>`}
   if(st.lbl!=='none')h+=`<div class="note" style="margin-top:3px">Labels: ${({id:'store number',sales:'FY'+st.y+' gross sales',growth:growthName()+' FY'+st.c+' to FY'+st.y,metric:esc(m.l)})[st.lbl]}. Dense areas hide overlapping labels; zoom in for all.</div>`;
   $('#legend').innerHTML=h}

@@ -48,11 +48,16 @@
   <button id="mhd" class="mobonly" title="Open market summary"></button>
   <div id="mempty" class="box hide"><div>No stores match these filters.</div><button class="btn s" id="memptyb">Return to market view</button></div>
   <div class="box" id="mtools">
-    <div class="seg" id="dispseg" role="group" aria-label="Map display"><button data-v="bubbles">Bubbles</button><button data-v="heat">Hex heat</button></div>
+    <div class="seg" id="dispseg" role="group" aria-label="Map display"><button data-v="bubbles">Bubbles</button><button data-v="heat">Hex heat</button><button data-v="pc">Per capita</button></div>
     <div class="seg mobonly" id="toolseg"><button id="toolsb" aria-haspopup="true" aria-expanded="false" aria-controls="taseg">Tools ▾</button></div>
     <div class="seg" id="taseg" role="group" aria-label="Trade area"><button data-v="ta" title="Click the map to drop a trade-area pin">Trade area pin</button><button data-v="poly" title="Click points, then Finish">Draw area</button></div>
     <div class="seg hide" id="polyseg"><button data-v="finish">Finish area</button><button data-v="cancel">Cancel</button></div>
     <div class="seg" id="mvseg"><button id="mktview" title="Clear jurisdiction, growth and store selection and show the whole region">Market view</button></div>
+  </div>
+  <div class="box hide" id="pcbar" role="group" aria-label="Per capita options">
+    <div class="seg" id="pcm"><button data-v="g">Sales / cap</button><button data-v="gal">Gallons / cap</button><button data-v="rps">Residents / store</button></div>
+    <div class="seg" id="pcg"><button data-v="m">Cities merged</button><button data-v="j">10 jurisdictions</button></div>
+    <label class="pcs"><input type="checkbox" id="pcs"> Show stores</label>
   </div>
   <div class="box hide" id="hexcard" role="dialog" aria-label="Hexagon details"></div>
   <div class="box" id="legend" role="button" tabindex="0" title="Map legend: tap to expand"></div>
@@ -72,12 +77,13 @@
 <aside id="right" aria-label="Analysis">
   <div id="grab" aria-label="Drag to resize panel"></div>
   <div class="tabs" role="tablist" id="tabs">
-    <button data-t="market" role="tab">Market</button><button data-t="store" role="tab">Store</button><button data-t="compare" role="tab">Compare</button><button data-t="trade" role="tab">Trade area</button><button data-t="insights" role="tab">Insights</button><button data-t="leases" role="tab">Leases</button>
+    <button data-t="market" role="tab">Market</button><button data-t="store" role="tab">Store</button><button data-t="compare" role="tab">Compare</button><button data-t="trade" role="tab">Trade area</button><button data-t="percap" role="tab">Per capita</button><button data-t="insights" role="tab">Insights</button><button data-t="leases" role="tab">Leases</button>
   </div>
   <section class="pane" id="p-market"></section>
   <section class="pane" id="p-store"></section>
   <section class="pane" id="p-compare"></section>
   <section class="pane" id="p-trade"></section>
+  <section class="pane" id="p-percap"></section>
   <section class="pane" id="p-insights"></section>
   <section class="pane" id="p-leases"></section>
 </aside>

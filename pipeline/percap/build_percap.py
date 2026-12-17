@@ -1,4 +1,4 @@
-# Builds public/abc-nova/test/percap.json from:
+# Builds public/abc-nova/percap.json from:
 #  abc_by_jur.json  (ABC gross sales, gallons, operating stores by jurisdiction and FY, extracted from the live explorer's own logic)
 #  co-est00int-tot.csv, cc-est2020int-alldata-51.csv, co-est2025-alldata.csv (US Census Bureau Population Estimates Program)
 import csv,json,sys

@@ -18,6 +18,7 @@ function paintStore(){
   const pctile=rk.r?Math.max(1,Math.round((1-(rk.r-1)/Math.max(1,rk.n-1))*100)):null;
   let h=`<button class="btn s" id="sback">← Back to ${esc(navLabel())}</button><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:4px 0 2px">${e.kind==='loc'?'Location · store':'ABC store'} ${s.id}${center?' · '+esc(center):''}</h2>
    <div style="font:600 15px/20px Inter">${esc(L.a)}</div><div class="note" style="margin-top:2px">${esc(SHORT[L.j]||L.j||'')} · address shown is the FY${y} location${tags(e)}</div></div><button class="btn s" id="sclose" aria-label="Close store">✕</button></div>
+  ${pcStrip(e,y)}
   <div class="btns"><button class="btn s" id="sring">3-mi ring</button><button class="btn s" id="scmp">${st.cmp.includes(e.key)?'In compare':'Add to compare'}</button><button class="btn s" id="snear">Compare nearby</button><button class="btn s" id="spdf">PDF</button><button class="btn s" id="scsv">CSV</button></div>
   ${f?`<div class="note err">FY${y} is a partial or changed year: ${esc([...f].map(x=>FLAGTXT[x]).join(', '))}. Excluded from same-store growth.</div>`:''}
   <div class="kpis" style="margin-top:8px">

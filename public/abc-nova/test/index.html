@@ -85,7 +85,7 @@ ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11.5px;line-hei
       <li>U.S. Census Bureau, Intercensal county estimates 2010 to 2020, Virginia (cc-est2020int-alldata-51.csv, total population rows, YEAR codes 2 to 11 = July 1, 2010 to 2019): <a href="https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/intercensal/county/asrh/cc-est2020int-alldata-51.csv">www2.census.gov/…/2010-2020/intercensal/county/asrh/cc-est2020int-alldata-51.csv</a>.</li>
       <li>U.S. Census Bureau, Vintage 2025 county population totals, 2020 to 2025 (co-est2025-alldata.csv): <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv">www2.census.gov/…/2020-2025/counties/totals/co-est2025-alldata.csv</a>. Used for July 1, 2020 to 2025.</li>
     </ol>
-    <div class="note">Test page. Not linked from the main explorer. Data file: <a href="percap.json">percap.json</a>.</div>
+    <div class="note">Test page. Not linked from the main explorer. Data file: <a href="../percap.json">percap.json</a>.</div>
   </div>
 </main>
 <script src="../lib/uPlot-1.6.32.iife.min.js"></script>
@@ -162,7 +162,7 @@ function paintChart(){const el=$('#chart');const A=areas();const ys=P.years.slic
     series:[{label:'FY',value:(u,v)=>v==null?'':'FY'+v},{label:'Region',stroke:'#F7931A',width:3,value:(u,v)=>fmt(v)},...A.map((a,i)=>({label:a.name,stroke:LC[(i+1)%LC.length],width:1.4,value:(u,v)=>fmt(v)}))],legend:{live:true},cursor:{points:{size:6}}};
   if(chart)chart.destroy();chart=new uPlot(opts,data,el)}
 const FY0=2018; // KG: show FY2018 on
-fetch('percap.json').then(r=>r.json()).then(p=>{P=p;P.years=P.years.filter(y=>y>=FY0);return fetch('../counties.json').then(r=>r.json())}).then(c=>{CTY=c;
+fetch('../percap.json').then(r=>r.json()).then(p=>{P=p;P.years=P.years.filter(y=>y>=FY0);return fetch('../counties.json').then(r=>r.json())}).then(c=>{CTY=c;
   $('#fy').innerHTML=P.years.map(y=>`<option ${y===st.y?'selected':''}>${y}</option>`).join('');$('#fy').onchange=e=>{st.y=+e.target.value;render()};
   const seg=(sel,k)=>$$(sel+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;$$(sel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});seg('#meas','m');seg('#geo','geo');
   render();addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(paintChart,200)})}).catch(e=>{$('main').insertAdjacentHTML('afterbegin',`<div class="card" style="color:#F0616D">Data did not load: ${esc(e.message)}</div>`)});

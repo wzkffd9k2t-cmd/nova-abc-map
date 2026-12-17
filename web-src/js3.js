@@ -109,7 +109,8 @@ function paintMarket(){
    ${kpi('Sales per gallon',usd(ppg),`${pct(ppgg)} vs FY${c}`,'',sp('ppg','#FFD166'))}
    ${kpi('Sales per SF (indicative)',sfv?usd(sfv,0):'N/A',sfE.length?`${sfE.length} stores with an FY${y} lease record`:`no lease records for FY${y}`)}
    ${kpi('Same-store $ change',smoney(ca-cb),`${money(cb)} to ${money(ca)}`)}
-  </div>`;
+   ${PC?(()=>{const a=pcScopeRow(y,'g'),b=c<y?pcScopeRow(c,'g'):null,r=pcScopeRow(y,'rps'),rb=c<y?pcScopeRow(c,'rps'):null;return kpi('Sales per capita',ok(a.v)?usd(a.v,2):'-',`${b&&ok(b.v)?pct(a.v/b.v-1)+' vs FY'+c+' · ':''}${esc(a.lbl)}, nominal $`)+kpi('Residents per store',ok(r.v)?num(r.v):'-',`${rb&&ok(rb.v)?pct(r.v/rb.v-1)+' vs FY'+c+' · ':''}${num(r.pop)} residents, ${r.n} stores`)})():''}
+  </div>${PC?'<div class="note">Per capita figures cover every store in the selected jurisdictions with Census population; they ignore the store filters. <a href="#" class="pcgo">Per capita view</a></div>':''}`;
   P.innerHTML=h+'<div id="mrest"><div class="note">Loading the rest of the market view…</div></div>';const tok=++_mtok;
   const fk=()=>{P.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{selectEnt(b.dataset.fk,true)});const na=$('#ngall');if(na)na.onclick=()=>{st.ins='under';setTab('insights')};P.querySelectorAll('.methl2').forEach(a=>a.onclick=ev=>{ev.preventDefault();openMeth(a)})};fk();
   setTimeout(()=>{if(tok!==_mtok||!document.getElementById('mrest'))return;h='';
@@ -121,9 +122,18 @@ function paintMarket(){
   h+=`<h2>${mk==='g'?'Gross sales':esc(METRICS.find(x=>x.k===mk).l)} by fiscal year</h2><div class="chart" id="c-trend"></div><div class="note">${mk!==m.k?`"${esc(m.l)}" is a per-store measure, so the market chart shows gross sales. `:''}<span style="color:#F7931A">━</span> stores operating each year in scope, closed stores included while they operated.${st.stat==='latest'?' Survivor view.':''}</div>
   <h2>Indexed growth (FY<select id="basesel" aria-label="Index base year" style="width:auto;padding:1px 4px">${Y.map(t=>`<option ${t===st.base?'selected':''}>${t}</option>`).join('')}</select> = 100)</h2><div class="chart" id="c-idx"></div><div class="note"><span style="color:#F7931A">━</span> total market <span style="color:#3DDC97">━</span> same-store, chain-linked year by year (each year's comp set)${st.j.size?'':' <span style="color:#8FC1FF">┅</span> gallons'}</div>`;
   // jurisdictions
-  h+=`<h2>By jurisdiction, FY${y}</h2><div class="scroll"><table><tr><th>Jurisdiction</th><th>Sales</th><th>Stores</th><th>Median</th><th>Total vs FY${c}</th><th>Same-store</th></tr>`+
-    JUR.map(j=>{const s1=mktSet(y,false).filter(e=>jurAt(e,y)===j),s0=mktSet(c,false).filter(e=>jurAt(e,c)===j);const a=sum(s1.map(e=>gross(e,y))),b=sum(s0.map(e=>gross(e,c)));const r=jr.find(x=>x.j===j);return{j,a,b,n:s1.length,md:median(s1.map(e=>gross(e,y))),cg:r?r.cg:null,cn:r?r.n:0}}).filter(r=>r.n).sort((p,q)=>q.a-p.a)
-    .map(r=>`<tr class="clk ${st.j.has(r.j)?'on':''}" data-j="${esc(r.j)}"><td>${esc(SHORT[r.j])}</td><td class="n">${money(r.a)}</td><td class="n">${r.n}</td><td class="n">${money(r.md)}</td><td class="n ${cls(c<y&&r.b?r.a/r.b-1:null)}">${pct(c<y&&r.b?r.a/r.b-1:null)}</td><td class="n ${cls(r.cg)}" title="${r.cn} same-store stores">${pct(r.cg)}</td></tr>`).join('')+`</table></div>`;
+  {const groups=st.mj?PCG.map(g=>({k:g.members.join('|'),name:g.short,members:g.members})):JUR.map(j=>({k:j,name:SHORT[j],members:[j]}));
+   const s1All=mktSet(y,false),s0All=mktSet(c,false);
+   const rows=groups.map(gq=>{const s1=s1All.filter(e=>gq.members.includes(jurAt(e,y))),s0=s0All.filter(e=>gq.members.includes(jurAt(e,c)));const a=sum(s1.map(e=>gross(e,y))),b=sum(s0.map(e=>gross(e,c)));
+     const cs=ENT().filter(e=>inGeo(e,y)&&gq.members.includes(jurAt(e,y))&&compOK(e,y,c)&&(st.stat!=='latest'||e.s.status==='open'));const x=sum(cs.map(e=>gross(e,y))),z=sum(cs.map(e=>gross(e,c)));
+     const pr=PC&&gq.members.every(m=>PC.jur[m])?pcRow({members:gq.members},y,'g'):null,pp=pr?pcRow({members:gq.members},y,'rps'):null;
+     return{...gq,a,b,n:s1.length,md:median(s1.map(e=>gross(e,y))),cg:z?x/z-1:null,cn:cs.length,pc:pr&&ok(pr.v)?pr.v:null,rps:pp&&ok(pp.v)?pp.v:null}}).filter(r=>r.n).sort((p,q)=>q.a-p.a);
+   const un=s1All.filter(e=>!JUR.includes(jurAt(e,y))),ua=sum(un.map(e=>gross(e,y)));
+   const isOn=r=>{const ms=r.members.filter(m=>D.locs.some(l=>l.j===m));return ms.length&&ms.every(m=>st.j.has(m))&&st.j.size===ms.length};
+   h+=`<h2>By jurisdiction, FY${y}</h2>${PC?`<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mjc" ${st.mj?'checked':''}> Merge cities into their counties</label>`:''}<div class="scroll"><table><tr><th>${st.mj?'Area':'Jurisdiction'}</th><th>Sales</th><th>Stores</th><th>Median</th><th>Total vs FY${c}</th><th>Same-store</th>${PC?'<th title="Sales per resident, all stores in the area">$/cap</th><th title="Residents per operating store">Res/store</th>':''}</tr>`+
+    rows.map(r=>`<tr class="clk ${isOn(r)?'on':''}" data-j="${esc(r.k)}"><td>${esc(r.name)}</td><td class="n">${money(r.a)}</td><td class="n">${r.n}</td><td class="n">${money(r.md)}</td><td class="n ${cls(c<y&&r.b?r.a/r.b-1:null)}">${pct(c<y&&r.b?r.a/r.b-1:null)}</td><td class="n ${cls(r.cg)}" title="${r.cn} same-store stores">${pct(r.cg)}</td>${PC?`<td class="n">${ok(r.pc)?usd(r.pc,0):'-'}</td><td class="n">${ok(r.rps)?num(r.rps):'-'}</td>`:''}</tr>`).join('')+
+    (ua>0?`<tr><td class="mut">Unallocated</td><td class="n mut">${money(ua)}</td><td class="n mut">${un.length}</td><td class="mut" colspan="${PC?5:3}">pop-up store years with no jurisdiction</td></tr>`:'')+`</table></div>`;
+   if(st.view==='loc'){const tS=sum(STO.filter(e=>oper(e,y)&&inGeo(e,y)).map(e=>gross(e,y))),tL=sum(LOC.filter(e=>oper(e,y)&&inGeo(e,y)).map(e=>gross(e,y)));if(tS-tL>1)h+=`<div class="note">Physical location view: ${money(tS-tL)} of FY${y} sales from relocation split years is not attributed to either site, so totals here are below the store-number view (${money(tS)}).</div>`}}
   // rankings
   const rk=scope(y).map(e=>({e,v:m.get(e,y)})).filter(o=>ok(o.v)).sort((p,q)=>m.rev?p.v-q.v:q.v-p.v);
   h+=`<h2>Top 10 by ${esc(m.l.toLowerCase())}</h2>${m.cat?'<div class="note">Pick a numeric metric to rank stores.</div>':`<div class="scroll"><table><tr><th>#</th><th class="t">Store</th><th>${esc(m.l)}</th>${m.k!=='g'?'<th>Sales</th>':''}</tr>`+rk.slice(0,10).map((o,i)=>`<tr class="clk ${o.e.key===st.sel?'on':''}" data-k="${o.e.key}"><td class="n mut">${i+1}</td><td class="t">${sname(o.e)}${tags(o.e)}</td><td class="n ${m.div?cls(o.v):''}">${esc(m.f(o.v))}</td>${m.k!=='g'?`<td class="n">${money(gross(o.e,y))}</td>`:''}</tr>`).join('')+'</table></div>'}`;
@@ -140,4 +150,4 @@ function paintMarket(){
   chart('c-idx',{series:idxS,data:idxD,fmt:v=>v.toFixed(1),hi:y});
   $('#basesel').onchange=e=>{st.base=+e.target.value;paintMarket();saveHash()};
 
-  $('#incp').onchange=e=>{st.incPartial=e.target.checked;paintMarket()}},0)}
+  $('#incp').onchange=e=>{st.incPartial=e.target.checked;paintMarket()};if($('#mjc'))$('#mjc').onchange=e=>{st.mj=e.target.checked;paintMarket();saveHash()};document.querySelectorAll('#p-market .pcgo').forEach(a=>a.onclick=ev=>{ev.preventDefault();st.disp='pc';setTab('percap',false,true);render()})},0)}
