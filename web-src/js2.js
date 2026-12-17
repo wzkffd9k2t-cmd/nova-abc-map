@@ -38,14 +38,25 @@ const BM={
  dark:{bg:'#0E0F11',water:'#13202c',park:'#12171a',road1:'#4d525c',road2:'#30343b',label:'#B9BEC6',place:'#D7DBE0',halo:'#0E0F11',cty:'#F7931A',sat:0},
  street:{bg:'#ECEAE5',water:'#A9CBE0',park:'#D7E6CF',road1:'#FFFFFF',road2:'#FFFFFF',label:'#2a2d31',place:'#111316',halo:'#ffffff',cty:'#B35F00',sat:0,case:'#C9C4BA'},
  sat:{bg:'#0E0F11',water:'rgba(0,0,0,0)',park:'rgba(0,0,0,0)',road1:'rgba(255,255,255,.35)',road2:'rgba(255,255,255,.18)',label:'#ffffff',place:'#ffffff',halo:'#000000',cty:'#FFC57A',sat:1}};
-function applyBasemap(){if(!mapOK)return;const b=BM[st.bm];
-  const sp=(id,p,v)=>{try{map.getLayer(id)&&map.setPaintProperty(id,p,v)}catch(e){}};
-  sp('bg','background-color',b.bg);map.setLayoutProperty('sat','visibility',b.sat?'visible':'none');
-  sp('water','fill-color',b.water);sp('park','fill-color',b.park);sp('roads-case','line-color',b.case||'rgba(0,0,0,0)');
-  sp('roads','line-color',['match',['get','class'],['motorway','trunk','primary'],b.road1,b.road2]);
-  for(const id of['road-lbl','street-lbl','place-lbl']){sp(id,'text-color',id==='place-lbl'?(b.place||b.label):b.label);sp(id,'text-halo-color',b.halo)}
+const HEX_PLACES=['Alexandria','Arlington','Fairfax','Reston','Ashburn','Leesburg','Manassas','Woodbridge','Tysons','McLean','Vienna','Herndon','Sterling','Centreville','Chantilly','Springfield','Annandale','Burke','Falls Church','Gainesville','Dale City','Stafford','Lorton','Haymarket','South Riding','Dumfries','Purcellville','Merrifield','Lake Ridge','Bristow','Kingstowne','Fair Oaks'];
+function applyBasemap(){if(!mapOK)return;const b=BM[st.bm],hx=st.disp==='heat'&&st.bm==='dark',hxa=st.disp==='heat';
+  const sp=(id,p,v)=>{try{map.getLayer(id)&&map.setPaintProperty(id,p,v)}catch(e){}},sl=(id,p,v)=>{try{map.getLayer(id)&&map.setLayoutProperty(id,p,v)}catch(e){}};
+  const cls=['get','class'],PL=['in',['get','name'],['literal',HEX_PLACES]];
+  sp('bg','background-color',hx?'#0E0F11':b.bg);map.setLayoutProperty('sat','visibility',b.sat?'visible':'none');
+  sp('water','fill-color',hx?'#101B27':b.water);sp('park','fill-color',hx?'#0E0F11':b.park);sp('roads-case','line-color',hx?'rgba(0,0,0,0)':b.case||'rgba(0,0,0,0)');
+  sp('roads','line-color',hx?['match',cls,['motorway','trunk'],'#3B4049','primary','#2C3037','#262A30']:['match',cls,['motorway','trunk','primary'],b.road1,b.road2]);
+  sp('roads','line-opacity',hx?['match',cls,['motorway','trunk'],0.9,'primary',0.55,0.4]:1);sp('streets','line-opacity',hx?0.4:1);
+  for(const id of['road-lbl','street-lbl','place-lbl']){sp(id,'text-color',id==='place-lbl'?(hx?'#C9CDD3':b.place||b.label):b.label);sp(id,'text-halo-color',b.halo)}
+  sp('road-lbl','text-opacity',hx?0.6:1);sp('street-lbl','text-opacity',hx?0.6:1);sp('place-lbl','text-halo-width',hx?2:1.8);
+  sl('place-lbl','symbol-sort-key',['case',PL,0,['match',cls,'city',1,'town',2,3]]);
+  try{map.getLayer('place-lbl')&&map.setFilter('place-lbl',hxa?['any',PL,['match',cls,['city','town','suburb'],true,false]]:['match',cls,['city','town','suburb','village'],true,false])}catch(e){}
+  sl('place-lbl','text-size',hxa?['interpolate',['linear'],['zoom'],8,['case',PL,11.5,10],13,['case',PL,14,12.5]]:['interpolate',['linear'],['zoom'],8,11,13,14]);
   sp('streets','line-color',b.road2);
-  sp('cty-l','line-color',b.cty);sp('st-c','circle-stroke-color',st.bm==='street'?'#ffffff':'#0E0F11');sp('st-lbl','text-color',st.bm==='street'?'#111':'#F2F2F0');sp('st-lbl','text-halo-color',st.bm==='street'?'#fff':'#0E0F11')}
+  sp('cty-l','line-color',b.cty);sp('cty-l2','line-color',st.bm==='street'?'#8A8F98':st.bm==='sat'?'rgba(255,255,255,.55)':'#5B616B');
+  sp('cty-lbl','text-color',hxa?(st.bm==='street'?'#5B616B':'#8A9099'):'rgba(255,197,122,.75)');
+  const dk=st.bm==='street'?'#ffffff':'#0E0F11';
+  sp('st-c','circle-stroke-color',hxa?'#0E0F11':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],dk,'#A7ACB4']);
+  sp('st-lbl','text-color',st.bm==='street'?'#111':'#F2F2F0');sp('st-lbl','text-halo-color',st.bm==='street'?'#fff':'#0E0F11')}
 function initMap(counties){
   mapErr=null;
   if(!window.maplibregl)throw new Error('the map library did not load');
@@ -91,34 +102,42 @@ function initMap(counties){
     map.addSource('st',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     // hex heat map: sums of the heat measure per hexagon, 7 quantile classes, drawn under the rings and pins
     map.addSource('hex',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-    map.addLayer({id:'hex-f',type:'fill',source:'hex',layout:{visibility:'none'},paint:{'fill-color':['get','col'],'fill-opacity':0.78}},'ta-f');
-    map.addLayer({id:'hex-l',type:'line',source:'hex',layout:{visibility:'none'},paint:{'line-color':'#0E0F11','line-width':1,'line-opacity':0.85}},'ta-f');
+    map.addLayer({id:'hex-f',type:'fill',source:'hex',layout:{visibility:'none'},paint:{'fill-color':['get','col'],'fill-opacity':0.94,'fill-antialias':true}},'ta-f');
+    map.addLayer({id:'hex-l',type:'line',source:'hex',layout:{visibility:'none'},paint:{'line-color':'#0E0F11','line-width':0.8}},'ta-f');
+    map.addLayer({id:'hex-sel',type:'line',source:'hex',layout:{visibility:'none','line-join':'miter'},filter:['==',['get','hk'],''],paint:{'line-color':'#FFFFFF','line-width':2}},'ta-f');
+    // thin muted boundary used in hex mode, drawn above the hexagons
+    map.addLayer({id:'cty-l2',type:'line',source:'cty',layout:{visibility:'none'},paint:{'line-color':'#5B616B','line-width':0.8,'line-opacity':0.9}},'ta-f');
     map.addLayer({id:'st-c',type:'circle',source:'st',layout:{'circle-sort-key':['get','pri']},paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['*',['get','r'],0.6],11,['get','r'],15,['*',['get','r'],1.6]],
       'circle-color':['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)'],'circle-opacity':['case',['>',['get','pri'],0],1,0.88],
       'circle-stroke-color':['case',['==',['get','ex'],1],'#C39BFF',['==',['get','op'],1],'#0E0F11','#A7ACB4'],'circle-stroke-width':['case',['==',['get','ex'],1],1.5,['==',['get','op'],1],1,1.5]}});
     map.addLayer({id:'st-cmp',type:'circle',source:'st',filter:['!=',['get','cc'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],4],11,['+',['get','r'],4],15,['+',['*',['get','r'],1.6],4]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':['get','cc'],'circle-stroke-width':2.5}});
     map.addLayer({id:'st-ap',type:'circle',source:'st',filter:['==',['get','ap'],1],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],3],11,['+',['get','r'],3],15,['+',['*',['get','r'],1.6],3]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFD199','circle-stroke-width':1.2,'circle-stroke-opacity':0.9}});
     map.addLayer({id:'st-sel',type:'circle',source:'st',filter:['==',['get','key'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['+',['*',['get','r'],0.6],5],11,['+',['get','r'],5],15,['+',['*',['get','r'],1.6],5]],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#FFFFFF','circle-stroke-width':2.2}});
+    map.addLayer({id:'st-sel-o',type:'circle',source:'st',layout:{visibility:'none'},filter:['==',['get','key'],''],paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,5,16,6.5],'circle-color':'rgba(0,0,0,0)','circle-stroke-color':'#0E0F11','circle-stroke-width':4}},'st-sel');
+    window._ST0={r:map.getPaintProperty('st-c','circle-radius'),sw:map.getPaintProperty('st-c','circle-stroke-width'),sel:map.getPaintProperty('st-sel','circle-radius'),selw:map.getPaintProperty('st-sel','circle-stroke-width'),cmp:map.getPaintProperty('st-cmp','circle-radius')};
     map.addSource('stl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     map.addLayer({id:'st-lbl',type:'symbol',source:'stl',filter:['all',['!=',['get','lb'],''],['==',['get','pri'],0]],layout:{'text-field':['get','lb'],'text-font':['Noto Sans Regular'],'text-size':11,'symbol-sort-key':['get','lp'],'text-variable-anchor':['top','bottom','right','left'],'text-radial-offset':1.05,'text-padding':3,'text-allow-overlap':false},paint:{'text-color':'#F2F2F0','text-halo-color':'#0E0F11','text-halo-width':1.6}});
     // selected and compared stores always labeled, above everything else
     map.addLayer({id:'st-lbl-pri',type:'symbol',source:'stl',filter:['>',['get','pri'],0],layout:{'text-field':['case',['!=',['get','lb'],''],['concat','#',['get','id'],'  ',['get','lb']],['concat','#',['get','id']]],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,1.4],'text-anchor':'top','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#FFFFFF','text-halo-color':'#0E0F11','text-halo-width':2}});
+    try{const cv=document.createElement('canvas');cv.width=cv.height=24;const cx=cv.getContext('2d');cx.fillStyle='rgba(14,15,17,0.94)';cx.strokeStyle='#4A4F57';cx.lineWidth=2;cx.beginPath();if(cx.roundRect)cx.roundRect(1,1,22,22,7);else cx.rect(1,1,22,22);cx.fill();cx.stroke();
+      map.addImage('tagbg',{width:24,height:24,data:cx.getImageData(0,0,24,24).data},{pixelRatio:2,stretchX:[[9,15]],stretchY:[[9,15]],content:[7,5,17,19]});
+      map.addLayer({id:'st-sel-tag',type:'symbol',source:'stl',filter:['>',['get','pri'],0],layout:{visibility:'none','text-field':['concat','#',['get','id']],'text-font':['Noto Sans Regular'],'text-size':11,'text-anchor':'bottom','text-offset':[0,-1.05],'icon-image':'tagbg','icon-text-fit':'both','icon-text-fit-padding':[2,6,1,6],'text-allow-overlap':true,'icon-allow-overlap':true,'symbol-sort-key':['-',0,['get','pri']]},paint:{'text-color':'#F2F3F5'}})}catch(e){}
     popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:10});
-    map.on('mousemove','st-c',e=>{map.getCanvas().style.cursor='pointer';const k=e.features[0].properties.key,en=byKey(k);if(!en)return;const m=M(),L=locAt(en,st.y),f=flags(en,st.y);
+    map.on('mousemove','st-c',e=>{const fh=stHit(e.point);if(!fh.length){popup.remove();return}map.getCanvas().style.cursor='pointer';const k=fh[0].properties.key,en=byKey(k);if(!en)return;const m=M(),L=locAt(en,st.y),f=flags(en,st.y);
       popup.setLngLat(e.lngLat).setHTML(`<div class="pop"><b>Store ${en.s.id}</b> · ${esc(L.a)}<br><span class="mut">${esc(SHORT[L.j]||L.j||'')}${tagsTxt(en)}</span><br>FY${st.y}: <span class="m">${oper(en,st.y)?money(gross(en,st.y)):'not operating'}</span>${f?` <span class="mut">(${esc([...f].map(x=>FLAGTXT[x]).join(', '))})</span>`:''}${m.k!=='g'&&!m.cat?`<br>${esc(m.l)}: <span class="m">${ok(m.get(en,st.y))?esc(m.f(m.get(en,st.y))):m.k==='comp'&&oper(en,st.y)?'excluded ('+esc(whyNot(en,st.y,st.c))+')':(m.k==='sf'||m.k==='rent')?'N/A for FY'+st.y:'-'}</span>`:''}${st.lbl==='growth'&&growthKey()!==m.k?`<br>${esc(growthName())}: <span class="m">${ok(growthOf(en,st.y))?pct(growthOf(en,st.y)):'excluded ('+esc(whyNot(en,st.y,st.c))+')'}</span>`:''}${/approx|nonexact|none/.test(L.g)?'<br><span class="mut">Pin approximate</span>':''}</div>`).addTo(map)});
     map.on('mouseleave','st-c',()=>{map.getCanvas().style.cursor='';popup.remove()});
     map.on('click',e=>{
       if(st.ta.mode==='pin'){taSetCenter([e.lngLat.lng,e.lngLat.lat],'Dropped pin');return}
       if(st.ta.mode==='poly'){st.ta.draft.push([e.lngLat.lng,e.lngLat.lat]);paintTA();return}
-      const f=map.queryRenderedFeatures(e.point,{layers:['st-c']});if(f.length){selectEnt(f[0].properties.key,false);return}
-      if(st.disp==='heat'){const h=map.queryRenderedFeatures(e.point,{layers:['hex-f']});if(h.length){hexPop(h[0],e.lngLat,true);return}}
+      const f=stHit(e.point);if(f.length){selectEnt(f[0].properties.key,false);return}
+      if(st.disp==='heat'){const h=map.queryRenderedFeatures(e.point,{layers:['hex-f']});if(h.length){if(h[0].properties.hk===HEXSEL)hexClear();else hexSelect(h[0].properties.hk);return}if(HEXSEL){hexClear();return}}
       taClick(e)});
-    map.on('mousemove','hex-f',e=>{if(map.queryRenderedFeatures(e.point,{layers:['st-c']}).length)return;map.getCanvas().style.cursor='pointer';hexPop(e.features[0],e.lngLat,false)});
-    map.on('mouseleave','hex-f',()=>{map.getCanvas().style.cursor='';if(!hexPopup||!hexPopup._pin)hexPopup&&hexPopup.remove()});
+    map.on('mousemove','hex-f',e=>{if(!stHit(e.point).length)map.getCanvas().style.cursor='pointer'});
+    map.on('mouseleave','hex-f',()=>{map.getCanvas().style.cursor=''});
     map.on('mousemove',e=>{if(st.ta.mode||!st.ta.areas.length)return;const p=e.point;const h=map.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['ta-l','ta-p']});if(h.length&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor='pointer';else if(map.getCanvas().style.cursor==='pointer'&&!map.queryRenderedFeatures(p,{layers:['st-c']}).length)map.getCanvas().style.cursor=''});
-    map.on('moveend',()=>saveHash());map.on('zoomend',()=>{if(st.disp==='heat'&&hexKm()!==HEX.km)paintHex();paintLegend()});
+    map.on('moveend',()=>saveHash());map.on('zoomend',()=>paintLegend());
     try{const at=document.querySelector('.maplibregl-ctrl-attrib');if(at){at.classList.remove('maplibregl-compact-show');at.removeAttribute('open')}}catch(e){}
-    try{map.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet'});for(const l of window._baseLayers)map.addLayer(l,'cty-f')}catch(err){basemapErr=true;note('Basemap tiles did not load. Pins and boundaries still work.')}
+    try{map.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet'});for(const l of window._baseLayers)map.addLayer(l,'cty-f');for(const id of ['cty-lbl','place-lbl'])if(map.getLayer(id))map.moveLayer(id,'ta-f')}catch(err){basemapErr=true;note('Basemap tiles did not load. Pins and boundaries still work.')}
     mapOK=true;$('#mstate').classList.add('hide');applyBasemap();
     if(st._view){try{map.jumpTo(st._view)}catch(e){}st._view=null}
     render()});
@@ -141,55 +160,92 @@ function paintMap(){
   const fc=features();map.getSource('st').setData(fc);map.getSource('stl').setData(fc);
   map.setFilter('st-sel',['==',['get','key'],st.sel||'']);
   $('#mempty').classList.toggle('hide',fc.features.length>0);
-  const heat=st.disp==='heat';
-  for(const l of ['hex-f','hex-l'])map.setLayoutProperty(l,'visibility',heat?'visible':'none');
-  if(heat){paintHex();paintLegend()}else if(hexPopup)hexPopup.remove();
-  // in hex mode pins shrink to small white dots so the hexagon colors read cleanly; click and hover still work
-  if(!window._stR)window._stR=map.getPaintProperty('st-c','circle-radius');
-  map.setPaintProperty('st-c','circle-radius',heat?['interpolate',['linear'],['zoom'],8,2,13,4]:window._stR);
-  map.setPaintProperty('st-c','circle-color',heat?['case',['==',['get','op'],1],'#F2F2F0','rgba(0,0,0,0)']:['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)']);
-  map.setPaintProperty('st-c','circle-opacity',heat?0.85:['case',['>',['get','pri'],0],1,0.88]);
-  for(const l of ['st-cmp','st-ap','st-sel'])map.setLayoutProperty(l,'visibility',heat&&l==='st-ap'?'none':'visible');
+  map.setFilter('st-sel-o',['==',['get','key'],st.sel||'']);
+  const heat=st.disp==='heat',lay=(l,v)=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility',v?'visible':'none')},pp=(l,p,v)=>{if(map.getLayer(l))map.setPaintProperty(l,p,v)};
+  for(const l of ['hex-f','hex-l','hex-sel','cty-l2','st-sel-o','st-sel-tag'])lay(l,heat);
+  for(const l of ['cty-l','cty-f','st-lbl-pri','st-ap'])lay(l,!heat);
+  if(heat){paintHex();paintLegend()}else hexClear(true);
+  applyBasemap();
+  // hex mode: pins hidden at regional zoom, small white dots with a dark outline from zoom ~10; selected and compared stores always show
+  const S0=window._ST0||{},vis=['interpolate',['linear'],['zoom'],HEX_PIN_Z-0.4,['case',['>',['get','pri'],0],1,0],HEX_PIN_Z+0.8,0.95];
+  pp('st-c','circle-radius',heat?['interpolate',['linear'],['zoom'],9,1.6,13,2,16,2.6]:S0.r);
+  pp('st-c','circle-color',heat?['case',['==',['get','op'],1],'#FFFFFF','rgba(0,0,0,0)']:['case',['==',['get','op'],1],['get','c'],'rgba(0,0,0,0)']);
+  pp('st-c','circle-opacity',heat?vis:['case',['>',['get','pri'],0],1,0.88]);
+  pp('st-c','circle-stroke-opacity',heat?vis:1);
+  pp('st-c','circle-stroke-width',heat?1:S0.sw);
+  pp('st-sel','circle-radius',heat?['interpolate',['linear'],['zoom'],8,5,16,6.5]:S0.sel);
+  pp('st-sel','circle-stroke-width',heat?1.6:S0.selw);
+  pp('st-cmp','circle-radius',heat?['interpolate',['linear'],['zoom'],8,5,16,6.5]:S0.cmp);
   paintTA()}
-/* hex heat map. Hex size follows zoom; classes are quantiles of the hexes that hold at least one operating store. */
-const HEXC=['#3D4FB8','#2F86C9','#22AFA3','#7DC35B','#E9D24B','#F7931A','#E0452C'];
-const HEXZ=[[9.5,4],[10.5,2.6],[11.5,1.6],[12.5,0.9],[99,0.5]];
-let HEX={km:0,br:[],cls:[],hk:'g',n:0,tot:0},hexPopup=null;
-const hexKm=()=>{const z=mapOK?map.getZoom():10;return HEXZ.find(([zz])=>z<zz)[1]};
+/* hex heat map. One fixed grid (hexagons about 4.3 mi across) at every zoom, so a hexagon's total and class never change on pan or zoom.
+   Classes are quantiles of the hexagons that hold at least one operating store. With "Lock scale" on, the class breaks come from the latest FY,
+   so colors mean the same dollars in every year; with it off they come from the selected FY. */
+const HEXC=['#303E66','#48597C','#69738A','#908A87','#BD9F6B','#E9B64F','#FFE78B'];
+const HEXKM=4,HEX_PIN_Z=10.4;
+let HEX={km:HEXKM,br:[],cls:[],hk:'g',n:0,tot:0,min:0,max:0,ref:2025,by:new Map()},HEXSEL='';
+// store hit test: a few pixels of slack so small pins are tappable; in hex mode, pins hidden at regional zoom are ignored unless selected or compared
+const stHit=pt=>{if(!mapOK)return[];const s=st.disp==='heat'?7:3;let f=map.queryRenderedFeatures([[pt.x-s,pt.y-s],[pt.x+s,pt.y+s]],{layers:['st-c']});
+  if(st.disp==='heat'&&map.getZoom()<HEX_PIN_Z)f=f.filter(x=>x.properties.pri>0);
+  if(st.disp!=='heat')f=f.filter(x=>{const c=map.project(x.geometry.coordinates),r=(x.properties.r||5)*(map.getZoom()<=8?0.6:map.getZoom()>=15?1.6:1)+3;return Math.hypot(c.x-pt.x,c.y-pt.y)<=Math.max(r,s+2)});
+  return f.sort((a,b)=>{const A=map.project(a.geometry.coordinates),B=map.project(b.geometry.coordinates);return Math.hypot(A.x-pt.x,A.y-pt.y)-Math.hypot(B.x-pt.x,B.y-pt.y)})};
 const hexKey=m=>['g','gal','nsp'].includes(m.k)?m.k:'g';
 const hexFmt=hk=>hk==='gal'?(v=>shortM(v)+' gal'):(v=>'$'+shortM(v));
-function hexBins(){
-  const y=st.y,m=M(),hk=hexKey(m),km=hexKm(),R=6378137,D2R=Math.PI/180,S=km*1000/Math.cos(38.8*D2R),s3=Math.sqrt(3);
-  const bins=new Map();
+const HX_R=6378137,HX_D=Math.PI/180,HX_S=HEXKM*1000/Math.cos(38.8*HX_D),HX_3=Math.sqrt(3);
+function hexOf(lat,lng){const x=HX_R*lng*HX_D,yy=HX_R*Math.log(Math.tan(Math.PI/4+lat*HX_D/2));
+  const q=(HX_3/3*x-yy/3)/HX_S,r=(2/3*yy)/HX_S;let rx=Math.round(q),rz=Math.round(r),ry=Math.round(-q-r);const dx=Math.abs(rx-q),dz=Math.abs(rz-r),dy=Math.abs(ry+q+r);
+  if(dx>dy&&dx>dz)rx=-ry-rz;else if(dz>=dy)rz=-rx-ry;return[rx,rz]}
+function hexAgg(y,hk){const bins=new Map();if(!Y.includes(y))return bins;
   for(const e of scope(y)){if(!oper(e,y))continue;const L=locAt(e,y);if(!L||L.lat==null)continue;const v=hk==='g'?gross(e,y):val(e,y,hk);if(!(ok(v)&&v>0))continue;
-    const x=R*L.lng*D2R,yy=R*Math.log(Math.tan(Math.PI/4+L.lat*D2R/2));
-    const q=(s3/3*x-yy/3)/S,r=(2/3*yy)/S;let rx=Math.round(q),rz=Math.round(r),ry=Math.round(-q-r);const dx=Math.abs(rx-q),dz=Math.abs(rz-r),dy=Math.abs(ry+q+r);
-    if(dx>dy&&dx>dz)rx=-ry-rz;else if(dz>=dy)rz=-rx-ry;
-    const k=rx+','+rz;let b=bins.get(k);if(!b){b={q:rx,r:rz,v:0,n:0,top:null,tv:-1,keys:[]};bins.set(k,b)}b.v+=v;b.n++;b.keys.push(e.key);if(v>b.tv){b.tv=v;b.top=e}}
-  const arr=[...bins.values()];const vs=arr.map(b=>b.v).sort((a,b)=>a-b);const K=Math.min(HEXC.length,vs.length);
-  const br=[];for(let i=1;i<K;i++){const t=vs[Math.floor(i*vs.length/K)];if(!br.includes(t)&&t>vs[0])br.push(t)}
-  const toLL=(mx,my)=>[mx/R/D2R,(2*Math.atan(Math.exp(my/R))-Math.PI/2)/D2R];
-  const pal=br.length+1<=1?[HEXC[5]]:Array.from({length:br.length+1},(_,i)=>HEXC[Math.round(i*(HEXC.length-1)/br.length)]);
-  const tot=arr.reduce((a,b)=>a+b.v,0);
-  const fs=arr.map((b,i)=>{const cx=S*s3*(b.q+b.r/2),cy=S*1.5*b.r;const ring=[];for(let j=0;j<=6;j++){const a=(60*(j%6)-30)*D2R;ring.push(toLL(cx+S*Math.cos(a),cy+S*Math.sin(a)))}
-    const cl=br.filter(t=>b.v>=t).length;
-    return{type:'Feature',id:i,geometry:{type:'Polygon',coordinates:[ring]},properties:{v:b.v,n:b.n,cl,col:pal[cl],top:b.top?b.top.key:'',tv:b.tv,keys:b.keys.join('|')}}});
-  HEX={km,br,cls:pal,hk,n:arr.length,tot,min:vs[0]||0,max:vs[vs.length-1]||0};
+    const [q,r]=hexOf(L.lat,L.lng),k=q+','+r;let b=bins.get(k);if(!b){b={k,q,r,v:0,n:0,top:null,tv:-1,es:[]};bins.set(k,b)}b.v+=v;b.n++;b.es.push(e);if(v>b.tv){b.tv=v;b.top=e}}
+  return bins}
+function hexBreaks(vals){const vs=vals.slice().sort((a,b)=>a-b);const K=Math.min(HEXC.length,vs.length);const br=[];
+  for(let i=1;i<K;i++){const t=vs[Math.floor(i*vs.length/K)];if(!br.includes(t)&&t>vs[0])br.push(t)}return{br,min:vs[0]||0,max:vs[vs.length-1]||0}}
+function hexBins(){
+  const y=st.y,m=M(),hk=hexKey(m),ref=st.lock?Y[Y.length-1]:y;
+  const cur=hexAgg(y,hk),arr=[...cur.values()];const B=hexBreaks([...(ref===y?cur:hexAgg(ref,hk)).values()].map(b=>b.v));
+  const K=B.br.length+1,pal=K<=1?[HEXC[HEXC.length-1]]:Array.from({length:K},(_,i)=>HEXC[Math.round(i*(HEXC.length-1)/(K-1))]);
+  const prev=hexAgg(y-1,hk);const tot=arr.reduce((a,b)=>a+b.v,0);const vs=arr.map(b=>b.v).sort((a,b)=>a-b);
+  arr.sort((a,b)=>b.v-a.v).forEach((b,i)=>{b.rank=i+1;b.cl=B.br.filter(t=>b.v>=t).length;const p=prev.get(b.k);b.pv=p?p.v:null;b.pn=p?p.n:0});
+  const toLL=(mx,my)=>[mx/HX_R/HX_D,(2*Math.atan(Math.exp(my/HX_R))-Math.PI/2)/HX_D];
+  const fs=arr.map((b,i)=>{const cx=HX_S*HX_3*(b.q+b.r/2),cy=HX_S*1.5*b.r;const ring=[];for(let j=0;j<=6;j++){const a=(60*(j%6)-30)*HX_D;ring.push(toLL(cx+HX_S*Math.cos(a),cy+HX_S*Math.sin(a)))}
+    return{type:'Feature',id:i,geometry:{type:'Polygon',coordinates:[ring]},properties:{hk:b.k,v:b.v,n:b.n,cl:b.cl,col:pal[b.cl]}}});
+  HEX={km:HEXKM,br:B.br,cls:pal,hk,n:arr.length,tot,min:B.min,max:B.max,ref,y,by:new Map(arr.map(b=>[b.k,b])),curMin:vs[0]||0,curMax:vs[vs.length-1]||0,hasPrev:Y.includes(y-1)};
   return{type:'FeatureCollection',features:fs}}
-function paintHex(){if(!mapOK)return;map.getSource('hex').setData(hexBins());if(hexPopup)hexPopup.remove()}
-function hexPop(f,ll,pin){const p=f.properties,hk=HEX.hk,fm=hexFmt(hk);const top=p.top&&byKey(p.top);const mi=(HEX.km*Math.sqrt(3)/1.609).toFixed(1);
-  if(!hexPopup)hexPopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,offset:6,className:'hexpop'});hexPopup._pin=pin;
-  hexPopup.setLngLat(ll).setHTML(`<div class="pop"><b>Hexagon, about ${mi} mi across</b><br>${p.n} operating store${p.n>1?'s':''} · FY${st.y} ${hk==='g'?'gross sales':hk==='gal'?'gallons':'net store profit'}: <span class="m">${esc(hk==='gal'?num(p.v):money(p.v))}</span><br><span class="mut">${HEX.tot>0?pct(p.v/HEX.tot,1)+' of the total shown':''}</span>${top?`<br>Top: <button class="lnk" data-hk="${esc(top.key)}">#${top.s.id} ${esc(locAt(top,st.y).a)}</button>`:''}</div>`).addTo(map);
-  const b=hexPopup.getElement().querySelector('[data-hk]');if(b)b.onclick=()=>{hexPopup.remove();selectEnt(b.dataset.hk,true)}}
+function paintHex(){if(!mapOK)return;map.getSource('hex').setData(hexBins());if(HEXSEL&&!HEX.by.has(HEXSEL))HEXSEL='';applyHexSel();hexCard()}
+function applyHexSel(){if(!mapOK||!map.getLayer('hex-f'))return;map.setFilter('hex-sel',['==',['get','hk'],HEXSEL]);const o=HEXSEL?['case',['==',['get','hk'],HEXSEL],0.94,0.4]:0.94,o2=HEXSEL?['case',['==',['get','hk'],HEXSEL],0.5,0.25]:0.5;map.setPaintProperty('hex-f','fill-opacity',['interpolate',['linear'],['zoom'],11.5,o,13.5,o2])}
+function hexSelect(k){HEXSEL=k;applyHexSel();hexCard();paintLegend()}
+function hexClear(silent){const had=!!HEXSEL;HEXSEL='';applyHexSel();const c=$('#hexcard');if(c)c.classList.add('hide');if(had&&!silent)paintLegend()}
+const titleCase=s=>s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+// locality from the geocoded address: 'STREET, CITY, VA, ZIP' (Census) or '..., Locality, X County, Virginia, ZIP, United States' (OSM)
+function addrCity(r){const p=(r||'').split(',').map(s=>s.trim());const i=p.findIndex((s,k)=>k>0&&/^(VA|Virginia)$/i.test(s));if(i<1)return'';let j=i-1;if(/County$/i.test(p[j]))j--;return j>=0&&!/^\d/.test(p[j])?titleCase(p[j]):''}
+function hexArea(b){const y=st.y,cnt=new Map(),jur=new Set();
+  for(const e of b.es){const L=locAt(e,y);if(L.j)jur.add(SHORT[L.j]||L.j);const c=addrCity(L.r);if(c)cnt.set(c,(cnt.get(c)||0)+1)}
+  const cities=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);return{name:cities.slice(0,2).join(' · ')||[...jur].join(' · ')||'Hexagon',jur:[...jur].join(' · '),fromCity:cities.length>0}}
+function hexCard(){const c=$('#hexcard');if(!c)return;const b=HEXSEL&&HEX.by.get(HEXSEL);if(!b||st.disp!=='heat'){c.classList.add('hide');return}
+  const hk=HEX.hk,y=st.y,mv=hk==='gal'?num:money,lab={g:'Gross sales',gal:'Gallons',nsp:'Net store profit'}[hk],A=hexArea(b);
+  const ch=b.pv>0?b.v/b.pv-1:null;
+  const cell=(l,v,cls='')=>`<div class="hc"><span>${l}</span><b class="m ${cls}">${v}</b></div>`;
+  c.innerHTML=`<div class="hh"><div><div class="hn">${esc(A.name)}</div><div class="hs2">${esc(A.jur)}</div></div><button class="hx" id="hexx" aria-label="Close hexagon details">✕</button></div><div class="hg">`+
+    cell(`FY${y} ${hk==='g'?'sales':lab.toLowerCase()}`,esc(mv(b.v)))+cell('Stores',String(b.n))+cell('Avg / store',esc(mv(b.v/b.n)))+
+    cell(HEX.hasPrev?`vs FY${y-1}`:'YoY',ch==null?'n/a':esc(pct(ch,1)),ch==null?'':ch>=0?'up':'down')+
+    cell('Share',HEX.tot>0?(b.v/HEX.tot*100).toFixed(1)+'%':'-')+cell('Rank',`${ord(b.rank)} / ${HEX.n}`)+
+    `</div><div class="hf">Top: <button class="lnk" data-hk="${esc(b.top.key)}">#${b.top.s.id} ${esc(locAt(b.top,y).a)}</button><br>${HEX.hasPrev?(ch==null?`No stores in this hexagon in FY${y-1}. `:`Change is all stores in the hexagon each year (FY${y-1}: ${b.pn}), not same-store. `):''}${A.fromCity?'Name from store address localities.':''}</div>`;
+  c.classList.remove('hide');$('#hexx').onclick=()=>hexClear();const tb=c.querySelector('[data-hk]');if(tb)tb.onclick=()=>selectEnt(tb.dataset.hk,true)}
 function paintLegend(){
   const m=M(),d=domainFor(m),gm=gmaxNow();
   let h='';
   const shown=scope(st.y).length,pop=population(st.y).length;
   h+=`<div class="cnt mono">${shown} of ${pop} stores shown${st.j.size||st.gl!=='all'||st.stat!=='op'?' (filtered)':''}</div>`;
-  if(st.disp==='heat'){const hk=hexKey(m);const hl={g:'Gross sales',gal:'Gallons',nsp:'Net store profit'}[hk];const fm=hexFmt(hk);const mi=((HEX.km||hexKm())*Math.sqrt(3)/1.609).toFixed(1);
-    const edges=[HEX.min,...HEX.br,HEX.max];
-    h+=`<div><b>${hl} per hexagon</b>, FY${st.y}</div><div class="note" style="margin:2px 0">Hexagons about ${mi} mi across; size changes with zoom. ${HEX.n} hexagons hold a store. Classes are quantiles, so each color holds about the same number of hexagons.${hk!==m.k?` "${esc(m.l)}" is not additive, so hexagons show gross sales.`:''}</div>`+
-      `<div class="hexk">${HEX.cls.map((c,i)=>`<span><i style="background:${c}"></i>${esc(fm(edges[i]))}${i<HEX.cls.length-1?' to '+esc(fm(edges[i+1])):'+'}</span>`).join('')}</div>`}
+  $('#legend').classList.toggle('hx',st.disp==='heat');
+  if(st.disp==='heat'){const hk=hexKey(m),hl={g:'Gross sales',gal:'Gallons',nsp:'Net store profit'}[hk],fm=hexFmt(hk),K=HEX.cls.length,E=[HEX.min,...HEX.br,HEX.max];
+    const sb=HEXSEL&&HEX.by.get(HEXSEL),sc=sb?sb.cl:-1,mi=(HEXKM*Math.sqrt(3)/1.609).toFixed(1),mid=Math.floor(K/2);
+    const rng=i=>i<K-1?`${fm(E[i])}–${fm(E[i+1]).replace('$','')}`:`${fm(E[i])}+`;
+    h=`<div class="lt"><span>${hl} per hexagon · FY${st.y}</span><span class="lx" aria-hidden="true">▾</span></div>`+
+      `<div class="strip">${HEX.cls.map((c,i)=>`<i style="background:${c}"${i===sc?' class="on"':''} title="${esc(rng(i))}"></i>`).join('')}</div>`+
+      (K?`<div class="ends3"><span>${esc(fm(E[0]))}</span><span>${K>2?esc(rng(mid)):''}</span><span>${esc(K>1?fm(E[K-1])+'+':fm(E[1]))}</span></div>`:'')+
+      `<div class="hexk">${HEX.cls.map((c,i)=>`<span${i===sc?' class="on"':''}><i style="background:${c}"></i>${esc(rng(i))}</span>`).join('')}</div>`+
+      `<div class="note hn2">${shown} of ${pop} stores shown${st.j.size||st.gl!=='all'||st.stat!=='op'?' (filtered)':''}. ${HEX.n} hexagons, each about ${mi} mi across, fixed at every zoom. Classes are quantiles${st.lock?` of FY${HEX.ref} hexagons (Lock scale on), so colors mean the same dollars in every year`:` of FY${st.y} hexagons`}.${HEX.curMax>HEX.max?` Some FY${st.y} hexagons exceed the FY${HEX.ref} top value.`:''}${hk!==m.k?` "${esc(m.l)}" is not additive, so hexagons show gross sales.`:''}</div>`;
+    $('#legend').innerHTML=h;return}
   else if(m.cat)h+=`<div>${esc(m.l)}, FY${st.c+1} to FY${st.y}</div><div style="display:flex;gap:10px;margin-top:4px">${Object.entries({open:'Opened',close:'Closed',relo:'Relocated'}).map(([k,l])=>`<span><i class="sw" style="background:${EVTC[k]}"></i>${l}</span>`).join('')}<span><i class="sw" style="background:#4a4e56"></i>None</span></div>`;
   else{const cols=m.div?DIV:(m.rev?[...SEQ].reverse():SEQ);const e=Math.max(Math.abs(d[0]),Math.abs(d[1]));
     h+=`<div>${esc(m.l)}, FY${st.y}${m.div?' vs FY'+st.c:''}${st.lock&&!m.div?' · scale locked FY2004 to FY2025':''}</div><div class="bar" style="background:linear-gradient(90deg,${cols.join(',')})"></div>`+

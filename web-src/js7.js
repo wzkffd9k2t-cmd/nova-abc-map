@@ -50,7 +50,7 @@ function navPush(){NAV.push({t:st.tab,sel:st.sel,sc:($('#p-'+st.tab)||{}).scroll
 function navLabel(){const p=NAV[NAV.length-1];if(!p)return'Market';if(p.sel&&p.t==='store'){const e=byKey(p.sel);return e?'Store #'+e.s.id:'Store'}return({market:'Market',compare:'Compare',trade:'Trade area',insights:'Insights',leases:'Leases',store:'Store detail'})[p.t]||'Market'}
 function navBack(){if(NAV.length){history.back();return}st.sel=null;setTab('market');render()}
 function navRestore(){const p=NAV.pop();if(!p)return;st.sel=p.sel;setTab(p.t);render();setTimeout(()=>{const P=$('#p-'+p.t);if(P)P.scrollTop=p.sc},60)}
-addEventListener('popstate',()=>{if(hexPopup)hexPopup.remove();if(NAV.length)navRestore()});
+addEventListener('popstate',()=>{if(HEXSEL)hexClear();if(NAV.length)navRestore()});
 function selectEnt(k,fly,noPush){if(!byKey(k))return;
   if(!noPush&&st.sel!==k)navPush();
   st.sel=k;setTab('store');render();const e=byKey(k),L=e&&locAt(e,st.y);if(fly&&L&&L.lat!=null&&mapOK){const mob=innerWidth<=860;map.easeTo({center:[L.lng,L.lat],zoom:Math.max(map.getZoom(),12),padding:mob?{bottom:Math.max(0,(innerHeight-$('#foot').offsetHeight-64)-innerHeight*0.45),top:50,left:0,right:0}:{top:0,bottom:0,left:0,right:0}})}$('#p-store').scrollTop=0}
@@ -80,7 +80,9 @@ function initUI(){
   $('#right').addEventListener('click',e=>{if(e.target.closest('a,button,input,select,label'))return;const r=e.target.closest('tr[data-k]');if(r){selectEnt(r.dataset.k,true);return}const j=e.target.closest('tr[data-j]');if(j){const k=j.dataset.j;st.j.has(k)&&st.j.size===1?st.j.clear():(st.j.clear(),st.j.add(k));render();fitScope()}});
   $('#mhd').onclick=()=>{setTab('market');$('#right').classList.remove('full');$('#right').classList.add('half')};
   $('#play').onclick=togglePlay;$('#spd').onchange=e=>{st.spd=+e.target.value;if(timer){stopPlay();togglePlay()}};$('#lock').onchange=e=>{st.lock=e.target.checked;render()};
-  $('#taseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='ta'){st.ta.mode=st.ta.mode==='pin'?null:'pin';if(st.ta.mode){note('Click the map to drop a trade-area pin.');if(!actA()||actA().c||actA().poly){}}setSeg('#taseg','v',st.ta.mode?'ta':'');setTab('trade')}else startPoly()};
+  $('#toolsb').onclick=e=>{e.stopPropagation();const o=!$('#mtools').classList.contains('to');$('#mtools').classList.toggle('to',o);$('#toolsb').setAttribute('aria-expanded',String(o))};
+  document.addEventListener('click',e=>{if(!e.target.closest('#toolseg,#taseg')){$('#mtools').classList.remove('to');$('#toolsb').setAttribute('aria-expanded','false')}});
+  $('#taseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#mtools').classList.remove('to');$('#toolsb').setAttribute('aria-expanded','false');if(b.dataset.v==='ta'){st.ta.mode=st.ta.mode==='pin'?null:'pin';if(st.ta.mode){note('Click the map to drop a trade-area pin.');if(!actA()||actA().c||actA().poly){}}setSeg('#taseg','v',st.ta.mode?'ta':'');setTab('trade')}else startPoly()};
   $('#polyseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='finish')finishPoly();else{st.ta.mode=null;st.ta.draft=[];$('#polyseg').classList.add('hide');paintTA();paintTrade()}};
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
   // search with suggestions (fixes stale detail panel: every pick re-renders the store pane)
@@ -167,7 +169,7 @@ const LIBS={maplibre:{js:'lib/maplibre-gl-4.7.1.js',css:'lib/maplibre-gl-4.7.1.c
 function loadLib(k){const L=LIBS[k];if(window[L.g])return Promise.resolve();if(_lib[k])return _lib[k];
   const c=document.createElement('link');c.rel='stylesheet';c.href=L.css;document.head.appendChild(c);
   return _lib[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.js;s.async=true;s.onload=res;s.onerror=()=>{_lib[k]=null;rej(new Error(k+' did not load'))};document.head.appendChild(s)})}
-if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,selectEnt,navBack,NAV,hex:()=>HEX};
+if(/[?&]qa=1/.test(location.search))window.__qa={st,features,scope,byKey,leaseSF,population,exShort,getMap:()=>map,paintTab,render,exportImage,xlsTable,csvTable,hexBins,hexSelect,hexClear,hexsel:()=>HEXSEL,selectEnt,navBack,NAV,hex:()=>HEX};
 boot();
 }
 </script>

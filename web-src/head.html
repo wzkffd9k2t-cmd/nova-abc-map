@@ -27,7 +27,7 @@
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-latin-var.woff2) format('woff2')}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin-var.woff2) format('woff2')}
-:root{color-scheme:dark;--bg:#0E0F11;--s1:#131518;--s2:#191C20;--s3:#22262B;--rule:#2C3036;--ink:#F2F2F0;--mut:#A7ACB4;--dim:#7D828B;--acc:#F7931A;--up:#3DDC97;--down:#F0616D;--blue:#8FC1FF;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--lw:264px;--rw:420px}
+:root{color-scheme:dark;--bg:#0E0F11;--s1:#17191D;--s2:#1B1E22;--s3:#24282E;--rule:#2A2D33;--ink:#F2F3F5;--mut:#9CA3AF;--dim:#7D828B;--acc:#F7931A;--up:#3DDC97;--down:#F0616D;--blue:#8FC1FF;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--lw:264px;--rw:420px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/18px Inter,system-ui,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
@@ -59,7 +59,8 @@ h3{font:600 13px/18px Inter;margin:14px 0 6px}
 .seg{display:flex;flex-wrap:wrap;gap:3px}
 .seg button{background:var(--s2);border:1px solid var(--rule);border-radius:3px;padding:4px 7px;cursor:pointer;color:var(--mut);font-size:12px}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
+.seg button[aria-pressed=true]{background:rgba(247,147,26,.10);border-color:rgba(247,147,26,.75);color:var(--acc);font-weight:600}
+#dispseg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 select,input[type=search],input[type=number],input[type=text]{background:var(--s2);border:1px solid var(--rule);border-radius:3px;padding:5px 7px;width:100%;color-scheme:dark}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -93,9 +94,21 @@ tr.on td{background:#2a1d0c}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .pane{display:none;overflow:auto;padding:8px 12px 28px;flex:1}
 .pane.on{display:block}
-.box{position:absolute;z-index:5;background:#131518f0;border:1px solid var(--rule)}
+.box{position:absolute;z-index:5;background:rgba(14,15,17,.9);border:1px solid var(--rule)}
 #mtools{top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;background:none;border:0}
-#mtools .seg{background:#131518f0;border:1px solid var(--rule);padding:3px}
+#mtools .seg{background:rgba(14,15,17,.9);border:1px solid var(--rule);padding:2px;gap:2px;border-radius:6px;flex-wrap:nowrap}
+#mtools .seg button{border:0;background:transparent;border-radius:4px}#mtools .seg button[aria-pressed=true]{background:rgba(247,147,26,.12)}#mtools #dispseg button[aria-pressed=true]{background:var(--acc);color:#111}
+#legend.hx{background:rgba(14,15,17,.88);border:1px solid var(--rule);border-radius:8px;padding:8px 10px 7px;width:264px;max-width:calc(100% - 16px);cursor:pointer}
+#legend.hx .lt{display:flex;justify-content:space-between;gap:8px;font:600 11px/14px Inter;color:var(--ink);margin-bottom:6px}#legend.hx .lx{color:var(--mut);font-size:10px;transition:none}#legend.hx.x .lx{transform:rotate(180deg)}
+#legend.hx .strip{display:flex;height:9px;gap:1px}#legend.hx .strip i{flex:1;display:block}#legend.hx .strip i.on{outline:2px solid #fff;outline-offset:1px;position:relative;z-index:1}
+#legend.hx .ends3{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;margin-top:4px;font:500 10.5px/13px var(--mono);color:var(--mut)}#legend.hx .ends3 span:nth-child(2){text-align:center}#legend.hx .ends3 span:last-child{text-align:right}
+#legend.hx .hexk,#legend.hx .hn2{display:none}#legend.hx.x .hexk{display:grid}#legend.hx.x .hn2{display:block}
+#legend.hx .hexk{margin-top:7px;gap:3px}#legend.hx .hexk i{width:22px;height:10px;clip-path:none;border-radius:1px}#legend.hx .hexk span.on{color:var(--ink);font-weight:600}
+#hexcard{top:52px;left:8px;width:272px;border-radius:8px;padding:10px 12px 9px;background:rgba(14,15,17,.94);z-index:8}
+#hexcard .hh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px}#hexcard .hn{font:600 13px/17px Inter;color:var(--ink)}#hexcard .hs2{font-size:11px;line-height:15px;color:var(--mut);margin-top:1px}
+#hexcard .hx{background:none;border:0;color:var(--mut);font-size:15px;cursor:pointer;min-width:32px;min-height:32px;margin:-6px -8px 0 0}
+#hexcard .hg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;border-top:1px solid #1F2227;padding-top:7px}#hexcard .hc{display:flex;flex-direction:column;gap:1px;min-width:0}#hexcard .hc span{font-size:10.5px;color:var(--mut);white-space:nowrap}#hexcard .hc b{font:500 13px/17px var(--mono);color:var(--ink);white-space:nowrap}
+#hexcard .hf{font-size:10.5px;line-height:14px;color:var(--mut);margin-top:7px}
 #legend{bottom:8px;left:8px;padding:7px 9px;font-size:11px;max-width:300px}
 #legend .bar{height:8px;margin:5px 0 3px}
 #legend .ends{display:flex;justify-content:space-between;color:var(--mut);font-family:var(--mono);gap:8px}
@@ -223,7 +236,7 @@ table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
  #right{padding-bottom:env(safe-area-inset-bottom)}
  #mhd{display:block}
  #mtools{top:44px!important}
- #mktview{display:none}
+ #mktview,#mvseg{display:none}
  #legend .keys,#legend .cnt{display:none}#legend.x .keys{display:flex}#legend.x .cnt{display:block}
  .hb{min-height:40px}
  .seg button{min-height:40px}
@@ -231,6 +244,15 @@ table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
  #foot{padding:5px 8px}
  .kpi .v{font-size:15px}
  #mtools{left:6px;top:6px}
+ #mhd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 10px;font-size:11.5px;line-height:16px}
+ #mtools{top:34px!important;gap:4px;flex-wrap:nowrap}
+ #mtools .seg button{min-height:36px;padding:6px 10px}
+ #taseg{display:none}
+ #mtools.to #taseg{display:flex;flex-direction:column;position:absolute;top:calc(100% + 4px);left:0;z-index:9;min-width:160px}
+ #mtools.to #taseg button{text-align:left;min-height:40px}
+ #legend.hx{width:auto;right:auto;max-width:calc(100% - 64px);bottom:6px;left:6px;padding:7px 9px 6px}
+ #legend.hx .hexk span{font-size:10.5px}
+ #hexcard{top:auto;bottom:74px;left:6px;right:6px;width:auto}
 }
 #grab{display:none}
 @media (max-width:600px){.cmpw{display:none}.cmpc{display:block}}

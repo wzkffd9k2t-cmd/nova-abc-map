@@ -57,10 +57,12 @@
   <div id="mempty" class="box hide"><div>No stores match these filters.</div><button class="btn s" id="memptyb">Return to market view</button></div>
   <div class="box" id="mtools">
     <div class="seg" id="dispseg" role="group" aria-label="Map display"><button data-v="bubbles">Bubbles</button><button data-v="heat">Hex heat</button></div>
+    <div class="seg mobonly" id="toolseg"><button id="toolsb" aria-haspopup="true" aria-expanded="false" aria-controls="taseg">Tools ▾</button></div>
     <div class="seg" id="taseg" role="group" aria-label="Trade area"><button data-v="ta" title="Click the map to drop a trade-area pin">Trade area pin</button><button data-v="poly" title="Click points, then Finish">Draw area</button></div>
     <div class="seg hide" id="polyseg"><button data-v="finish">Finish area</button><button data-v="cancel">Cancel</button></div>
-    <div class="seg"><button id="mktview" title="Clear jurisdiction, growth and store selection and show the whole region">Market view</button></div>
+    <div class="seg" id="mvseg"><button id="mktview" title="Clear jurisdiction, growth and store selection and show the whole region">Market view</button></div>
   </div>
+  <div class="box hide" id="hexcard" role="dialog" aria-label="Hexagon details"></div>
   <div class="box" id="legend" role="button" tabindex="0" title="Map legend: tap to expand"></div>
   <div class="flist" id="flist"></div>
 </main>
