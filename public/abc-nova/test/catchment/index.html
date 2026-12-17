@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Store catchment sales per resident (test) | NoVA ABC Store Sales Explorer</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../../lib/maplibre-gl-4.7.1.css">
+<style>
+@font-face{font-family:Inter;src:url(../../fonts/inter-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../../fonts/jetbrains-mono-latin-var.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#0E0F11;--s1:#17191D;--s2:#1B1E22;--rule:#2A2D33;--ink:#F2F3F5;--mut:#9CA3AF;--acc:#F7931A;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/18px Inter,system-ui,sans-serif}
+a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--s1);flex-wrap:wrap}
+header .k{font:600 12px var(--mono);color:var(--acc);text-decoration:none}
+header h1{font:600 15px/20px Inter;margin:0}
+.badge{font:600 10px/1 var(--mono);letter-spacing:.08em;color:#111;background:var(--acc);border-radius:3px;padding:4px 6px}
+header .sp{flex:1}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.ctl label{font:500 11px var(--mono);color:var(--mut);display:flex;align-items:center;gap:6px}
+select{background:var(--s2);border:1px solid var(--rule);border-radius:4px;padding:6px 8px;color:var(--ink);font:500 12px var(--mono);min-height:34px}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--rule);border-radius:6px;padding:2px;gap:2px}
+.seg button{background:transparent;border:0;border-radius:4px;color:var(--mut);padding:6px 10px;font:500 12px Inter;cursor:pointer;min-height:32px}
+.seg button[aria-pressed=true]{background:rgba(247,147,26,.12);color:var(--acc);font-weight:600;box-shadow:inset 0 0 0 1px var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.kpi{background:var(--s1);padding:10px 12px}.kpi .l{font-size:11px;color:var(--mut)}.kpi .v{font:600 22px/28px var(--mono)}.kpi .s{font:500 11px/15px var(--mono);color:var(--mut)}
+.warn{border:1px solid #5a4520;background:rgba(247,147,26,.07);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:18px}
+.warn b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px}
+.card{background:var(--s1);border:1px solid var(--rule);border-radius:8px;padding:12px}
+h2{font:600 11px/1 Inter;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+#map{height:640px;border-radius:6px;overflow:hidden;position:relative}
+.leg{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(14,15,17,.92);border:1px solid var(--rule);border-radius:6px;padding:7px 9px;font:500 10.5px var(--mono);color:var(--mut);max-width:calc(100% - 16px)}
+.leg .t{font:600 11px Inter;color:var(--ink);margin-bottom:4px}
+.leg .strip{display:flex;gap:1px}.leg .strip i{flex:1;height:9px;min-width:22px}
+.leg .ends{display:flex;justify-content:space-between;margin-top:3px;gap:10px}
+.leg .k2{display:flex;gap:10px;margin-top:5px;flex-wrap:wrap}.leg .k2 span{display:inline-flex;align-items:center;gap:5px}
+.leg .k2 i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.card2{position:absolute;right:8px;top:8px;z-index:3;width:270px;background:rgba(14,15,17,.95);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:12px;line-height:17px}
+.card2 .x{float:right;background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px}
+.card2 .v{font:600 20px/26px var(--mono)}
+.card2 .m{font-family:var(--mono)}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-weight:500;color:var(--mut);font-size:11px;text-align:right;padding:6px 6px;border-bottom:1px solid var(--rule);white-space:nowrap;cursor:pointer;position:sticky;top:0;background:var(--s1)}
+th:first-child,td:first-child,th.t,td.t{text-align:left}
+td{padding:5px 6px;border-bottom:1px solid #202328;text-align:right;font-family:var(--mono);white-space:nowrap}
+td.t{font-family:Inter;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#1d2025}tr.on td{background:rgba(247,147,26,.1)}
+th[aria-sort=descending]:after{content:" ▾";color:var(--acc)}th[aria-sort=ascending]:after{content:" ▴";color:var(--acc)}
+.tag{font:600 9.5px/1 var(--mono);border:1px solid #4a4e56;color:var(--mut);border-radius:3px;padding:2px 4px;margin-left:4px}
+.tag.e{border-color:#8FC1FF;color:#8FC1FF}.tag.p{border-color:#C39BFF;color:#C39BFF}
+.scroll{overflow:auto;max-height:640px}
+.note{font-size:12px;line-height:17px;color:var(--mut)}
+.note b{color:var(--ink);font-weight:600}
+ol.src{padding-left:18px;margin:6px 0;color:var(--mut);font-size:11.5px;line-height:16px}
+.maplibregl-popup-content{background:#131518;color:var(--ink);border:1px solid var(--rule);font:12px/16px Inter;padding:7px 9px}
+.maplibregl-popup-tip{display:none}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}header h1{font-size:13px}#map{height:62vh}.card2{left:8px;right:8px;width:auto;top:auto;bottom:70px}.scroll{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="k" href="https://kgretail.com/">kgretail.com</a>
+  <h1>Store catchments · sales per resident</h1>
+  <span class="badge">TEST</span>
+  <span class="sp"></span>
+  <a href="../" style="font-size:12px">← Per capita test</a>
+  <a href="../../" style="font-size:12px">Store sales explorer</a>
+</header>
+<main>
+  <div class="warn"><b>Estimate.</b> Each store is assigned the residents who live closer to it than to any other ABC store open that year (straight-line distance, Census block groups). People do not always shop at the nearest store, buy near work, and licensees (restaurants and bars) are in the sales. Residents outside NoVA + Stafford (DC, Maryland, other Virginia counties) are not counted, so stores on the edge of the territory read high.</div>
+  <div class="ctl">
+    <label>FY <select id="fy" aria-label="Fiscal year"></select></label>
+    <div class="seg" id="meas" role="group" aria-label="Measure"><button data-v="v" aria-pressed="true">Sales per resident</button><button data-v="pop" aria-pressed="false">Residents in catchment</button><button data-v="g" aria-pressed="false">Gross sales</button></div>
+    <label style="color:var(--ink);font-family:Inter;font-size:12px"><input type="checkbox" id="edge"> Hide edge stores from the color scale</label>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="card"><div id="map"><div class="leg" id="leg"></div><div class="card2 hide" id="sc"></div></div>
+      <div class="note" style="margin-top:6px">Cells are the territory split by nearest open store (Voronoi), clipped to NoVA + Stafford. Click a cell or a table row. Colors: 7 quantile classes of the stores shown.</div></div>
+    <div class="card"><h2 id="tblh">Stores</h2><div class="scroll"><table id="tbl"></table></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Method and sources</h2>
+    <div class="note"><p><b>Catchment.</b> Each of the 1,800+ Census block groups in the 10 jurisdictions is assigned to the nearest ABC store operating that fiscal year, measured from the block group's internal point (straight line, no drive times). The store's residents are the sum of its block groups. <b>Sales per resident</b> = the store's FY gross sales ÷ its catchment residents. Gross sales are nominal dollars, include state spirits and wine taxes and licensee purchases, and exclude the 5% sales tax.</p>
+    <p><b>One population for every year.</b> Population is the ACS 2020-2024 5-year estimate for every FY, so year-to-year changes come from sales and from stores opening, closing or moving (which redraws the cells), not from population growth.</p>
+    <p><b>Edge stores</b> (tagged EDGE) have a cell that touches the outer territory line; nearby residents across that line are not counted, so their figure is overstated. <b>Partial years</b> (tagged PART) are opening, closing or relocation years with less than 12 months of sales. Not mapped: store 33 (Woodbridge) FY2018 to FY2021 and store 41 (Herndon) FY2018, whose published addresses could not be geocoded, and the FY2019 Dulles and Tysons pop-ups; their sales are left out and their residents fall to the nearest mapped store.</p></div>
+    <ol class="src">
+      <li>Virginia ABC annual reports, "Analysis of Store Performance," FY2018 to FY2025 (rga.lis.virginia.gov), as used in the <a href="../../">explorer</a>.</li>
+      <li>U.S. Census Bureau, American Community Survey 2020-2024 5-year estimates, table B01003 (total population), block groups: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01003.dat">www2.census.gov/…/acsdt5y2024-b01003.dat</a>. Block group totals match each county's ACS total exactly.</li>
+      <li>U.S. Census Bureau, TIGER/Line 2024 block groups, Virginia (internal points): <a href="https://www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_51_bg.zip">www2.census.gov/geo/tiger/TIGER2024/BG/tl_2024_51_bg.zip</a>.</li>
+    </ol>
+    <div class="note">Data file: <a href="catchment.json">catchment.json</a>. Test page, not linked from the explorer.</div>
+  </div>
+</main>
+<script src="../../lib/maplibre-gl-4.7.1.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const PAL=['#303E66','#48597C','#69738A','#908A87','#BD9F6B','#E9B64F','#FFE78B'];
+const SHORT={'Arlington County':'Arlington','City of Alexandria':'Alexandria','Fairfax County':'Fairfax Co.','City of Fairfax':'Fairfax City','City of Falls Church':'Falls Church','Loudoun County':'Loudoun','Prince William County':'Prince William','City of Manassas':'Manassas','City of Manassas Park':'Manassas Park','Stafford County':'Stafford'};
+const num=(v,d=0)=>v==null||!isFinite(v)?'-':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(v,d=0)=>v==null||!isFinite(v)?'-':(v<0?'-':'')+'$'+num(Math.abs(v),d);
+const big=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':usd(v);
+const ML={v:'Sales per resident',pop:'Residents in catchment',g:'Gross sales'};
+const fmt=(v,m)=>m==='v'?usd(v,2):m==='pop'?num(v):big(v);
+const part=o=>/[ocrutp]/.test(o.f||'');
+const st={y:2025,m:'v',sort:'v',dir:-1,sel:null,noEdge:false};let C,map,mapOK=false,popup;
+function rows(){return C.fy[st.y].map(o=>({...o,part:part(o)}))}
+function breaks(R){const vs=R.filter(o=>!(st.noEdge&&o.edge)&&o[st.m]!=null).map(o=>o[st.m]).sort((a,b)=>a-b);const br=[];for(let i=1;i<7;i++){const t=vs[Math.floor(i*vs.length/7)];if(t!=null&&!br.includes(t))br.push(t)}return{br,min:vs[0],max:vs[vs.length-1]}}
+const clsOf=(v,B)=>{let i=0;while(i<B.br.length&&v>=B.br[i])i++;return Math.min(i,PAL.length-1)};
+function fc(R,B){return{type:'FeatureCollection',features:R.map(o=>({type:'Feature',properties:{k:o.k,id:o.id,col:st.noEdge&&o.edge?'#24282E':PAL[clsOf(o[st.m],B)],lab:'#'+o.id},geometry:o.geom}))}}
+function pts(R){return{type:'FeatureCollection',features:R.map(o=>({type:'Feature',properties:{k:o.k,id:o.id},geometry:{type:'Point',coordinates:[o.lng,o.lat]}}))}}
+function render(){const R=rows(),B=breaks(R),m=st.m;
+  // KPIs
+  const G=R.reduce((a,o)=>a+o.g,0),P=C.pop_total,vs=R.map(o=>o.v).filter(v=>v!=null).sort((a,b)=>a-b),med=vs[Math.floor(vs.length/2)];
+  const inner=R.filter(o=>!o.edge&&!o.part),gi=inner.reduce((a,o)=>a+o.g,0),pi=inner.reduce((a,o)=>a+o.pop,0);
+  $('#kpis').innerHTML=[[`Stores mapped, FY${st.y}`,num(R.length),`${R.filter(o=>o.edge).length} edge · ${R.filter(o=>o.part).length} partial year`],
+    ['Median store, sales per resident',usd(med,2),`range ${usd(vs[0],0)} to ${usd(vs[vs.length-1],0)}`],
+    ['Interior full-year stores',usd(pi?gi/pi:null,2),`${inner.length} stores · ${big(gi)} ÷ ${num(pi)} residents`],
+    ['Residents (ACS 2020-24)',num(P),`${num(Math.round(P/R.length))} per mapped store`]].map(([l,v,s])=>`<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  // legend
+  const f=v=>fmt(v,m),E=[B.min,...B.br,B.max];
+  $('#leg').innerHTML=`<div class="t">${ML[m]} · FY${st.y}</div><div class="strip">${PAL.slice(0,B.br.length+1).map((c,i)=>`<i style="background:${c}" title="${esc(f(E[i]))} to ${esc(f(E[i+1]))}"></i>`).join('')}</div><div class="ends"><span>${esc(f(B.min))}</span><span>${esc(f(B.br[Math.floor(B.br.length/2)]))}</span><span>${esc(f(B.max))}</span></div><div class="k2"><span><i style="background:none;border:1.5px dashed #8FC1FF"></i>edge store</span>${st.noEdge?'<span><i style="background:#24282E"></i>edge, not scaled</span>':''}<span><i style="background:#fff;border-radius:50%;width:7px;height:7px"></i>store</span></div>`;
+  // map
+  if(mapOK){map.getSource('cells').setData(fc(R,B));map.getSource('stores').setData(pts(R));map.getSource('edge').setData({type:'FeatureCollection',features:R.filter(o=>o.edge).map(o=>({type:'Feature',properties:{},geometry:o.geom}))});map.setFilter('cell-sel',['==',['get','k'],st.sel||''])}
+  // table
+  const S=R.slice().sort((p,q)=>{const a=p[st.sort],b=q[st.sort];if(st.sort==='a')return st.dir*String(a).localeCompare(b);return st.dir*((a??-1e18)-(b??-1e18))});
+  const cols=[['id','Store','t'],['a','Address','t'],['g','Sales'],['pop','Residents'],['v','$/resident']];
+  $('#tbl').innerHTML=`<thead><tr>${cols.map(([k,l,t])=>`<th class="${t||''}" data-k="${k}" tabindex="0"${k===st.sort?` aria-sort="${st.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
+    S.map(o=>`<tr class="clk ${o.k===st.sel?'on':''}" data-k="${esc(o.k)}"><td class="t"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:${PAL[clsOf(o[m],B)]}"></i>#${o.id}${o.edge?'<span class="tag e">EDGE</span>':''}${o.part?'<span class="tag p">PART</span>':''}</td><td class="t" title="${esc(o.a)}">${esc(o.a)} <span style="color:var(--mut)">${esc(SHORT[o.j]||'')}</span></td><td>${big(o.g)}</td><td>${num(o.pop)}</td><td>${usd(o.v,2)}</td></tr>`).join('')+'</tbody>';
+  $('#tblh').textContent=`Stores, FY${st.y} (${R.length})`;
+  $$('#tbl th').forEach(th=>{const go=()=>{const k=th.dataset.k;if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=['a','id'].includes(k)?1:-1}render()};th.onclick=go;th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  paintCard()}
+function paintCard(){const el=$('#sc');const o=st.sel&&C.fy[st.y].find(x=>x.k===st.sel);if(!o){el.classList.add('hide');return}const p=part(o);
+  el.innerHTML=`<button class="x" aria-label="Close">✕</button><b>Store #${o.id}</b> · ${esc(o.a)}<br><span style="color:var(--mut)">${esc(SHORT[o.j]||o.j||'')}</span><div class="v">${usd(o.v,2)}</div><div style="color:var(--mut)">sales per catchment resident, FY${st.y} (estimate)</div>
+   <div style="margin-top:6px">Sales <span class="m">${big(o.g)}</span> · residents <span class="m">${num(o.pop)}</span> · block groups <span class="m">${o.nbg}</span></div>${o.edge?'<div style="color:#8FC1FF;margin-top:4px">Edge store: residents across the territory line are not counted, so this reads high.</div>':''}${p?'<div style="color:#C39BFF;margin-top:4px">Partial year: opened, closed or relocated during FY'+st.y+'.</div>':''}
+   <div style="margin-top:6px"><a href="../../#sel=${encodeURIComponent(o.k)}&t=store&y=${st.y}">Open in the explorer</a></div>`;
+  el.classList.remove('hide');el.querySelector('.x').onclick=()=>{st.sel=null;render()}}
+function select(k,fly){st.sel=st.sel===k?null:k;render();const o=st.sel&&C.fy[st.y].find(x=>x.k===st.sel);if(o&&fly&&mapOK)map.easeTo({center:[o.lng,o.lat],zoom:Math.max(map.getZoom(),11),duration:500});const tr=$(`#tbl tr[data-k="${CSS.escape(k)}"]`);if(tr&&!fly)tr.scrollIntoView({block:'nearest'})}
+function initMap(){try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))throw 0}catch(e){$('#map').insertAdjacentHTML('beforeend','<div class="note" style="padding:20px">The map needs WebGL, which is off in this browser. The table still works.</div>');return}
+  map=new maplibregl.Map({container:'map',attributionControl:{compact:true,customAttribution:'Census ACS + TIGER · Virginia ABC'},bounds:[[-77.78,38.27],[-77.02,39.33]],fitBoundsOptions:{padding:20},
+    style:{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{ofm:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[{id:'bg',type:'background',paint:{'background-color':'#0E0F11'}},
+      {id:'water',type:'fill',source:'ofm','source-layer':'water',paint:{'fill-color':'#101B27'}},
+      {id:'roads',type:'line',source:'ofm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary'],true,false],paint:{'line-color':'#30343b','line-width':['interpolate',['linear'],['zoom'],9,0.6,14,3]}}]}});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
+  map.on('error',e=>console.warn(e&&e.error&&e.error.message||e));
+  map.on('load',()=>{map.addSource('cells',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addSource('stores',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addSource('edge',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'cell-f',type:'fill',source:'cells',paint:{'fill-color':['get','col'],'fill-opacity':0.78}},'roads');
+    map.addLayer({id:'cell-l',type:'line',source:'cells',paint:{'line-color':'#0E0F11','line-width':0.9}});
+    map.addLayer({id:'edge-l',type:'line',source:'edge',paint:{'line-color':'#8FC1FF','line-width':1.2,'line-dasharray':[2,2],'line-opacity':0.85}});
+    map.addLayer({id:'cell-sel',type:'line',source:'cells',filter:['==',['get','k'],''],paint:{'line-color':'#FFFFFF','line-width':2.4}});
+    map.addLayer({id:'st',type:'circle',source:'stores',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,2,13,4],'circle-color':'#FFFFFF','circle-stroke-color':'#0E0F11','circle-stroke-width':1}});
+    map.addLayer({id:'st-lbl',type:'symbol',source:'stores',minzoom:10.5,layout:{'text-field':['concat','#',['to-string',['get','id']]],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.1],'text-anchor':'top'},paint:{'text-color':'#F2F3F5','text-halo-color':'#0E0F11','text-halo-width':1.6}});
+    popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:8});
+    map.on('mousemove','cell-f',e=>{const k=e.features[0].properties.k,o=C.fy[st.y].find(x=>x.k===k);if(!o)return;map.getCanvas().style.cursor='pointer';popup.setLngLat(e.lngLat).setHTML(`<b>#${o.id}</b> ${esc(o.a)}<br>${usd(o.v,2)} per resident · ${num(o.pop)} residents${o.edge?' · edge':''}`).addTo(map)});
+    map.on('mouseleave','cell-f',()=>{map.getCanvas().style.cursor='';popup.remove()});
+    map.on('click',e=>{const h=map.queryRenderedFeatures(e.point,{layers:['cell-f']});if(h.length)select(h[0].properties.k,false);else{st.sel=null;render()}});
+    mapOK=true;render()})}
+fetch('catchment.json').then(r=>r.json()).then(c=>{C=c;
+  $('#fy').innerHTML=C.years.map(y=>`<option value="${y}" ${y===st.y?'selected':''}>FY${y}</option>`).join('');$('#fy').onchange=e=>{st.y=+e.target.value;if(st.sel&&!C.fy[st.y].some(o=>o.k===st.sel))st.sel=null;render()};
+  $('#meas').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.m=b.dataset.v;$$('#meas button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()};
+  $('#edge').onchange=e=>{st.noEdge=e.target.checked;render()};
+  $('#tbl').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)select(r.dataset.k,true)});
+  render();initMap();window.__cq={st,C:()=>C,render,select,map:()=>map}}).catch(e=>{$('main').insertAdjacentHTML('afterbegin',`<div class="warn" style="color:#F0616D">Data did not load: ${esc(e.message)}</div>`)});
+})();
+</script>
+</body>
+</html>
