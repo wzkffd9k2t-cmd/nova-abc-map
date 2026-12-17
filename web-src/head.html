@@ -225,15 +225,16 @@ table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
  .mobonly{display:inline-block}
  .hs{flex:1;width:auto}
  .hb{padding:8px 10px;min-height:38px}
-  #map{position:absolute;top:calc(48px + env(safe-area-inset-top));left:0;right:0;bottom:calc(var(--fh,92px) + 64px)}
- #foot{position:absolute;left:0;right:0;bottom:64px;height:var(--fh,92px);overflow:hidden;padding:6px 8px}
+  #map{position:absolute;top:calc(48px + env(safe-area-inset-top));left:0;right:0;bottom:var(--peek,118px)}
+ #foot{position:static;flex:0 0 auto;height:var(--fh,92px);overflow:hidden;padding:6px 8px;border-top:0}
  #left{position:fixed;inset:0;z-index:70;display:none;padding:12px 16px 80px}
  .app.fm #left{display:block}
  #rs{display:none}
- #right{position:fixed;left:0;right:0;bottom:0;height:64px;z-index:30;border-top:1px solid var(--rule);transition:height .2s;box-shadow:0 -8px 24px #0008}
- #right.half{height:55dvh}#right.full{height:calc(100dvh - 48px)}
- #grab{display:block;height:18px;flex:0 0 18px;cursor:grab;position:relative}
- #grab:after{content:"";position:absolute;left:50%;top:7px;width:40px;height:4px;margin-left:-20px;background:var(--rule);border-radius:2px}
+ #right{position:fixed;left:0;right:0;bottom:0;height:var(--peek,118px);z-index:30;border-top:1px solid var(--rule);border-radius:12px 12px 0 0;background:var(--s1);transition:height .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 24px #0008;overflow:hidden}
+ #right.half{height:55dvh}#right.full{height:calc(100dvh - 48px - env(safe-area-inset-top))}
+ #grab{display:block;height:22px;flex:0 0 22px;cursor:grab;position:relative;touch-action:none;background:none;border:0;width:100%;padding:0}
+ #grab:after{content:"";position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;background:#9CA3AF;opacity:.6;border-radius:3px}
+ #right.drag{transition:none}
  .tabs button{padding:8px 12px;min-height:40px}
  .seg button{padding:8px 10px;min-height:36px}
  #mtools .seg button{padding:6px 8px;min-height:32px}
@@ -272,7 +273,7 @@ table.tat td:first-child{white-space:normal;min-width:120px;max-width:170px}
  #pcbar .pcs{padding:6px 8px;font-size:11.5px}
  #legend.pcl{max-width:calc(100% - 64px)}
 }
-#grab{display:none}
+@media (min-width:861px){#grab{display:none}}
 @media (max-width:600px){.cmpw{display:none}.cmpc{display:block}}
 @media print{
  html,body{overflow:visible;height:auto;background:#fff;color:#111}

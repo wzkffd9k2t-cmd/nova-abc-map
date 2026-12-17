@@ -113,11 +113,31 @@ function initUI(){
   // panel resize (desktop)
   const rs=$('#rs');rs.onpointerdown=e=>{rs.setPointerCapture(e.pointerId);rs.classList.add('drag');st.rwManual=true;const mv=ev=>{const w=Math.min(Math.max(300,innerWidth-ev.clientX-3),Math.min(820,innerWidth-420));document.documentElement.style.setProperty('--rw',w+'px')};
     rs.onpointermove=mv;rs.onpointerup=()=>{rs.onpointermove=null;rs.classList.remove('drag');map&&map.resize();Object.values(charts).forEach(()=>{});paintTab()}};
-  // mobile bottom sheet
-  const R=$('#right');let sy=null,sh=0;$('#grab').onclick=()=>{R.classList.contains('full')?(R.classList.remove('full'),R.classList.add('half')):R.classList.contains('half')?R.classList.remove('half'):R.classList.add('half')};
-  $('#grab').ontouchstart=e=>{sy=e.touches[0].clientY;sh=R.getBoundingClientRect().height};$('#grab').ontouchmove=e=>{if(sy==null)return;R.style.transition='none';R.style.height=Math.max(64,sh+(sy-e.touches[0].clientY))+'px'};
-  $('#grab').ontouchend=e=>{if(sy==null)return;const h=R.getBoundingClientRect().height;R.style.transition='';R.style.height='';R.classList.remove('half','full');if(h>innerHeight*0.72)R.classList.add('full');else if(h>innerHeight*0.25)R.classList.add('half');sy=null};
-  $('#tabs').addEventListener('click',()=>{if(innerWidth<=860&&!R.classList.contains('full'))R.classList.add('half')});
+  // mobile bottom sheet: grab handle + FY bar + tabs + pane move as one sheet (drag or tap the handle)
+  const R=$('#right'),F=$('#foot'),G=$('#grab'),TB=$('#tabs'),FP=F.parentNode,FN=F.nextSibling,MQ=matchMedia('(max-width:860px)');
+  const peek=()=>{if(!MQ.matches)return;const pb=parseFloat(getComputedStyle(R).paddingBottom)||0;document.documentElement.style.setProperty('--peek',Math.round(G.offsetHeight+F.offsetHeight+TB.offsetHeight+pb+1)+'px')};
+  const place=()=>{if(MQ.matches){if(F.parentNode!==R)R.insertBefore(F,TB)}else{if(F.parentNode!==FP)FP.insertBefore(F,FN);R.classList.remove('half','full','drag');R.style.height=''}peek();mapOK&&map.resize()};
+  place();MQ.addEventListener?MQ.addEventListener('change',place):MQ.addListener(place);addEventListener('resize',peek);
+  const sheet=s=>{R.classList.remove('half','full');if(s)R.classList.add(s);G.setAttribute('aria-expanded',String(!!s))};
+  const sState=()=>R.classList.contains('full')?'full':R.classList.contains('half')?'half':'';
+  G.setAttribute('role','button');G.setAttribute('tabindex','0');G.setAttribute('aria-label','Drag or tap to expand or collapse panel');G.setAttribute('aria-expanded','false');
+  const cyc=()=>{const s=sState();sheet(s==='full'?'half':s==='half'?'':'half')};
+  G.onclick=cyc;G.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cyc()}else if(e.key==='ArrowUp'){e.preventDefault();sheet(sState()?'full':'half')}else if(e.key==='ArrowDown'){e.preventDefault();sheet(sState()==='full'?'half':'')}};
+  let SD=null,noClick=0;
+  const dStart=e=>{if(!MQ.matches||e.touches.length!==1)return;const t=e.touches[0];SD={x:t.clientX,y:t.clientY,h:R.getBoundingClientRect().height,on:e.currentTarget===G,t:Date.now(),dy:0}};
+  const dMove=e=>{if(!SD)return;const t=e.touches[0],dy=SD.y-t.clientY,dx=t.clientX-SD.x;
+    if(!SD.on){if(Math.abs(dy)<10&&Math.abs(dx)<10)return;if(Math.abs(dx)>=Math.abs(dy)){SD=null;return}SD.on=true}
+    e.preventDefault();const pk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'))||118,mx=innerHeight-48;
+    R.classList.add('drag');R.style.height=Math.min(mx,Math.max(pk,SD.h+dy))+"px";SD.dy=dy};
+  const dEnd=()=>{if(!SD)return;const d=SD;SD=null;if(!d.on||!d.dy){R.classList.remove('drag');R.style.height='';return}
+    noClick=Date.now()+450;const h=d.h+d.dy,v=d.dy/Math.max(1,Date.now()-d.t),pk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'))||118;
+    const S=[['',pk],['half',innerHeight*0.55],['full',innerHeight-48]];let i;
+    i=S.reduce((b,s,k)=>Math.abs(s[1]-h)<Math.abs(S[b][1]-h)?k:b,0);
+    if(Math.abs(v)>0.5){const c=S.findIndex(s=>s[1]>=d.h-4),st=Math.max(0,Math.min(2,(c<0?2:c)+(v>0?1:-1)));i=v>0?Math.max(i,st):Math.min(i,st)}
+    R.style.height=h+'px';void R.offsetHeight;R.classList.remove('drag');R.style.height='';sheet(S[i][0])};
+  [G,F,TB].forEach(el=>{el.addEventListener('touchstart',dStart,{passive:true});el.addEventListener('touchmove',dMove,{passive:false});el.addEventListener('touchend',dEnd);el.addEventListener('touchcancel',dEnd)});
+  R.addEventListener('click',e=>{if(Date.now()<noClick){e.stopPropagation();e.preventDefault()}},true);
+  TB.addEventListener('click',()=>{if(MQ.matches&&!sState())sheet('half')});
   // swipe between stores in the store pane
   let tx=null,ty=null;$('#p-store').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   $('#p-store').addEventListener('touchend',e=>{if(tx==null||!st.sel)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx))return;
