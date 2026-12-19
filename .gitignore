@@ -1,3 +1,4 @@
 node_modules/
 .wrangler/
 pipeline/raw/
+.claude/settings.local.json
