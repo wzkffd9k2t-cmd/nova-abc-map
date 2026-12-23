@@ -79,7 +79,6 @@ function market() {
   h += `<h3>Branches on June 30</h3>` + columns(ys.map(y => ({ l: `June 30, ${y}`, x: `'${String(y).slice(2)}`, v: at(y).length })), { fmt: num, color: () => '#8A9099' });
   h += `<h3>Deposits on June 30${st.big ? ', without $1B+ offices' : ''}</h3>` + columns(ys.map(y => ({ l: `June 30, ${y}`, x: `'${String(y).slice(2)}`, v: sumDep(at(y), y) })), { fmt: money });
   h += '<h3>By jurisdiction</h3>' + jurisTable();
-  h += `<p class="note by">Kyle Gamber, DMV retail leasing. <a href="mailto:kg@kgretail.com">kg@kgretail.com</a></p>`;
   return h;
 }
 const key = (a, note = '') => `<div style="display:flex;gap:14px">${a.map(([c, t]) => `<span class="lg"><i style="background:${c};border-radius:2px"></i>${t}</span>`).join('')}<span class="lg mut">${note}</span></div>`;
@@ -336,9 +335,7 @@ function about() {
   <h3>How banks are grouped</h3>
   <p>The Banks tab puts each branch under its current or last owner. When a bank merged into another and left this area's survey, its earlier closings count toward the bank that bought it. For example, SunTrust and BB&amp;T branches are under Truist. The Branch tab always shows the bank's name as it was each year.</p>
   <h3>Area and pins</h3>
-  <p>The area is Arlington, Fairfax, Loudoun, Prince William and Stafford counties; Alexandria, Fairfax City, Falls Church, Manassas and Manassas Park; Washington, DC; and Montgomery, Prince George's, Howard, Anne Arundel and Baltimore counties and Baltimore City. Jurisdictions follow the FDIC's county code for each year, which is occasionally wrong near a boundary. Pins use FDIC coordinates, then the Census geocoder, then OpenStreetMap. Street map by OpenFreeMap and OpenStreetMap.</p>
-  <h3>Contact</h3>
-  <p>Kyle Gamber, <a href="mailto:kg@kgretail.com">kg@kgretail.com</a></p>`;
+  <p>The area is Arlington, Fairfax, Loudoun, Prince William and Stafford counties; Alexandria, Fairfax City, Falls Church, Manassas and Manassas Park; Washington, DC; and Montgomery, Prince George's, Howard, Anne Arundel and Baltimore counties and Baltimore City. Jurisdictions follow the FDIC's county code for each year, which is occasionally wrong near a boundary. Pins use FDIC coordinates, then the Census geocoder, then OpenStreetMap. Street map by OpenFreeMap and OpenStreetMap.</p>`;
 }
 function wire() {
   $('#regs').innerHTML = REG.map(g => `<button data-v="${g.k}">${g.n}</button>`).join('');

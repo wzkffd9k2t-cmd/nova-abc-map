@@ -1,0 +1,9 @@
+{
+  "name": "kgretail-landing",
+  "compatibility_date": "2026-12-01",
+  // kgretail.com itself. The map pages use routes on this domain, which take precedence.
+  "routes": [{ "pattern": "kgretail.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "./public" }
+}
