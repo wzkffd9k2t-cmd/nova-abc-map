@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC and Baltimore Bank Branch Explorer | 2017 to 2026</title>
+<meta name="claude:search" content="Interactive map of FDIC-insured bank branches in Northern Virginia, Stafford, Washington DC and central Maryland. Shows deposits by branch for every June 30 survey from 2017 to 2026, plus branch openings and closings by date. Filter by jurisdiction and bank, play through the years, open a branch for its history. Dark map explorer with charts and tables.">
+<meta name="description" content="Every FDIC-insured bank branch in Northern Virginia, DC and central Maryland: deposits, openings and closings from 2017 to 2026.">
+<link rel="canonical" href="https://kgretail.com/bank-branches/">
+<meta name="theme-color" content="#0E0F11">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="kgretail.com">
+<meta property="og:title" content="DC and Baltimore Bank Branch Explorer | 2017 to 2026">
+<meta property="og:description" content="Every FDIC-insured bank branch in Northern Virginia, DC and central Maryland: deposits, openings and closings from 2017 to 2026.">
+<meta property="og:url" content="https://kgretail.com/bank-branches/">
+<meta property="og:image" content="https://kgretail.com/bank-branches/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of bank branch openings and closings in Northern Virginia, DC and central Maryland since 2017">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../abc-nova/lib/maplibre-gl-4.7.1.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <button class="hb mob" id="fopen" aria-expanded="false" aria-controls="left">Filters</button>
+  <a class="k desk" href="https://kgretail.com/">kgretail.com</a>
+  <h1>Bank Branch Explorer</h1>
+  <div class="hs"><input type="search" id="q" placeholder="Bank, street, city or ZIP" aria-label="Find a branch" autocomplete="off"><div id="sugg" role="listbox"></div></div>
+  <span class="sp desk"></span>
+  <button class="hb" id="tblb">Table</button>
+  <button class="hb desk" id="linkb">Copy link</button>
+  <button class="hb" id="methb">About the data</button>
+</header>
+
+<aside id="left" aria-label="Filters">
+  <button class="btn mob" id="fclose">Done</button>
+  <h2>Area</h2>
+  <div class="seg" id="regs"></div>
+  <h2>Jurisdiction</h2>
+  <div class="seg" id="juris"></div>
+  <h2>Bank</h2>
+  <select id="own" aria-label="Bank"></select>
+  <h2>Deposits counted</h2>
+  <div class="seg" id="bigs"><button data-v="0">All offices</button><button data-v="1">Leave out $1B+ offices</button></div>
+  <p class="note" id="bign"></p>
+  <button class="btn" id="reset">Reset filters</button>
+</aside>
+
+<main id="map" aria-label="Map of bank branches">
+  <div id="mstate">Loading branch data</div>
+  <div class="box" id="mtools"><div class="seg" id="modes" role="group" aria-label="Map display"><button data-v="ev">Openings and closings</button><button data-v="dep">Deposits</button><button data-v="cty">By jurisdiction</button></div></div>
+  <div class="box" id="legend"></div>
+  <div class="box hide" id="mnote"></div>
+</main>
+
+<div id="foot">
+  <label>From <select id="fy" aria-label="From year"></select></label>
+  <label>To <select id="ty" aria-label="To year"></select></label>
+  <button class="hb" id="play">Play</button>
+  <span class="note" id="span"></span>
+</div>
+
+<aside id="right" aria-label="Analysis">
+  <button id="grab" aria-label="Resize panel"></button>
+  <div class="tabs" role="tablist" id="tabs"><button data-t="market" role="tab">Market</button><button data-t="banks" role="tab">Banks</button><button data-t="events" role="tab">Openings and closings</button><button data-t="branch" role="tab">Branch</button></div>
+  <section id="pane" role="tabpanel"></section>
+</aside>
+</div>
+<div class="ovl" id="tblo" role="dialog" aria-label="All branches"><div class="oh"><h2>Branches</h2><span class="note" id="tbln"></span><span class="sp"></span><button class="btn" id="csvb">Download CSV</button><button class="btn" id="tblx">Close</button></div><div class="ob" id="tblw"></div></div>
+<div class="ovl" id="meth" role="dialog" aria-label="About the data"><div class="oh"><h2>About the data</h2><span class="sp"></span><button class="btn" id="methx">Close</button></div><div class="ob doc" id="methw"></div></div>
+<div id="tip" role="status"></div>
+<script src="../abc-nova/lib/maplibre-gl-4.7.1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

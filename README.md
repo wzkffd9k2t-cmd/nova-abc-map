@@ -34,3 +34,23 @@ Lease records are dated by the fiscal year of their earliest REC or Board action
 
 ## QA hook
 Appending `?qa=1` exposes `window.__qa` (state and render functions) for automated browser tests. It changes nothing else.
+
+# Bank Branch Explorer
+
+`public/bank-branches/`, served at kgretail.com/bank-branches/ by the same Worker once merged to `main`. It shares the map library and fonts in `public/abc-nova/`.
+
+Shows every FDIC-insured bank office in NoVA, Stafford, DC, Montgomery, Prince George's, Howard, Anne Arundel, Baltimore County and Baltimore City: June 30 deposits for 2017 to 2026, plus dated openings and closings.
+
+- `index.html`, `app.css`, `app.js`: the page (edited directly, no build step)
+- `data.json`: one record per FDIC office number. `d` = deposits in $000 per June 30 survey, `b` = bank per survey (index into `banks`), `o`/`x` = opened/closed date, `w` = current or last owner (index into `owners`), `mv` = earlier addresses, `jy` = years the FDIC coded a different jurisdiction, `ap` = approximate pin
+- `geo.json`: jurisdiction outlines and highways (Census)
+
+Refresh (openings and closings change weekly, deposits each September):
+
+```
+pip install pyshp shapely
+python3 pipeline/banks/fetch.py /tmp/fdic
+python3 pipeline/banks/build.py /tmp/fdic cb_2023_us_county_500k.zip public/bank-branches/data.json
+```
+
+When a new survey year is out, raise `Y1` in `build.py`. The build stops if a year's branch count or deposit total differs from the FDIC rows. The rules for what counts as an opening, a closing and an owner are at the top of `build.py`.
