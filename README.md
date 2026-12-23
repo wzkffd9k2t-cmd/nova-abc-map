@@ -54,3 +54,7 @@ python3 pipeline/banks/build.py /tmp/fdic cb_2023_us_county_500k.zip public/bank
 ```
 
 When a new survey year is out, raise `Y1` in `build.py`. The build stops if a year's branch count or deposit total differs from the FDIC rows. The rules for what counts as an opening, a closing and an owner are at the top of `build.py`.
+
+# Landing page
+
+`landing/public/index.html` is kgretail.com itself (Worker `kgretail-landing`). A push to `main` under `landing/` deploys it through `.github/workflows/deploy-landing.yml`. This copy was taken from the live page on Dec 23, 2026; edit it here from now on, because deploying an older copy from elsewhere would overwrite it.
