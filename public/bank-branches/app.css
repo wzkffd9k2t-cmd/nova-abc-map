@@ -12,6 +12,8 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 12px;
 header .k{font:600 12px var(--mono);color:var(--acc);text-decoration:none}
 h1{font:600 14px/1 Inter;margin:0;white-space:nowrap}
 .sp{flex:1}
+header .em{font:500 12px var(--mono);color:var(--mut);text-decoration:none}header .em:hover{color:var(--acc)}
+.by{margin-top:24px;padding-top:12px;border-top:1px solid var(--rule)}
 .hs{position:relative;width:270px}
 #sugg{position:absolute;top:34px;left:0;right:0;background:var(--s1);border:1px solid var(--rule);z-index:40;max-height:340px;overflow:auto;display:none}
 #sugg.on{display:block}
