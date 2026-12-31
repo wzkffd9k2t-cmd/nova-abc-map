@@ -14,7 +14,7 @@ Map and analysis of all 114 Virginia ABC store entities (100 open, 10 closed, 4 
 - `web-src/`: page source split into parts; `build.sh` concatenates them into `public/abc-nova/index.html`
 - `web-src/themes/yellow.py`: builds the yellow and navy color test at `public/abc-nova/test/yellow/` (noindex) from the same source parts; rerun it after any change in `web-src/`. The live page is not affected
 - `public/abc-nova/counties.json`: jurisdiction outlines
-- `public/abc-nova/lib/`: self-hosted MapLibre GL 4.7.1 and uPlot 1.6.32 (with licenses); `fonts/`: Inter and JetBrains Mono latin subsets (OFL); `og-1200x630.png`: social preview image (regenerate with the page's LinkedIn image export and replace the file)
+- `public/abc-nova/lib/`: self-hosted MapLibre GL 4.7.1 and uPlot 1.6.32 (with licenses); `fonts/`: Inter and JetBrains Mono latin subsets (OFL); `og-darkmap-1200x630.jpg`: social preview image (use a new file name when it changes and update `web-src/head.html`, so phones and apps don't show a cached copy); `og-1200x630.png`: the earlier preview
 - `public/_headers`: security headers, no-cache HTML, long cache for versioned lib/ and fonts/
 - `pipeline/`: scripts that built data.json from the ABC annual report PDFs
 

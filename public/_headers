@@ -16,6 +16,8 @@
   Cache-Control: public, max-age=86400
 /abc-nova/og-1200x630.png
   Cache-Control: public, max-age=86400
+/abc-nova/og-darkmap-1200x630.jpg
+  Cache-Control: public, max-age=86400
 /bank-branches/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
