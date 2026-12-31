@@ -564,7 +564,7 @@ function domainFor(m){
   return _dom[key]=d}
 let GMAX=1;
 function gmaxNow(){if(st.lock)return GMAX;return Math.max(1,...ENT().filter(e=>inScope(e,st.y,{stat:1})).map(e=>gross(e,st.y)||0))}
-function colorOf(m,v,d){if(!ok(v))return NODATA;if(m.cat)return EVTC[v]||'#4a4e56';let t=(v-d[0])/((d[1]-d[0])||1);if(m.div)t=(v/(Math.max(Math.abs(d[0]),Math.abs(d[1]))||1)+1)/2;if(m.rev)t=1-t;return m.div?ramp(DIV,t):ramp(seqC(),t)}
+function colorOf(m,v,d){if(m.cat)return EVTC[v]||'#4a4e56';if(!ok(v))return NODATA;let t=(v-d[0])/((d[1]-d[0])||1);if(m.div)t=(v/(Math.max(Math.abs(d[0]),Math.abs(d[1]))||1)+1)/2;if(m.rev)t=1-t;return m.div?ramp(DIV,t):ramp(seqC(),t)}
 /* ================= features ================= */
 function features(){
   const m=M(),y=st.y,d=domainFor(m),gm=gmaxNow();st.dom=d;
